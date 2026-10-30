@@ -126,7 +126,7 @@ export const GAME_WIDTH = 960;
 export const GAME_HEIGHT = 540;
 
 /** Tamanho total do mundo da fase. */
-export const WORLD_WIDTH = 6400;
+export const WORLD_WIDTH = 6900;
 export const WORLD_HEIGHT = 2400;
 /** Y da superfície do chão principal (Setores 1 e 2). */
 export const GROUND_Y = 2200;
@@ -182,13 +182,13 @@ export interface InteractiveWindowDef {
 }
 
 /**
- * Layout do Setor 2 (fixo no contrato para React e Phaser concordarem):
- *  - Abismo entre CHASM_LEFT_X e CHASM_RIGHT_X no chão GROUND_Y (560px — largo
+ * Janelas da fase (fixas no contrato para React e Phaser concordarem):
+ *  - Setor 2: abismo entre CHASM_LEFT_X e CHASM_RIGHT_X no chão GROUND_Y (560px — largo
  *    demais para pular). A janela-ponte (320px) arrastada para o meio cobre o vão.
- *  - Pop-up 404 fica de pé sobre o chão em x 3000..3240 e bloqueia um corredor
- *    de 260px de altura (há teto logo acima). Sólido em TODAS as eras até ser
- *    fechado; só é desenhado no DOM em 1995 (nas demais eras o Phaser desenha
- *    um bloco "ERRO 404 — visite 1995").
+ *    Só existe em 1984: é a primeira janela que se pega e move.
+ *  - Setor 3: o pop-up 404 tapa o corredor dos lasers (y 800..1000) logo no topo da
+ *    chaminé de 1991. Sólido em TODAS as eras até ser fechado; só é desenhado no DOM
+ *    em 1995 (nas demais eras o Phaser desenha um bloco "ERRO 404 — visite 1995").
  *  - Regras de active: bridge.active = era atual ∈ def.eras; popup.active = !fechado.
  */
 export const CHASM_LEFT_X = 2240;
@@ -199,7 +199,7 @@ export const WINDOW_DEFS: readonly InteractiveWindowDef[] = [
     id: 'bridge-window',
     kind: 'bridge',
     title: 'System Alert: Drag me as a platform!',
-    eras: [EraId.MAC_1984, EraId.WIN95_1995],
+    eras: [EraId.MAC_1984],
     x: 1880,
     y: 1880,
     width: 320,
@@ -211,10 +211,10 @@ export const WINDOW_DEFS: readonly InteractiveWindowDef[] = [
     kind: 'popup',
     title: 'Erro Fatal 404',
     eras: [EraId.WIN95_1995],
-    x: 3000,
-    y: GROUND_Y - 260,
+    x: 3700,
+    y: 800,
     width: 240,
-    height: 260,
+    height: 200,
     draggable: false,
   },
 ];

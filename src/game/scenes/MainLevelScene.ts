@@ -26,8 +26,11 @@ import {
   CHECKPOINTS,
   COINS,
   CORE_POS,
+  ERA_BLOCKS,
+  EraBlockDef,
   FIREWALL,
   HAZARDS,
+  isEraBlockSolid,
   LASERS,
   LaserDef,
   PLATFORMS,
@@ -47,6 +50,9 @@ const DEPTH_OVERLAY = 50;
 const STATS_INTERVAL_MS = 100;
 const DEATH_COOLDOWN_MS = 600;
 const BOUNCE_VELOCITY = -900;
+/** 1958: passo (s) e duração máxima (s) da trajetória desenhada no osciloscópio. */
+const TRACE_STEP_S = 0.035;
+const TRACE_MAX_S = 1.6;
 
 interface Pickup {
   sprite: Phaser.GameObjects.Image;
@@ -74,6 +80,11 @@ interface HazardObj {
 interface WindowCollider {
   zone: Phaser.GameObjects.Zone;
   rect: InteractiveWindowRect;
+}
+interface EraBlockObj {
+  def: EraBlockDef;
+  zone: Phaser.GameObjects.Zone;
+  gfx: Phaser.GameObjects.Graphics;
 }
 
 /** Ano + tecla de uma era, ex.: "1977 [2]". */
@@ -107,6 +118,8 @@ export class MainLevelScene extends Phaser.Scene {
   private bouncyGroup!: Phaser.Physics.Arcade.StaticGroup;
   private bouncySprites: Phaser.GameObjects.TileSprite[] = [];
   private hazards: HazardObj[] = [];
+  private eraBlocks: EraBlockObj[] = [];
+  private trajectory!: Phaser.GameObjects.Graphics;
   private lasers: LaserObj[] = [];
   private laserNodes: Phaser.GameObjects.Image[] = [];
   private coins: Pickup[] = [];
@@ -147,6 +160,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.platformSprites = [];
     this.bouncySprites = [];
     this.hazards = [];
+    this.eraBlocks = [];
     this.lasers = [];
     this.laserNodes = [];
     this.coins = [];
@@ -192,6 +206,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.platforms);
     this.physics.add.collider(this.player, this.firewall.getCollider());
     this.physics.add.collider(this.player, this.bouncyGroup, this.onBouncyCollide, undefined, this);
+    for (const b of this.eraBlocks) this.physics.add.collider(this.player, b.zone);
 
     this.buildWindows();
     this.buildOverlays();
@@ -247,8 +262,8 @@ export class MainLevelScene extends Phaser.Scene {
     for (const h of HAZARDS) {
       const key = textureKey('hazard', this.era);
       let sprite: Phaser.GameObjects.TileSprite;
-      if (h.dir === 'up') {
-        sprite = this.add.tileSprite(h.x, h.y, h.w, h.h, key).setOrigin(0, 0);
+      if (h.dir === 'up' || h.dir === 'down') {
+        sprite = this.add.tileSprite(h.x, h.y, h.w, h.h, key).setOrigin(0, 0).setFlipY(h.dir === 'down');
       } else {
         // Comprimento vertical vira largura do tile; rotaciona ±90°.
         sprite = this.add.tileSprite(h.x + h.w / 2, h.y + h.h / 2, h.h, h.w, key).setOrigin(0.5, 0.5);
@@ -256,11 +271,24 @@ export class MainLevelScene extends Phaser.Scene {
       }
       sprite.setDepth(DEPTH_ENTITY);
       const inset = 4;
+      // A folga fica do lado das pontas: embaixo nos espinhos de teto, em cima nos demais.
+      const top = h.dir === 'down' ? h.y : h.y + inset;
       this.hazards.push({
         sprite,
-        hit: { x: h.x + inset, y: h.y + inset, w: Math.max(1, h.w - inset * 2), h: Math.max(1, h.h - inset) },
+        hit: { x: h.x + inset, y: top, w: Math.max(1, h.w - inset * 2), h: Math.max(1, h.h - inset) },
       });
     }
+
+    // Blocos que dependem da era (botão skeuomórfico de 2013, vidro de 2026).
+    for (const def of ERA_BLOCKS) {
+      const zone = this.add.zone(def.x + def.w / 2, def.y + def.h / 2, def.w, def.h);
+      this.physics.add.existing(zone, true);
+      const gfx = this.add.graphics().setDepth(DEPTH_ENTITY);
+      this.eraBlocks.push({ def, zone, gfx });
+    }
+
+    // 1958: trajetória prevista do pulo, como o ponto de luz do Tennis for Two.
+    this.trajectory = this.add.graphics().setDepth(DEPTH_ENTITY - 1);
 
     // Lasers verticais: TileSprite horizontal rotacionado 90° + emissores no teto/chão.
     for (const def of LASERS) {
@@ -426,6 +454,9 @@ export class MainLevelScene extends Phaser.Scene {
     this.core.setTexture(textureKey('core', era));
 
     const pal = config.palette;
+    for (const b of this.eraBlocks) this.applyEraBlock(b, era, pal);
+    this.trajectory.clear();
+
     for (const t of this.signs) {
       t.setFontFamily(config.fontFamily);
       t.setColor(pal.text);
@@ -438,6 +469,54 @@ export class MainLevelScene extends Phaser.Scene {
     // Texto branco com contorno escuro: legível sobre qualquer cor de perigo.
     this.popupBlockText.setFontFamily(config.fontFamily).setColor('#FFFFFF').setStroke('#000000', 4);
     this.refreshPopupBlock();
+  }
+
+  /** Liga/desliga o colisor e redesenha: sólido = objeto da época; fantasma = contorno fraco (dica). */
+  private applyEraBlock(b: EraBlockObj, era: EraId, pal: EraConfig['palette']): void {
+    const solid = isEraBlockSolid(b.def.kind, era);
+    (b.zone.body as Phaser.Physics.Arcade.StaticBody).enable = solid;
+    const { x, y, w, h } = b.def;
+    const g = b.gfx.clear();
+    if (!solid) {
+      g.lineStyle(1, hexToNumber(pal.foreground), 0.22).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      return;
+    }
+    if (b.def.kind === 'skeuo') {
+      // Botão de gel da Web 2.0: corpo arredondado, sombra embaixo e reflexo em cima.
+      g.fillStyle(hexToNumber(pal.primary), 1).fillRoundedRect(x, y, w, h, 8);
+      g.fillStyle(0x000000, 0.22).fillRoundedRect(x, y + h * 0.55, w, h * 0.45, { tl: 0, tr: 0, bl: 8, br: 8 });
+      g.fillStyle(0xffffff, 0.5).fillRoundedRect(x + 3, y + 3, w - 6, h * 0.4, 6);
+      g.lineStyle(2, hexToNumber(pal.foreground), 0.9).strokeRoundedRect(x, y, w, h, 8);
+    } else {
+      // Vidro: translúcido, borda brilhante e um fio de reflexo.
+      g.fillStyle(hexToNumber(pal.accent), 0.22).fillRoundedRect(x, y, w, h, 4);
+      g.lineStyle(2, hexToNumber(pal.accent), 0.95).strokeRoundedRect(x, y, w, h, 4);
+      g.lineStyle(1, 0xffffff, 0.6).lineBetween(x + 6, y + 3, x + w - 6, y + 3);
+    }
+  }
+
+  /**
+   * 1958: o computador do Tennis for Two calculava a trajetória da bola. Aqui ele desenha
+   * o arco do próximo pulo (sem controle no ar, é exatamente o caminho que será feito).
+   * No ar o traço fica congelado, mostrando o arco em andamento.
+   */
+  private updateTrajectory(body: Phaser.Physics.Arcade.Body): void {
+    if (this.era !== EraId.VECTOR_1958) return;
+    const grounded = body.blocked.down || body.touching.down;
+    if (!grounded) return;
+    const config = ERA_CONFIGS[this.era];
+    const g = this.trajectory.clear();
+    const color = hexToNumber(config.palette.primary);
+    const x0 = body.center.x;
+    const y0 = body.bottom;
+    const vx = body.velocity.x;
+    const solids = [...PLATFORMS, FIREWALL];
+    for (let t = TRACE_STEP_S; t <= TRACE_MAX_S; t += TRACE_STEP_S) {
+      const x = x0 + vx * t;
+      const y = y0 - config.jumpVelocity * t + 0.5 * config.gravity * t * t;
+      if (y > WORLD_HEIGHT || solids.some((r) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h)) break;
+      g.fillStyle(color, 0.85 - (t / TRACE_MAX_S) * 0.55).fillCircle(x, y, 2);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -541,6 +620,7 @@ export class MainLevelScene extends Phaser.Scene {
     const cx = body.center.x;
     const cy = body.center.y;
 
+    this.updateTrajectory(body);
     this.checkDeath(pRect, time);
     if (this.state !== 'playing') return;
     this.checkPickups(cx, cy);

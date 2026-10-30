@@ -13,7 +13,7 @@ const CONTROLS: [string, string][] = [
   ['1 … 0', 'viajar entre eras'],
   ['X / K / Shift', 'dash (2013+)'],
   ['Shift', 'liga/desliga bullet time (1999)'],
-  ['Mouse', 'arrastar janelas (1984 / 1995)'],
+  ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
 ];
 
 export function startGame(): void {
