@@ -1,11 +1,12 @@
-/** Tela de pausa (estilo 2026): continuar ou reiniciar a fase (com confirmação). */
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+/** Tela de pausa (menu de console na cor da era): continuar ou reiniciar a jornada (com confirmação). */
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { EventBus } from '../../core/EventBus';
+import { ALL_ERAS } from '../../core/types';
 import type { EraConfig } from '../../core/types';
-import { controlHints } from './shared';
+import { ERA_ACCENTS, controlHints } from './shared';
 import { restartGame } from './VictoryScreen';
+import { CrtOverlay, EraStripe, GameMenu, KeyCap, PixelPanel } from './screenKit';
 
 /** Modo inicial da próxima abertura (o botão ↻ da timeline abre já pedindo confirmação). */
 let openWithConfirm = false;
@@ -33,10 +34,12 @@ export function togglePause(): void {
   else if (state === 'paused') resumeGame();
 }
 
-const btn = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold';
+const DANGER = '#F43F5E';
 
 export default function PauseScreen({ config }: { config: EraConfig }) {
   const [confirm, setConfirm] = useState(openWithConfirm);
+  const accent = ERA_ACCENTS[config.id];
+  const eraNumber = ALL_ERAS.indexOf(config.id) + 1;
 
   useEffect(() => {
     const show = () => setConfirm(true);
@@ -46,107 +49,112 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
     };
   }, []);
 
+  // Esc: sai da confirmação ou volta ao jogo (↑↓/Enter ficam com o GameMenu).
   useEffect(() => {
     openWithConfirm = false;
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (confirm) setConfirm(false);
-        else resumeGame();
-      } else if (e.key === 'Enter' && confirm) {
-        e.preventDefault();
-        restartGame();
-      }
+      if (e.repeat || e.key !== 'Escape') return;
+      e.preventDefault();
+      if (confirm) setConfirm(false);
+      else resumeGame();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [confirm]);
 
+  const items = useMemo(
+    () =>
+      confirm
+        ? [
+            { label: 'NÃO, VOLTAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(false); } },
+            { label: 'SIM, REINICIAR', onSelect: restartGame, color: DANGER },
+          ]
+        : [
+            { label: 'CONTINUAR', onSelect: resumeGame },
+            { label: 'REINICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(true); }, color: DANGER },
+          ],
+    [confirm],
+  );
+
   return (
     <motion.div
-      className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-[#090A0F]/80 p-4 font-poppins text-slate-100 backdrop-blur-sm"
+      className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-[#05060A]/80 p-4 text-slate-100 backdrop-blur-[2px]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
     >
       <motion.div
-        className="relative w-full max-w-sm rounded-3xl border border-indigo-400/30 bg-slate-900/70 p-6 text-center"
-        style={{ boxShadow: '0 0 60px rgba(99,102,241,.15)' }}
-        initial={{ y: 12, scale: 0.97 }}
+        className="relative w-full max-w-md"
+        initial={{ y: 12, scale: 0.96 }}
         animate={{ y: 0, scale: 1 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
       >
-        {confirm ? (
-          <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300">
-              <RotateCcw size={22} />
+        <div className="mb-4 text-center">
+          <div
+            className="font-pixel text-[32px] leading-none text-white sm:text-[40px]"
+            style={{ textShadow: `3px 3px 0 ${confirm ? DANGER : accent}, 6px 6px 0 #000` }}
+          >
+            {confirm ? 'CERTEZA?' : 'PAUSA'}
+          </div>
+        </div>
+
+        <PixelPanel accent={confirm ? DANGER : accent}>
+          {/* Cartucho da era atual */}
+          <div className="flex items-center gap-3">
+            <div
+              className="flex h-12 w-12 shrink-0 items-center justify-center font-pixel text-[14px] text-[#07080D]"
+              style={{ background: accent, boxShadow: `0 0 18px ${accent}88, inset 0 -4px 0 rgba(0,0,0,.25)` }}
+            >
+              {String(eraNumber).padStart(2, '0')}
             </div>
-            <h2 className="mt-3 text-xl font-bold">Reiniciar a jornada?</h2>
-            <p className="mt-1 text-sm text-slate-400">Você volta para 1958 e perde moedas, artefatos e checkpoints.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                tabIndex={-1}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={restartGame}
-                className={`${btn} bg-rose-500 text-white hover:bg-rose-400`}
-              >
-                <RotateCcw size={16} /> Reiniciar
-              </button>
-              <button
-                type="button"
-                tabIndex={-1}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => setConfirm(false)}
-                className={`${btn} border border-slate-600 text-slate-200 hover:bg-white/5`}
-              >
-                Cancelar
-              </button>
+            <div className="min-w-0 text-left">
+              <div className="font-pixel text-[9px] text-slate-400">ERA {eraNumber}/10</div>
+              <div className="mt-1 truncate font-terminal text-[26px] leading-none text-white">
+                {config.year} · {config.name}
+              </div>
             </div>
-            <div className="mt-3 text-[11px] text-slate-500">Enter confirma · Esc cancela</div>
-          </>
-        ) : (
-          <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10B981] to-[#6366F1]">
-              <Pause size={22} className="text-white" fill="currentColor" />
-            </div>
-            <h2 className="mt-3 text-2xl font-bold">Pausado</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              {config.year} · {config.name}
-            </p>
-            <ul className="mx-auto mt-4 grid max-w-xs gap-1.5 text-left text-[12px]">
-              {controlHints(config).map((h) => (
-                <li key={h.keys} className="flex items-center gap-2 text-slate-300">
-                  <kbd className="whitespace-nowrap rounded-md border border-indigo-400/40 bg-indigo-500/15 px-1.5 py-[1px] text-[11px] text-indigo-200">{h.keys}</kbd>
-                  {h.action}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                tabIndex={-1}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={resumeGame}
-                className={`${btn} bg-gradient-to-r from-[#10B981] to-[#6366F1] text-white`}
+          </div>
+          <EraStripe height={4} className="mt-3 opacity-80" />
+
+          <AnimatePresence mode="wait" initial={false}>
+            {confirm ? (
+              <motion.p
+                key="confirm"
+                className="mt-4 font-terminal text-[20px] leading-tight text-rose-200"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
               >
-                <Play size={16} fill="currentColor" /> Continuar
-              </button>
-              <button
-                type="button"
-                tabIndex={-1}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => setConfirm(true)}
-                className={`${btn} border border-slate-600 text-slate-200 hover:bg-white/5`}
+                Você volta para 1958 e perde moedas, artefatos e checkpoints.
+              </motion.p>
+            ) : (
+              <motion.ul
+                key="hints"
+                className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1.5 font-terminal text-[19px] leading-tight sm:grid-cols-2"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
               >
-                <RotateCcw size={16} /> Reiniciar
-              </button>
-            </div>
-            <div className="mt-3 text-[11px] text-slate-500">Esc ou P para continuar</div>
-          </>
-        )}
+                {controlHints(config).map((h) => (
+                  <li key={h.keys + h.action} className="flex items-center gap-2 text-slate-300">
+                    <KeyCap accent={accent}>{h.keys}</KeyCap>
+                    {h.action}
+                  </li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+
+          <div className="mt-5">
+            <GameMenu items={items} accent={accent} />
+          </div>
+        </PixelPanel>
+
+        <div className="mt-3 text-center font-pixel text-[9px] text-slate-400">
+          ↑↓ ESCOLHER · ENTER CONFIRMAR · ESC {confirm ? 'CANCELAR' : 'VOLTAR'}
+        </div>
       </motion.div>
+      <CrtOverlay strength={0.7} />
     </motion.div>
   );
 }

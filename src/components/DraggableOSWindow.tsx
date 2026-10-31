@@ -33,6 +33,9 @@ export interface DraggableOSWindowProps {
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
+/** Folga (px de mundo) entre a janela e as bordas da câmera — inclui a sombra da skin e evita encostar na timeline. */
+const EDGE_MARGIN = 24;
+
 export function DraggableOSWindow({ def, era, onClose }: DraggableOSWindowProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; offX: number; offY: number } | null>(null);
@@ -89,8 +92,16 @@ export function DraggableOSWindow({ def, era, onClose }: DraggableOSWindowProps)
     if (!w) return;
     // Limita à área visível da câmera (e ao mundo).
     const view = visibleWorldRect();
-    const x = clamp(w.x - d.offX, Math.max(0, view.x), Math.min(WORLD_WIDTH, view.x + view.width) - def.width);
-    const y = clamp(w.y - d.offY, Math.max(0, view.y), Math.min(WORLD_HEIGHT, view.y + view.height) - def.height);
+    const x = clamp(
+      w.x - d.offX,
+      Math.max(0, view.x + EDGE_MARGIN),
+      Math.min(WORLD_WIDTH, view.x + view.width - EDGE_MARGIN) - def.width,
+    );
+    const y = clamp(
+      w.y - d.offY,
+      Math.max(0, view.y + EDGE_MARGIN),
+      Math.min(WORLD_HEIGHT, view.y + view.height - EDGE_MARGIN) - def.height,
+    );
     moveWindow(def.id, Math.round(x), Math.round(y));
   };
 

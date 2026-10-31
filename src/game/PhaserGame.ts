@@ -28,7 +28,9 @@ export function createPhaserGame(parent: HTMLElement): Phaser.Game {
       },
     },
     render: { antialias: true, roundPixels: true },
-    fps: { target: 60 },
+    // panicMax 0: sem o "cooldown" de 120 frames em que o Phaser limita o delta a 16.7ms ao iniciar
+    // ou voltar o foco — abaixo de 60fps isso deixava o jogo em câmera lenta por segundos.
+    fps: { target: 60, panicMax: 0 },
     scene: [MainLevelScene],
   };
   return new Phaser.Game(config);
