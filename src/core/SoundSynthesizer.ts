@@ -7,7 +7,7 @@
  */
 import { EventBus } from './EventBus';
 import { EraManager } from './EraManager';
-import { EraId, type SoundEffect } from './types';
+import { ArtifactId, EraId, type AchievementRarity, type SoundEffect } from './types';
 
 type Group = 'retro' | 'chip' | 'os' | 'synth';
 
@@ -53,8 +53,41 @@ interface NoiseOpts {
   start: number;
   dur: number;
   gain?: number;
+  /** Fade-in time in seconds (default 4 ms). */
+  attack?: number;
   filter: FilterOpts;
 }
+
+/** Sustained voice with a full ADSR envelope (brass, pads, chimes). */
+interface PadOpts {
+  type?: OscillatorType;
+  wave?: PeriodicWave;
+  freq: number;
+  start: number;
+  /** Total length, release included. */
+  dur: number;
+  gain: number;
+  attack?: number;
+  decay?: number;
+  /** Sustain level as a fraction of `gain`. */
+  sustain?: number;
+  release?: number;
+  detune?: number;
+  filter?: FilterOpts;
+}
+
+/** Rarity → priority (rare and epic share the fanfare). */
+const RARITY_RANK: Record<AchievementRarity, number> = { common: 0, rare: 1, epic: 2 };
+/** An achievement arriving this soon after an artifact boot sound waits for it (seconds). */
+const BOOT_OVERLAP_WINDOW = 1.2;
+/** Only one achievement sound per window (ms). */
+const ACHIEVEMENT_WINDOW_MS = 1500;
+/** Gathers achievements unlocked in the same burst before choosing which one to play (ms). */
+const ACHIEVEMENT_GATHER_MS = 80;
+/** Mechanical intro length before the boot chime starts (seconds). */
+const BOOT_MECH_LEN = 0.45;
+/** Time after the chime starts when it has settled enough to layer another sound (seconds). */
+const BOOT_CHIME_SETTLE = 0.85;
 
 class SoundSynthesizerImpl {
   private ctx: AudioContext | null = null;
@@ -68,6 +101,16 @@ class SoundSynthesizerImpl {
   private initialized = false;
   private ambientTimer: ReturnType<typeof setInterval> | null = null;
   private ambientStep = 0;
+  /** AudioContext time when the last artifact boot sound started (null = never). */
+  private bootStartAt: number | null = null;
+  /** AudioContext time when that boot sound is settled enough to layer an achievement sound. */
+  private bootSettleAt = 0;
+  /** Achievement burst being gathered (highest rarity wins). */
+  private pendingAchievement: { rank: number; era: EraId } | null = null;
+  private pendingAchievementTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Wall-clock ms when the last achievement sound played (or is scheduled to). */
+  private lastAchievementAt = -Infinity;
+  private lastAchievementRank = -1;
 
   // ------------------------------------------------------------------ API
 
@@ -85,6 +128,14 @@ class SoundSynthesizerImpl {
         this.play(active ? 'bulletTimeOn' : 'bulletTimeOff');
       }),
       EventBus.on('POPUP_CLOSED', () => this.play('click')),
+      // The only pickup sound (the scene no longer emits PLAY_SFX 'artifact' on pickup).
+      EventBus.on('ARTIFACT_COLLECTED', ({ artifactId, artifact, currentEra }) =>
+        this.playArtifactBootSound(artifactId ?? artifact, currentEra ?? EraManager.getCurrentEra()),
+      ),
+      EventBus.on('ACHIEVEMENT_UNLOCKED', ({ achievement, currentEra }) =>
+        this.queueAchievementSound(achievement.rarity, currentEra ?? EraManager.getCurrentEra()),
+      ),
+      EventBus.on('CODEX_OPENED', () => this.playCodexOpenSound()),
     );
   }
 
@@ -94,6 +145,9 @@ class SoundSynthesizerImpl {
     this.unsubs = [];
     this.initialized = false;
     this.stopAmbient();
+    if (this.pendingAchievementTimer !== null) clearTimeout(this.pendingAchievementTimer);
+    this.pendingAchievementTimer = null;
+    this.pendingAchievement = null;
   }
 
   /** Cria/retoma o AudioContext. Chamar no primeiro gesto do usuário. */
@@ -156,6 +210,36 @@ class SoundSynthesizerImpl {
     } catch {
       /* nunca propaga erros de áudio */
     }
+  }
+
+  /**
+   * Artifact pickup: a short mechanical intro specific to the artifact (relay clicks,
+   * drive seek, mouse-ball rattle, cartridge clack, CD spin-up, GPU fan) followed by a
+   * warm startup-style chime (F4 → C5 → F5 → A5) with a long tail.
+   */
+  playArtifactBootSound(artifactId: ArtifactId, era: EraId): void {
+    this.withAudio((t) => {
+      this.bootMechanics(artifactId, t);
+      const chimeAt = t + BOOT_MECH_LEN;
+      this.bootChime(chimeAt, era);
+      this.bootStartAt = t;
+      this.bootSettleAt = chimeAt + BOOT_CHIME_SETTLE;
+    });
+  }
+
+  /** Common achievement: short jingle whose timbre follows the era. */
+  playAchievementCommonSound(era: EraId): void {
+    this.withAudio((t) => this.achievementCommonAt(era, t));
+  }
+
+  /** Rare/epic achievement: brass-like C5-E5-G5-C6 fanfare over a C4 bass, plus sparkle (~1.8 s). */
+  playAchievementEpicFanfare(): void {
+    this.withAudio((t) => this.epicFanfareAt(t));
+  }
+
+  /** Museum/codex opened: soft paper rustle + gentle low tone. */
+  playCodexOpenSound(): void {
+    this.withAudio((t) => this.codexOpenAt(t));
   }
 
   setMuted(m: boolean): void {
@@ -329,7 +413,7 @@ class SoundSynthesizerImpl {
     const filter = this.makeFilter(ctx, o.filter, o.start, o.dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, o.start);
-    g.gain.linearRampToValueAtTime(o.gain ?? 0.2, o.start + 0.004);
+    g.gain.linearRampToValueAtTime(o.gain ?? 0.2, o.start + Math.min(o.attack ?? 0.004, o.dur * 0.8));
     g.gain.exponentialRampToValueAtTime(0.0001, o.start + o.dur);
     src.connect(filter);
     filter.connect(g);
@@ -678,6 +762,275 @@ class SoundSynthesizerImpl {
         );
         break;
     }
+  }
+
+  // ----------------------------------------------- Artifacts, achievements & codex
+
+  /**
+   * Runs `fn` with a start time once the context is running. Creates/resumes the
+   * AudioContext if it is missing or suspended (same path as `resume()`).
+   */
+  private withAudio(fn: (t: number) => void, delay = 0): void {
+    if (this.muted) return;
+    const attempt = (): void => {
+      const ctx = this.ready();
+      if (!ctx) return;
+      try {
+        fn(ctx.currentTime + 0.01 + delay);
+      } catch {
+        /* never propagate audio errors */
+      }
+    };
+    if (this.ctx && this.ctx.state === 'running') {
+      attempt();
+      return;
+    }
+    void this.resume().then(attempt);
+  }
+
+  /**
+   * Gathers achievements unlocked in the same burst and plays only the highest rarity.
+   * A sound of the same (or lower) class within ACHIEVEMENT_WINDOW_MS of the last one is
+   * dropped; if an artifact boot sound just started, the achievement waits for it to settle.
+   */
+  private queueAchievementSound(rarity: AchievementRarity, era: EraId): void {
+    const rank = RARITY_RANK[rarity] ?? 0;
+    if (this.pendingAchievement) {
+      if (rank > this.pendingAchievement.rank) this.pendingAchievement = { rank, era };
+      return;
+    }
+    const isFanfare = (r: number): boolean => r >= RARITY_RANK.rare;
+    const inWindow = Date.now() < this.lastAchievementAt + ACHIEVEMENT_WINDOW_MS;
+    if (inWindow && (isFanfare(this.lastAchievementRank) || !isFanfare(rank))) return;
+    this.pendingAchievement = { rank, era };
+    this.pendingAchievementTimer = setTimeout(() => this.flushAchievementSound(), ACHIEVEMENT_GATHER_MS);
+  }
+
+  private flushAchievementSound(): void {
+    const pending = this.pendingAchievement;
+    this.pendingAchievement = null;
+    this.pendingAchievementTimer = null;
+    if (!pending) return;
+    this.withAudio((now) => {
+      let t = now;
+      // Pickup + first_boot/full_museum unlock together: let the boot chime breathe first.
+      if (this.bootStartAt !== null && now - this.bootStartAt < BOOT_OVERLAP_WINDOW && this.bootSettleAt > now) {
+        t = this.bootSettleAt;
+      }
+      this.lastAchievementAt = Date.now() + (t - now) * 1000;
+      this.lastAchievementRank = pending.rank;
+      if (pending.rank >= RARITY_RANK.rare) this.epicFanfareAt(t);
+      else this.achievementCommonAt(pending.era, t);
+    });
+  }
+
+  /** Oscillator with attack/decay/sustain/release; always scheduled to stop and disconnect. */
+  private pad(o: PadOpts): void {
+    const ctx = this.ctx;
+    const out = this.busFilter;
+    if (!ctx || !out) return;
+    const { start } = o;
+    const atk = Math.max(0.002, o.attack ?? 0.01);
+    const dec = Math.max(0.01, o.decay ?? 0.15);
+    const peak = Math.max(0.001, o.gain);
+    const sus = Math.max(0.001, peak * (o.sustain ?? 0.6));
+    const decayEnd = start + atk + dec;
+    const end = Math.max(start + o.dur, decayEnd + 0.03);
+    const rel = Math.min(o.release ?? 0.3, end - decayEnd - 0.01);
+    const releaseAt = Math.max(decayEnd, end - rel);
+
+    const osc = ctx.createOscillator();
+    if (o.wave) osc.setPeriodicWave(o.wave);
+    else osc.type = o.type ?? 'sine';
+    osc.frequency.setValueAtTime(o.freq, start);
+    if (o.detune) osc.detune.value = o.detune;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, start);
+    g.gain.linearRampToValueAtTime(peak, start + atk);
+    g.gain.exponentialRampToValueAtTime(sus, decayEnd);
+    g.gain.setValueAtTime(sus, releaseAt);
+    g.gain.exponentialRampToValueAtTime(0.001, end);
+
+    const nodes: AudioNode[] = [osc, g];
+    let head: AudioNode = osc;
+    if (o.filter) {
+      const filter = this.makeFilter(ctx, o.filter, start, end - start);
+      head.connect(filter);
+      head = filter;
+      nodes.push(filter);
+    }
+    head.connect(g);
+    g.connect(out);
+    osc.start(start);
+    osc.stop(end + 0.03);
+    osc.onended = () => nodes.forEach((n) => n.disconnect());
+  }
+
+  /** Short band-passed noise click (relay, drive head, plastic). */
+  private tick(at: number, freq: number, gain: number, q = 4, dur = 0.016): void {
+    this.noise({ start: at, dur, gain, filter: { type: 'bandpass', freq, q } });
+  }
+
+  /** Mechanical intro of the boot sound, specific to each artifact (~0.42 s). */
+  private bootMechanics(id: ArtifactId, t: number): void {
+    const jitter = (): number => Math.random() * 0.006;
+    switch (id) {
+      case ArtifactId.VALVE:
+        // Mains hum warming up + relay clicks + a little filament crackle.
+        this.pad({ type: 'sawtooth', freq: 50, start: t, dur: 0.46, gain: 0.05, attack: 0.12, decay: 0.1, sustain: 0.8, release: 0.14, filter: { type: 'lowpass', freq: 320, q: 1 } });
+        this.pad({ type: 'sine', freq: 100, start: t, dur: 0.44, gain: 0.03, attack: 0.1, decay: 0.1, sustain: 0.8, release: 0.14 });
+        this.tick(t + 0.02, 3000, 0.08, 2);
+        this.tick(t + 0.31, 2600, 0.07, 2);
+        for (let i = 0; i < 3; i++) this.tick(t + 0.08 + Math.random() * 0.25, 5000 + Math.random() * 2000, 0.025, 1, 0.008);
+        break;
+      case ArtifactId.FLOPPY:
+        // Spindle motor + stepping head seek + settle thunk.
+        this.pad({ type: 'sawtooth', freq: 55, start: t, dur: 0.42, gain: 0.03, attack: 0.04, decay: 0.1, sustain: 0.8, release: 0.1, filter: { type: 'lowpass', freq: 260, q: 1 } });
+        for (let i = 0; i < 6; i++) this.tick(t + 0.04 + i * 0.042 + jitter(), 1600 + (i % 2) * 500, 0.09, 5);
+        this.noise({ start: t + 0.34, dur: 0.05, gain: 0.08, filter: { type: 'lowpass', freq: 700 } });
+        break;
+      case ArtifactId.BALL_MOUSE: {
+        // Rubber ball rolling + rattling rollers.
+        this.noise({ start: t, dur: 0.36, gain: 0.04, attack: 0.05, filter: { type: 'lowpass', freq: 500, q: 1 } });
+        let at = t + 0.02;
+        for (let i = 0; i < 9; i++) {
+          this.tick(at, 900 + Math.random() * 1300, 0.05 + Math.random() * 0.02, 3, 0.012);
+          at += 0.022 + Math.random() * 0.018;
+        }
+        break;
+      }
+      case ArtifactId.CARTRIDGE:
+        // Slide into the slot, then a plastic "clack".
+        this.noise({ start: t, dur: 0.09, gain: 0.05, attack: 0.03, filter: { type: 'bandpass', freq: 1500, freqEnd: 600, q: 1.5 } });
+        this.noise({ start: t + 0.1, dur: 0.05, gain: 0.13, filter: { type: 'lowpass', freq: 2200 } });
+        this.tick(t + 0.125, 900, 0.1, 3, 0.03);
+        this.tone({ type: 'triangle', freq: 160, freqEnd: 80, start: t + 0.1, dur: 0.07, gain: 0.12 });
+        break;
+      case ArtifactId.CD_ROM:
+        // Tray click, disc spin-up whine, laser seek ticks.
+        this.tick(t, 2400, 0.07, 3);
+        this.tone({ type: 'sine', freq: 180, freqEnd: 1400, start: t + 0.02, dur: 0.42, gain: 0.025, attack: 0.08, vibrato: { rate: 30, depth: 6 } });
+        this.noise({ start: t + 0.02, dur: 0.4, gain: 0.03, attack: 0.1, filter: { type: 'bandpass', freq: 300, freqEnd: 2500, q: 2 } });
+        this.tick(t + 0.3, 2800, 0.05, 6, 0.01);
+        this.tick(t + 0.34, 3100, 0.05, 6, 0.01);
+        break;
+      case ArtifactId.GPU_NEON:
+        // Power relay + fan whoosh + faint coil whine.
+        this.tick(t + 0.02, 2600, 0.07, 2);
+        this.noise({ start: t, dur: 0.45, gain: 0.07, attack: 0.15, filter: { type: 'bandpass', freq: 250, freqEnd: 900, q: 0.7 } });
+        this.pad({ type: 'sine', freq: 6400, start: t + 0.05, dur: 0.35, gain: 0.006, attack: 0.05, decay: 0.05, sustain: 0.8, release: 0.15 });
+        break;
+      default:
+        // Unknown artifact: generic relay clicks.
+        this.tick(t + 0.02, 2600, 0.08, 2);
+        this.tick(t + 0.2, 2200, 0.07, 2);
+        break;
+    }
+  }
+
+  /** Startup-style major chime F4-C5-F5-A5 (+F3 body), slightly strummed, long tail. */
+  private bootChime(at: number, era: EraId): void {
+    const group = groupOf(era);
+    const notes = [65, 72, 77, 81];
+    notes.forEach((m, i) => {
+      const s = at + i * 0.022;
+      const f = mtof(m);
+      this.pad({ type: 'sine', freq: f, start: s, dur: 2.0 - i * 0.1, gain: 0.055, attack: 0.025, decay: 0.35, sustain: 0.45, release: 1.2 });
+      this.pad({ type: 'sine', freq: f, detune: 7, start: s, dur: 1.8 - i * 0.1, gain: 0.03, attack: 0.04, decay: 0.4, sustain: 0.4, release: 1.1 });
+      // Era-flavoured shimmer an octave up.
+      if (group === 'chip') {
+        this.pad({ wave: this.pulse(0.125), freq: f * 2, start: s, dur: 0.6, gain: 0.008, attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.3 });
+      } else if (group !== 'retro') {
+        this.pad({ type: 'triangle', freq: f * 2, start: s + 0.01, dur: 1.2, gain: 0.012, attack: 0.03, decay: 0.3, sustain: 0.35, release: 0.8, filter: { type: 'lowpass', freq: 3000 } });
+      }
+    });
+    this.pad({ type: 'triangle', freq: mtof(53), start: at, dur: 1.9, gain: 0.05, attack: 0.03, decay: 0.5, sustain: 0.5, release: 1.2, filter: { type: 'lowpass', freq: 900 } });
+  }
+
+  private achievementCommonAt(era: EraId, t: number): void {
+    if (era <= EraId.ASCII_1977) {
+      // Lab console / terminal: two clean beeps.
+      const sine = era === EraId.VECTOR_1958;
+      const g = sine ? 0.12 : 0.06;
+      const type: OscillatorType = sine ? 'sine' : 'square';
+      this.pad({ type, freq: 1318.5, start: t, dur: 0.07, gain: g, attack: 0.003, decay: 0.02, sustain: 0.9, release: 0.02 });
+      this.pad({ type, freq: 1760, start: t + 0.09, dur: 0.14, gain: g, attack: 0.003, decay: 0.03, sustain: 0.85, release: 0.04 });
+      return;
+    }
+    if (era === EraId.MAC_1984) {
+      // Simple desktop beep, softened square.
+      const lp: FilterOpts = { type: 'lowpass', freq: 2200, q: 0.7 };
+      this.pad({ type: 'square', freq: 880, start: t, dur: 0.16, gain: 0.07, attack: 0.004, decay: 0.05, sustain: 0.7, release: 0.06, filter: lp });
+      this.pad({ type: 'square', freq: 1174.7, start: t + 0.13, dur: 0.24, gain: 0.07, attack: 0.004, decay: 0.06, sustain: 0.6, release: 0.12, filter: lp });
+      return;
+    }
+    if (era <= EraId.SNES_1991) {
+      // Chiptune pulse blips + held top note + triangle bass.
+      const lead = { wave: this.pulse(0.25), type: 'square' as OscillatorType, gain: 0.09, attack: 0.002 };
+      this.arp([76, 79, 84, 88], t, 0.05, lead);
+      this.tone({ ...lead, wave: this.pulse(0.5), freq: mtof(91), start: t + 0.2, dur: 0.24 });
+      this.tone({ type: 'triangle', freq: mtof(52), start: t, dur: 0.2, gain: 0.12, attack: 0.002 });
+      this.tone({ type: 'triangle', freq: mtof(55), start: t + 0.2, dur: 0.24, gain: 0.12, attack: 0.002 });
+      return;
+    }
+    if (era === EraId.WIN95_1995) {
+      // Bright "tada"-style flourish: quick pickup chord into a sustained major chord.
+      [67, 71, 74].forEach((m) =>
+        this.pad({ type: 'triangle', freq: mtof(m), start: t, dur: 0.11, gain: 0.04, attack: 0.004, decay: 0.04, sustain: 0.7, release: 0.04 }),
+      );
+      [60, 64, 67, 72, 79].forEach((m) => {
+        this.pad({ type: 'triangle', freq: mtof(m), start: t + 0.11, dur: 1.0, gain: 0.045, attack: 0.008, decay: 0.25, sustain: 0.4, release: 0.6 });
+        this.pad({ type: 'sine', freq: mtof(m + 12), start: t + 0.12, dur: 0.8, gain: 0.02, attack: 0.008, decay: 0.2, sustain: 0.35, release: 0.5 });
+      });
+      this.tone({ type: 'sine', freq: mtof(96), start: t + 0.13, dur: 0.5, gain: 0.02, attack: 0.003 });
+      return;
+    }
+    // 1999-2026: crystalline arpeggio with detuned layers and two soft echoes.
+    const notes = [84, 88, 91, 96];
+    [1, 0.4, 0.16].forEach((mult, k) => {
+      notes.forEach((m, i) => {
+        const at = t + i * 0.055 + k * 0.17;
+        this.tone({ type: 'sine', freq: mtof(m), start: at, dur: 0.5, gain: 0.05 * mult, detune: -6, attack: 0.004 });
+        this.tone({ type: 'triangle', freq: mtof(m), start: at, dur: 0.4, gain: 0.025 * mult, detune: 6, attack: 0.004, filter: { type: 'lowpass', freq: 6000 } });
+      });
+    });
+  }
+
+  private epicFanfareAt(t: number): void {
+    const total = 1.8;
+    const step = 0.13;
+    // Brass section: 3 detuned saws per note through an enveloped lowpass; notes stack into a chord.
+    [72, 76, 79, 84].forEach((m, i) => {
+      const at = t + i * step;
+      const last = i === 3;
+      for (const det of [-8, 0, 8]) {
+        this.pad({
+          type: 'sawtooth', freq: mtof(m), detune: det, start: at, dur: total - i * step,
+          gain: last ? 0.026 : 0.022, attack: 0.03, decay: 0.2, sustain: 0.65, release: last ? 0.7 : 0.5,
+          filter: { type: 'lowpass', freq: 500, freqPeak: 3200, freqEnd: 1400, q: 2 },
+        });
+      }
+    });
+    // C4 bass + C3 sub for weight.
+    this.pad({ type: 'sawtooth', freq: mtof(60), start: t, dur: total, gain: 0.05, attack: 0.02, decay: 0.25, sustain: 0.6, release: 0.6, filter: { type: 'lowpass', freq: 700, q: 1 } });
+    this.pad({ type: 'sine', freq: mtof(48), start: t, dur: total, gain: 0.06, attack: 0.02, decay: 0.3, sustain: 0.6, release: 0.6 });
+    // Sparkle once the top C lands.
+    const sparkleAt = t + 3 * step + 0.04;
+    [96, 100, 103, 108, 103, 108].forEach((m, i) =>
+      this.tone({ type: i % 2 ? 'triangle' : 'sine', freq: mtof(m), start: sparkleAt + i * 0.06, dur: 0.35, gain: 0.02, attack: 0.003 }),
+    );
+    this.noise({ start: sparkleAt, dur: 0.6, gain: 0.015, attack: 0.05, filter: { type: 'highpass', freq: 7000 } });
+  }
+
+  private codexOpenAt(t: number): void {
+    // Page/cover rustle: swept band-pass noise + a short high flick + a soft landing.
+    this.noise({ start: t, dur: 0.16, gain: 0.07, attack: 0.03, filter: { type: 'bandpass', freq: 3200, freqEnd: 1400, q: 0.9 } });
+    this.noise({ start: t + 0.05, dur: 0.1, gain: 0.04, attack: 0.01, filter: { type: 'highpass', freq: 4500 } });
+    this.noise({ start: t + 0.11, dur: 0.07, gain: 0.06, attack: 0.006, filter: { type: 'lowpass', freq: 400 } });
+    // Gentle low tone (G3 + soft D4).
+    this.pad({ type: 'sine', freq: 196, start: t + 0.02, dur: 0.38, gain: 0.07, attack: 0.02, decay: 0.1, sustain: 0.5, release: 0.25 });
+    this.pad({ type: 'triangle', freq: 293.7, start: t + 0.06, dur: 0.3, gain: 0.022, attack: 0.02, decay: 0.08, sustain: 0.5, release: 0.2, filter: { type: 'lowpass', freq: 1500 } });
   }
 
   // ----------------------------------------------- Música ambiente

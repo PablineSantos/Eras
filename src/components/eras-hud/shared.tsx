@@ -11,12 +11,12 @@ export interface HudProps {
   unlocked: EraId[];
 }
 
-/** Ordem fixa dos 6 slots de artefato. */
+/** Ordem fixa dos 6 slots de artefato (cronológica: 1946, 1976, 1983, 1984, 1985, 1999). */
 export const ARTIFACT_ORDER: readonly ArtifactId[] = [
   ArtifactId.VALVE,
   ArtifactId.FLOPPY,
-  ArtifactId.BALL_MOUSE,
   ArtifactId.CARTRIDGE,
+  ArtifactId.BALL_MOUSE,
   ArtifactId.CD_ROM,
   ArtifactId.GPU_NEON,
 ];

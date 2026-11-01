@@ -1,5 +1,5 @@
 /** Tela de pausa (menu de console na cor da era): continuar ou reiniciar a jornada (com confirmação). */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
@@ -24,8 +24,57 @@ export function pauseGame(confirmRestart = false): void {
 
 export function resumeGame(): void {
   if (EventBus.getLast('GAME_STATE_CHANGED')?.state !== 'paused') return;
+  setOverlayPause(null);
   EventBus.emit('PLAY_SFX', { sound: 'click' });
   EventBus.emit('GAME_STATE_CHANGED', { state: 'playing' });
+}
+
+// ---------------------------------------------------------------------------
+// Overlay pause: freezes gameplay under a modal (artifact card, museum) WITHOUT
+// showing the pause menu. The timer stops too (AchievementSystem only counts 'playing').
+// ---------------------------------------------------------------------------
+
+export type OverlayPauseReason = 'artifact' | 'museum';
+
+let overlayPause: OverlayPauseReason | null = null;
+const overlayListeners = new Set<() => void>();
+
+function setOverlayPause(reason: OverlayPauseReason | null): void {
+  if (overlayPause === reason) return;
+  overlayPause = reason;
+  overlayListeners.forEach((fn) => fn());
+}
+
+/** Pauses for an overlay if the game is running. Returns true when it did pause. */
+export function pauseForOverlay(reason: OverlayPauseReason): boolean {
+  if (EventBus.getLast('GAME_STATE_CHANGED')?.state !== 'playing') return false;
+  setOverlayPause(reason);
+  EventBus.emit('GAME_STATE_CHANGED', { state: 'paused' });
+  return true;
+}
+
+/** Resumes a pause started by pauseForOverlay (no-op otherwise, e.g. the player paused manually). */
+export function resumeFromOverlay(): void {
+  if (!overlayPause) return;
+  setOverlayPause(null);
+  if (EventBus.getLast('GAME_STATE_CHANGED')?.state === 'paused') {
+    EventBus.emit('GAME_STATE_CHANGED', { state: 'playing' });
+  }
+}
+
+export function getOverlayPause(): OverlayPauseReason | null {
+  return overlayPause;
+}
+
+/** Current overlay pause reason (null when none) — React hook. */
+export function useOverlayPause(): OverlayPauseReason | null {
+  return useSyncExternalStore(
+    (fn) => {
+      overlayListeners.add(fn);
+      return () => overlayListeners.delete(fn);
+    },
+    getOverlayPause,
+  );
 }
 
 export function togglePause(): void {
@@ -35,6 +84,8 @@ export function togglePause(): void {
 }
 
 const DANGER = '#F43F5E';
+/** Museum entries use the same gold across menus. */
+const MUSEUM = '#FACC15';
 
 export default function PauseScreen({ config }: { config: EraConfig }) {
   const [confirm, setConfirm] = useState(openWithConfirm);
@@ -71,6 +122,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
           ]
         : [
             { label: 'CONTINUAR', onSelect: resumeGame },
+            { label: 'MUSEU & REFERÊNCIAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'codex' }), color: MUSEUM },
             { label: 'REINICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(true); }, color: DANGER },
           ],
     [confirm],

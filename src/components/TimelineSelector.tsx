@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Lock, Pause, Play, RotateCcw } from 'lucide-react';
+import { BookOpen, Lock, Pause, Play, RotateCcw } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { EraManager } from '../core/EraManager';
 import { EraId } from '../core/types';
@@ -47,16 +47,6 @@ export function TimelineSelector() {
       className="relative h-[84px] shrink-0 select-none bg-[#07080D]"
       style={{ boxShadow: `0 -1px 24px ${accent}22` }}
     >
-      {/* Borda superior: um segmento por era, aceso quando desbloqueada */}
-      <div className="absolute inset-x-0 top-0 flex h-[3px] gap-[2px]">
-        {configs.map((cfg) => (
-          <span
-            key={cfg.id}
-            className="flex-1 transition-opacity"
-            style={{ background: ERA_ACCENTS[cfg.id], opacity: unlocked.includes(cfg.id) ? 0.9 : 0.15 }}
-          />
-        ))}
-      </div>
       {/* Scanlines discretas */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -91,13 +81,33 @@ export function TimelineSelector() {
             </button>
           </div>
         )}
+        {inGame && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => EventBus.emit('CODEX_OPENED', { tab: 'codex' })}
+            title="Museu & Referências Históricas [M]"
+            aria-label="Abrir Museu & Referências Históricas"
+            className="flex w-11 shrink-0 flex-col items-center justify-center gap-1.5 bg-[#151826] text-[#FACC15] outline-none transition-colors hover:bg-[#1F2335]"
+            style={{ clipPath: NOTCH, boxShadow: 'inset 0 0 0 2px rgba(250,204,21,.5), inset 0 -3px 0 rgba(250,204,21,.3)' }}
+          >
+            <BookOpen size={16} />
+            <span className="font-pixel text-[8px] leading-none">[M]</span>
+          </button>
+        )}
         {configs.map((cfg, i) => {
           const active = cfg.id === current.id;
           const isUnlocked = unlocked.includes(cfg.id);
           const a = ERA_ACCENTS[cfg.id];
           const next = configs[i + 1];
           return (
-            <div key={cfg.id} className="relative flex min-w-[112px] flex-1 items-stretch">
+            <div key={cfg.id} className="relative flex min-w-[106px] flex-1 items-stretch">
+              {/* Faixa da era, alinhada ao próprio slot; acesa quando desbloqueada */}
+              <span
+                className="absolute inset-x-0 -top-[6px] h-[3px] transition-opacity"
+                style={{ background: a, opacity: isUnlocked ? 0.95 : 0.18, boxShadow: isUnlocked ? `0 0 8px ${a}99` : 'none' }}
+              />
               <button
                 ref={(el) => {
                   itemRefs.current[cfg.id] = el;

@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
 import { EventBus, type EventMap, type EventName } from '../../core/EventBus';
-import { ARTIFACTS, ERA_CONFIGS, EraManager } from '../../core/EraManager';
+import { ERA_CONFIGS, EraManager } from '../../core/EraManager';
 import {
   ArtifactId,
   artifactTextureKey,
   BULLET_TIME_SCALE,
+  CHASM_LEFT_X,
+  CHASM_RIGHT_X,
   EraConfig,
   EraId,
+  EraMechanicId,
   ERA_HOTKEYS,
   GameState,
   InteractiveWindowRect,
@@ -29,8 +32,10 @@ import {
   ERA_BLOCKS,
   EraBlockDef,
   FIREWALL,
+  GLASS_GAP,
   HAZARDS,
   isEraBlockSolid,
+  LASER_CORRIDOR,
   LASERS,
   LaserDef,
   PLATFORMS,
@@ -39,7 +44,16 @@ import {
   sectorAt,
   SIGNS,
   SPAWN,
+  TOWER,
+  TUNNEL_1986,
 } from '../level/LevelLayout';
+import {
+  ArtifactIdleHandle,
+  createArtifactIdleEffect,
+  playArtifactCollectVFX,
+  playPerfectRunCelebrationVFX,
+  showInWorldReferenceLabel,
+} from '../vfx/RewardVFX';
 
 // Convenção de depth
 const DEPTH_LEVEL = 0;
@@ -62,6 +76,7 @@ interface Pickup {
 }
 interface ArtifactPickup extends Pickup {
   id: ArtifactId;
+  idle: ArtifactIdleHandle;
 }
 interface CheckpointObj {
   sprite: Phaser.GameObjects.Image;
@@ -86,6 +101,66 @@ interface EraBlockObj {
   zone: Phaser.GameObjects.Zone;
   gfx: Phaser.GameObjects.Graphics;
 }
+
+type DeathCause = 'fall' | 'spike' | 'laser';
+
+/** One airtime (takeoff → landing), for 1958 long jumps and mid-air era combos. */
+interface AirTrack {
+  startX: number;
+  /** Took off with upward velocity (a jump/bounce, not walking off a ledge). */
+  jumped: boolean;
+  eras: Set<EraId>;
+}
+
+/** Crossing of a rect that is only passable in one era (1977 comment wall, 2013 skeuo button). */
+interface PassTracker {
+  rect: Rect;
+  era: EraId;
+  /** Last side the body was fully on (-1 left, 1 right), null = unknown. */
+  side: -1 | 1 | null;
+  /** The body overlapped the rect while in `era` since leaving `side`. */
+  sawEra: boolean;
+}
+
+/** Minimum 1958 jump distance (px) reported as ballistic_long_jump. A full-speed jump on flat ground covers ~183 px, so this rewards a running jump without needing a drop. */
+const LONG_JUMP_MIN_PX = 176;
+const WINDOW_STAND_COOLDOWN_MS = 1500;
+
+/** One-line PT-BR explanations shown the first time each mechanic fires in a run. */
+const MECHANIC_CALLOUTS: Record<EraMechanicId, { title: string; explanation: string }> = {
+  ballistic_long_jump: {
+    title: '1958 · Tennis for Two',
+    explanation: 'O primeiro videogame rodava num osciloscópio e calculava a bola numa parábola fixa: depois do salto, só a física manda.',
+  },
+  comment_wall_passed: {
+    title: '1977 · Linha de comando',
+    explanation: "Em código, '//' transforma a linha em comentário: o computador ignora — por isso você atravessou a parede.",
+  },
+  gui_window_stand: {
+    title: '1984 · Interface gráfica',
+    explanation: 'O Macintosh popularizou janelas que se arrastam com o mouse (ideia nascida na Xerox) — aqui a janela vira chão.',
+  },
+  popup_closed: {
+    title: '1995 · Pop-ups do Windows 95',
+    explanation: 'A web dos anos 90 vivia cheia de pop-ups e clicar no [X] virou reflexo — aqui fechar a janela libera o caminho.',
+  },
+  laser_bullet_time_pass: {
+    title: '1999 · Bullet Time',
+    explanation: 'Em Matrix (1999) o tempo desacelerava em volta do herói; aqui os lasers ficam lentos e dá para passar entre eles.',
+  },
+  flat_shift_pass: {
+    title: '2013 · Flat Design',
+    explanation: 'Em 2013 (iOS 7) as interfaces trocaram botões 3D brilhantes por cores chapadas — sem relevo, o botão não bloqueia mais.',
+  },
+  glass_walk_complete: {
+    title: '2026 · Glassmorphism',
+    explanation: 'Interfaces atuais usam painéis de vidro translúcido; em 2026 esse vidro existe de verdade e vira ponte.',
+  },
+  midair_era_combo: {
+    title: 'Viagem no tempo em pleno ar',
+    explanation: 'Cada era muda a física na hora: trocar de interface no meio do pulo mistura gravidade e poderes de décadas diferentes.',
+  },
+};
 
 /** Ano + tecla de uma era, ex.: "1977 [2]". */
 function eraLabel(era: EraId): string {
@@ -146,6 +221,22 @@ export class MainLevelScene extends Phaser.Scene {
   private statsTimer = 0;
   private lastCam = { scrollX: NaN, scrollY: NaN, zoom: NaN };
 
+  // --- Run telemetry / era mechanics (reset in init(), i.e. on every restart) ---
+  private maxSector = 1;
+  private sectorDeaths = 0;
+  private calloutsShown = new Set<EraMechanicId>();
+  private wasGrounded = false;
+  private air: AirTrack | null = null;
+  private passTrackers: PassTracker[] = [];
+  private wasOnWindow = false;
+  private lastWindowStandAt = -Infinity;
+  /** Scene time when the 404 popup was first inside the camera view in 1995 (null = not yet). */
+  private popupSeenAt: number | null = null;
+  /** Armed while on the left of the laser corridor; records whether Bullet Time was used while crossing. */
+  private laserCross: { usedBulletTime: boolean } | null = null;
+  /** Armed on the ledge before the 2026 glass gap; records whether the player stood on a glass panel. */
+  private glassCross: { touchedGlass: boolean } | null = null;
+
   constructor() {
     super({ key: MAIN_SCENE_KEY });
   }
@@ -178,6 +269,17 @@ export class MainLevelScene extends Phaser.Scene {
     this.lastBounceAt = -Infinity;
     this.statsTimer = 0;
     this.lastCam = { scrollX: NaN, scrollY: NaN, zoom: NaN };
+    this.maxSector = 1;
+    this.sectorDeaths = 0;
+    this.calloutsShown = new Set();
+    this.lastWindowStandAt = -Infinity;
+    this.popupSeenAt = null;
+    const skeuo = ERA_BLOCKS.find((b) => b.kind === 'skeuo');
+    this.passTrackers = [
+      { rect: FIREWALL, era: EraId.ASCII_1977, side: null, sawEra: false },
+      ...(skeuo ? [{ rect: skeuo as Rect, era: EraId.FLAT_2013, side: null, sawEra: false }] : []),
+    ];
+    this.resetMechanicTracking();
   }
 
   create(): void {
@@ -315,9 +417,9 @@ export class MainLevelScene extends Phaser.Scene {
     // Artefatos (visual único, flutuando)
     for (const a of ARTIFACT_PLACEMENTS) {
       const sprite = this.add.image(a.x, a.y, artifactTextureKey(a.id)).setDepth(DEPTH_ENTITY + 1);
-      this.tweens.add({ targets: sprite, y: a.y - 8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      this.tweens.add({ targets: sprite, scale: 1.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      this.artifacts.push({ sprite, x: a.x, y: a.y, taken: false, id: a.id });
+      // Float + pulsing halo (replaces the previous float/scale tweens; tinted per era in applyEraToLevel).
+      const idle = createArtifactIdleEffect(this, sprite, { amplitude: 5, periodMs: 1800 });
+      this.artifacts.push({ sprite, x: a.x, y: a.y, taken: false, id: a.id, idle });
     }
 
     // Checkpoints (de pé sobre a superfície)
@@ -391,6 +493,8 @@ export class MainLevelScene extends Phaser.Scene {
       this.eraRenderer.applyEra(era);
       this.applyEraToLevel(era);
       if (!EventBus.getLast('WINDOWS_UPDATED')) this.applyWindows(this.defaultWindows());
+      // Mid-air era combo: eras only change through EraManager, so count them while airborne.
+      if (this.air && this.state === 'playing') this.air.eras.add(era);
     });
     this.listen('WINDOWS_UPDATED', ({ windows }) => this.applyWindows(windows));
     this.listen('POPUP_CLOSED', ({ id }) => this.closePopup(id));
@@ -454,6 +558,8 @@ export class MainLevelScene extends Phaser.Scene {
     this.core.setTexture(textureKey('core', era));
 
     const pal = config.palette;
+    const halo = hexToNumber(pal.accent);
+    for (const a of this.artifacts) if (!a.taken) a.idle.setColor(halo);
     for (const b of this.eraBlocks) this.applyEraBlock(b, era, pal);
     this.trajectory.clear();
 
@@ -565,6 +671,7 @@ export class MainLevelScene extends Phaser.Scene {
     if (this.closedPopups.has(id)) return;
     this.closedPopups.add(id);
     const wc = this.windows.get(id);
+    if (wc?.rect.kind === 'popup') this.onPopupClosedMechanic();
     if (wc) {
       (wc.zone.body as Phaser.Physics.Arcade.StaticBody).enable = false;
       EventBus.emit('SPAWN_BURST', {
@@ -594,6 +701,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.physics.pause();
     EventBus.emit('SPAWN_BURST', { x: CORE_POS.x, y: CORE_POS.y, kind: 'artifact' });
     EventBus.emit('PLAY_SFX', { sound: 'victory' });
+    if (this.deaths === 0) playPerfectRunCelebrationVFX(this, CORE_POS.x, CORE_POS.y);
     EventBus.emit('GAME_STATE_CHANGED', { state: 'victory' });
     this.emitStats();
   }
@@ -623,6 +731,11 @@ export class MainLevelScene extends Phaser.Scene {
     this.updateTrajectory(body);
     this.checkDeath(pRect, time);
     if (this.state !== 'playing') return;
+    // Skip telemetry on the death frame: the body was just teleported to the respawn point.
+    if (this.lastDeathAt !== time) {
+      this.updateSectorProgress(cx);
+      this.updateMechanics(body, time);
+    }
     this.checkPickups(cx, cy);
     this.checkCheckpoints(cx, cy);
     if (Phaser.Math.Distance.Between(cx, cy, CORE_POS.x, CORE_POS.y) < 64) this.triggerVictory();
@@ -649,20 +762,31 @@ export class MainLevelScene extends Phaser.Scene {
 
   private checkDeath(p: Rect, time: number): void {
     if (time - this.lastDeathAt < DEATH_COOLDOWN_MS) return;
-    let dead = p.y > WORLD_HEIGHT + 40;
-    if (!dead) dead = this.hazards.some((h) => rectsOverlap(p, h.hit));
-    if (!dead) {
-      dead = this.lasers.some(
-        (l) => l.on && rectsOverlap(p, { x: l.def.x - 5, y: l.def.y1, w: 10, h: l.def.y2 - l.def.y1 }),
-      );
+    let cause: DeathCause | null = p.y > WORLD_HEIGHT + 40 ? 'fall' : null;
+    if (!cause && this.hazards.some((h) => rectsOverlap(p, h.hit))) cause = 'spike';
+    if (
+      !cause &&
+      this.lasers.some((l) => l.on && rectsOverlap(p, { x: l.def.x - 5, y: l.def.y1, w: 10, h: l.def.y2 - l.def.y1 }))
+    ) {
+      cause = 'laser';
     }
-    if (dead) this.killPlayer(time);
+    if (cause) this.killPlayer(time, cause);
   }
 
-  private killPlayer(time: number): void {
+  private killPlayer(time: number, cause?: DeathCause): void {
     this.lastDeathAt = time;
     this.deaths++;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
+    // Telemetry: where/why the player died (+ a tip when an era mechanic would have helped).
+    const deathTip = cause ? this.deathTipFor(cause, body.center.x, body.center.y) : undefined;
+    EventBus.emit('PLAYER_DIED', {
+      era: this.era,
+      sector: sectorAt(body.center.x).id,
+      ...(cause ? { cause } : {}),
+      ...(deathTip ? { deathTip } : {}),
+    });
+    this.sectorDeaths++;
+    this.resetMechanicTracking();
     EventBus.emit('PLAY_SFX', { sound: 'death' });
     EventBus.emit('SPAWN_BURST', { x: body.center.x, y: Math.min(body.center.y, WORLD_HEIGHT - 10), kind: 'death' });
     this.player.respawn(this.respawnPoint.x, this.respawnPoint.y);
@@ -681,11 +805,16 @@ export class MainLevelScene extends Phaser.Scene {
     for (const a of this.artifacts) {
       if (a.taken || Math.abs(cx - a.x) > 26 || Math.abs(cy - a.sprite.y) > 32) continue;
       a.taken = true;
+      // The pickup sound ("boot") is played by SoundSynthesizer on ARTIFACT_COLLECTED (emitted by collectArtifact).
       EraManager.collectArtifact(a.id);
-      EventBus.emit('PLAY_SFX', { sound: 'artifact' });
       EventBus.emit('SPAWN_BURST', { x: a.x, y: a.sprite.y, kind: 'artifact' });
-      const unlocks = ARTIFACTS[a.id].unlocks.map(eraLabel).join(' • ');
-      this.floatText(a.x, a.sprite.y - 24, `${ARTIFACTS[a.id].name}\nDesbloqueado: ${unlocks}`);
+      // Hit-stop + shockwaves + burst. No rising text: the React "item get" card (which pauses the
+      // game) shows the name and unlocked eras, so the player reads it once, at their own pace.
+      playArtifactCollectVFX(this, a.x, a.sprite.y, hexToNumber(ERA_CONFIGS[this.era].palette.accent), {
+        era: this.era,
+        shouldResume: () => this.state === 'playing' && !this.cleanedUp,
+      });
+      a.idle.destroy();
       a.sprite.destroy();
       this.emitStats();
     }
@@ -733,6 +862,202 @@ export class MainLevelScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(DEPTH_OVERLAY);
     this.tweens.add({ targets: t, y: y - 60, alpha: 0, duration: 2200, ease: 'Cubic.out', onComplete: () => t.destroy() });
+  }
+
+  // -------------------------------------------------------------------------
+  // Run telemetry & era mechanics (PLAYER_DIED / SECTOR_REACHED / ERA_MECHANIC_TRIGGERED)
+  // -------------------------------------------------------------------------
+
+  /** Drops every in-progress detection (death/respawn teleports the player). */
+  private resetMechanicTracking(): void {
+    this.wasGrounded = false;
+    this.air = null;
+    this.wasOnWindow = false;
+    this.laserCross = null;
+    this.glassCross = null;
+    for (const t of this.passTrackers) {
+      t.side = null;
+      t.sawEra = false;
+    }
+  }
+
+  /** SECTOR_REACHED the first time per run the player enters a sector beyond the previous max. */
+  private updateSectorProgress(cx: number): void {
+    const sector = sectorAt(cx).id;
+    if (sector <= this.maxSector) return;
+    EventBus.emit('SECTOR_REACHED', { sectorIndex: sector, sectorDeathsBeforeReset: this.sectorDeaths });
+    this.maxSector = sector;
+    this.sectorDeaths = 0;
+  }
+
+  private updateMechanics(body: Phaser.Physics.Arcade.Body, time: number): void {
+    const grounded = body.blocked.down || body.touching.down;
+    const cx = body.center.x;
+
+    // --- Airtime: 1958 ballistic long jump + mid-air era combo ---
+    if (!grounded && this.wasGrounded) {
+      this.air = { startX: cx, jumped: body.velocity.y < 0, eras: new Set([this.era]) };
+    } else if (grounded && !this.wasGrounded) {
+      if (this.air) this.onLanded(this.air, cx);
+      this.air = null;
+    }
+    this.wasGrounded = grounded;
+
+    // --- 1977 comment wall / 2013 skeuo button: crossed while passable ---
+    for (const t of this.passTrackers) {
+      if (!this.updatePassTracker(t, body)) continue;
+      if (t.era === EraId.ASCII_1977) {
+        this.triggerMechanic('comment_wall_passed', t.era, '// IGNORADO PELO COMPILADOR');
+      } else {
+        this.triggerMechanic('flat_shift_pass', t.era, 'FLAT DESIGN: TEXTURA 3D REMOVIDA');
+      }
+    }
+
+    // --- 1984: standing on the active bridge window (once per landing, with cooldown) ---
+    let onWindow = false;
+    if (grounded && this.era === EraId.MAC_1984) {
+      for (const wc of this.windows.values()) {
+        const r = wc.rect;
+        if (r.kind !== 'bridge' || !r.active || !(wc.zone.body as Phaser.Physics.Arcade.StaticBody).enable) continue;
+        if (Math.abs(body.bottom - r.y) <= 4 && body.right > r.x + 2 && body.x < r.x + r.width - 2) onWindow = true;
+      }
+    }
+    if (onWindow && !this.wasOnWindow && time - this.lastWindowStandAt >= WINDOW_STAND_COOLDOWN_MS) {
+      this.lastWindowStandAt = time;
+      this.triggerMechanic('gui_window_stand', EraId.MAC_1984, '[XEROX_GUI: COLISÃO DE JANELA ATIVA]');
+    }
+    this.wasOnWindow = onWindow;
+
+    // --- 1995: first moment the 404 popup is on camera (reaction-time start) ---
+    if (this.popupSeenAt === null && this.era === EraId.WIN95_1995) {
+      const view = this.cameras.main.worldView;
+      for (const wc of this.windows.values()) {
+        const r = wc.rect;
+        if (r.kind !== 'popup' || !r.active || this.closedPopups.has(r.id)) continue;
+        if (r.x < view.right && r.x + r.width > view.x && r.y < view.bottom && r.y + r.height > view.y) {
+          this.popupSeenAt = this.time.now;
+        }
+      }
+    }
+
+    // --- 1999: laser corridor crossed (left → right) with Bullet Time used during the crossing ---
+    const inCorridor = body.bottom > LASER_CORRIDOR.ceilingY && body.y < LASER_CORRIDOR.floorY;
+    if (inCorridor && LASERS.length > 0) {
+      const firstX = LASERS[0].x;
+      const lastX = LASERS[LASERS.length - 1].x;
+      if (body.right < firstX - 6) {
+        this.laserCross = { usedBulletTime: false };
+      } else if (body.x > lastX + 6) {
+        if (this.laserCross?.usedBulletTime) {
+          this.triggerMechanic('laser_bullet_time_pass', EraId.Y2K_1999, 'BULLET TIME // GPU 1999');
+        }
+        this.laserCross = null;
+      } else if (this.laserCross && this.player.isBulletTimeActive()) {
+        this.laserCross.usedBulletTime = true;
+      }
+    }
+
+    // --- 2026: glass gap crossed on the panels, from the ledge to the core chamber, without falling ---
+    const onGlassLevel = Math.abs(body.bottom - GLASS_GAP.floorY) <= 4;
+    if (grounded && onGlassLevel && cx < GLASS_GAP.x1 && cx > TOWER.x2 - 40) {
+      this.glassCross = { touchedGlass: false };
+    } else if (this.glassCross) {
+      if (body.y > GLASS_GAP.floorY + 24) {
+        this.glassCross = null; // fell into the gap
+      } else if (grounded && onGlassLevel && cx > GLASS_GAP.x2) {
+        if (this.glassCross.touchedGlass) {
+          this.triggerMechanic('glass_walk_complete', EraId.NEON_2026, 'VIDRO ESPACIAL: TRAVESSIA OK');
+        }
+        this.glassCross = null;
+      } else if (grounded && onGlassLevel && this.era === EraId.NEON_2026) {
+        const onPanel = ERA_BLOCKS.some(
+          (b) => b.kind === 'glass' && body.right > b.x && body.x < b.x + b.w && Math.abs(body.bottom - b.y) <= 4,
+        );
+        if (onPanel) this.glassCross.touchedGlass = true;
+      }
+    }
+  }
+
+  /** Landing after a tracked airtime. */
+  private onLanded(air: AirTrack, cx: number): void {
+    if (air.eras.size >= 2) {
+      const n = air.eras.size;
+      this.triggerMechanic('midair_era_combo', this.era, `MIGRAÇÃO EM VOO: ${n} ERAS`, n);
+    }
+    // Pure 1958 parabola: jumped in 1958, never changed era mid-air, landed in 1958.
+    if (air.jumped && air.eras.size === 1 && this.era === EraId.VECTOR_1958) {
+      const distance = Math.round(Math.abs(cx - air.startX));
+      if (distance >= LONG_JUMP_MIN_PX) {
+        this.triggerMechanic('ballistic_long_jump', EraId.VECTOR_1958, `PARÁBOLA ANALÓGICA: ${distance}px`, distance);
+      }
+    }
+  }
+
+  /**
+   * Returns true when the body fully crosses `t.rect` from one side to the other having overlapped it
+   * while in `t.era` (the only era where it is passable). Side is only tracked inside the rect's
+   * vertical band, so going around it never counts.
+   */
+  private updatePassTracker(t: PassTracker, body: Phaser.Physics.Arcade.Body): boolean {
+    const r = t.rect;
+    if (body.bottom <= r.y || body.y >= r.y + r.h) {
+      t.side = null;
+      t.sawEra = false;
+      return false;
+    }
+    const side: -1 | 0 | 1 = body.right <= r.x ? -1 : body.x >= r.x + r.w ? 1 : 0;
+    if (side === 0) {
+      if (this.era === t.era) t.sawEra = true;
+      return false;
+    }
+    const passed = t.side !== null && t.side !== side && t.sawEra;
+    t.side = side;
+    t.sawEra = false;
+    return passed;
+  }
+
+  /** POPUP_CLOSED: reaction time from "popup on camera in 1995" to close. */
+  private onPopupClosedMechanic(): void {
+    const reaction = this.popupSeenAt !== null ? Math.max(0, Math.round(this.time.now - this.popupSeenAt)) : undefined;
+    const label = reaction !== undefined ? `POP-UP BLOQUEADO! (${(reaction / 1000).toFixed(1)}s)` : 'POP-UP BLOQUEADO!';
+    this.triggerMechanic('popup_closed', EraId.WIN95_1995, label, reaction);
+  }
+
+  /** Emits the mechanic, shows the diegetic label and, once per run, the reference callout. */
+  private triggerMechanic(mechanicId: EraMechanicId, era: EraId, label: string, value?: number): void {
+    EventBus.emit('ERA_MECHANIC_TRIGGERED', value === undefined ? { mechanicId, era } : { mechanicId, era, value });
+    const body = this.player?.body as Phaser.Physics.Arcade.Body | undefined;
+    if (body) showInWorldReferenceLabel(this, body.center.x, body.y - 22, label, era);
+    if (!this.calloutsShown.has(mechanicId)) {
+      this.calloutsShown.add(mechanicId);
+      const { title, explanation } = MECHANIC_CALLOUTS[mechanicId];
+      EventBus.emit('REFERENCE_CALLOUT', { era, title, explanation });
+    }
+  }
+
+  /** PT-BR tip naming the era mechanic that would have avoided this death (undefined = none applies). */
+  private deathTipFor(cause: DeathCause, cx: number, cy: number): string | undefined {
+    if (cause === 'laser') {
+      return this.player.isBulletTimeActive()
+        ? 'Dica: com o Bullet Time ligado os lasers ficam lentos — espere o feixe apagar e avance um de cada vez.'
+        : `Dica: em ${eraLabel(EraId.Y2K_1999)} (estética Matrix) toque Shift para ligar o Bullet Time e desacelerar os lasers.`;
+    }
+    if (cause === 'fall' && cx >= CHASM_LEFT_X - 20 && cx <= CHASM_RIGHT_X + 20) {
+      return `Dica: em ${eraLabel(EraId.MAC_1984)} (o Macintosh popularizou as janelas) arraste a janela com o mouse até o meio do abismo e use-a como ponte.`;
+    }
+    if (cx >= TUNNEL_1986.x1 - 10 && cx <= TUNNEL_1986.x2 + 10) {
+      return `Dica: em ${eraLabel(EraId.NES_1986)} (8-bit) o pulo é variável — dê um toque curto no pulo para um pulinho que não bate nos espinhos do teto.`;
+    }
+    if (cx >= GLASS_GAP.x1 - 20 && cx <= GLASS_GAP.x2 && cy > GLASS_GAP.floorY) {
+      return `Dica: em ${eraLabel(EraId.NEON_2026)} (glassmorphism) os painéis de vidro ficam sólidos — ande por eles e use o DASH (X) nos vãos.`;
+    }
+    if (cx >= TOWER.x1 - 20 && cx <= TOWER.x2 + 20) {
+      return `Dica: em ${eraLabel(EraId.FLASH_2005)} (Flash) use a mola e o Pulo Duplo para subir; para o túnel, ${eraLabel(EraId.FLAT_2013)} achata o botão e o DASH cruza os poços.`;
+    }
+    if (cause === 'spike' && cx < FIREWALL.x && this.era === EraId.VECTOR_1958) {
+      return 'Dica: em 1958 (Tennis for Two) não há controle no ar — o arco pontilhado mostra exatamente onde o pulo vai cair.';
+    }
+    return undefined;
   }
 
   // -------------------------------------------------------------------------

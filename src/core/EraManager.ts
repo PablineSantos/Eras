@@ -1,10 +1,18 @@
 import { EventBus } from './EventBus';
+// HistoricalCodex is a leaf module (imports only './types'), so this import never forms a cycle.
+import {
+  getArtifactLore as codexArtifactLore,
+  getEraLore as codexEraLore,
+  syncArtifactUnlocks,
+} from './HistoricalCodex';
 import {
   ALL_ERAS,
   ArtifactDef,
   ArtifactId,
+  ArtifactLore,
   EraConfig,
   EraId,
+  EraLore,
   ERA_HOTKEYS,
 } from './types';
 
@@ -273,11 +281,15 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
 export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
   [ArtifactId.VALVE]: { id: ArtifactId.VALVE, name: 'Válvula Termiônica', unlocks: [EraId.ASCII_1977] },
   [ArtifactId.FLOPPY]: { id: ArtifactId.FLOPPY, name: 'Disquete 5¼"', unlocks: [EraId.MAC_1984, EraId.NES_1986] },
-  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.SNES_1991, EraId.WIN95_1995] },
-  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho 8-Bit', unlocks: [EraId.Y2K_1999] },
+  // Collected in chronological order (1946 → 1976 → 1983 → 1984 → 1985 → 1999); each one predates the eras it unlocks.
+  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho 8-Bit', unlocks: [EraId.SNES_1991] },
+  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.WIN95_1995, EraId.Y2K_1999] },
   [ArtifactId.CD_ROM]: { id: ArtifactId.CD_ROM, name: 'CD-ROM', unlocks: [EraId.FLASH_2005] },
   [ArtifactId.GPU_NEON]: { id: ArtifactId.GPU_NEON, name: 'GPU Neon', unlocks: [EraId.FLAT_2013, EraId.NEON_2026] },
 };
+
+// ARTIFACTS is the single source of truth for the unlock map: mirror it into the museum lore.
+syncArtifactUnlocks(ARTIFACTS);
 
 export type EraChangeSource = 'keyboard' | 'timeline' | 'game' | 'init';
 
@@ -357,8 +369,24 @@ class EraManagerImpl {
     if (this.collected.has(id)) return;
     this.collected.add(id);
     const def = ARTIFACTS[id];
-    EventBus.emit('ARTIFACT_COLLECTED', { artifact: id, unlocks: def.unlocks });
+    EventBus.emit('ARTIFACT_COLLECTED', {
+      artifact: id,
+      unlocks: def.unlocks,
+      artifactId: id,
+      lore: codexArtifactLore(id),
+      currentEra: this.current,
+    });
     this.unlock(def.unlocks);
+  }
+
+  /** Museum lore of an era (HistoricalCodex). */
+  getEraLore(id: EraId): EraLore {
+    return codexEraLore(id);
+  }
+
+  /** Museum lore of a hardware artifact (HistoricalCodex). */
+  getArtifactLore(id: ArtifactId): ArtifactLore {
+    return codexArtifactLore(id);
   }
 
   getCollectedArtifacts(): ArtifactId[] {

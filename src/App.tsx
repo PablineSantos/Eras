@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type Phaser from 'phaser';
 import { EraManager } from './core/EraManager';
+import { AchievementSystem } from './core/AchievementSystem';
 import { SoundSynthesizer } from './core/SoundSynthesizer';
 import { GAME_CONTAINER_ID } from './core/types';
 import { createPhaserGame, destroyPhaserGame } from './game/PhaserGame';
@@ -33,6 +34,8 @@ function PhaserGame() {
 export default function App() {
   useEffect(() => {
     SoundSynthesizer.init();
+    // Subscribes before broadcastInitial so it catches the starting era/state.
+    const stopAchievements = AchievementSystem.init();
     const unbindKeys = EraManager.bindKeyboard();
     EraManager.broadcastInitial();
 
@@ -43,6 +46,7 @@ export default function App() {
 
     return () => {
       unbindKeys();
+      stopAchievements();
       window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
     };
