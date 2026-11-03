@@ -2,12 +2,13 @@
 import { motion } from 'framer-motion';
 import { Coins, Skull, Zap } from 'lucide-react';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const glassCard = 'backdrop-blur-md bg-slate-900/60 border border-emerald-500/30 rounded-2xl';
 
 export default function NeonHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   return (
     <div className="absolute inset-0 font-poppins text-slate-100">
       <div className={`absolute left-4 top-4 px-4 py-2.5 ${glassCard}`} style={{ boxShadow: '0 0 24px rgba(16,185,129,.15)' }}>

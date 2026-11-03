@@ -1,6 +1,7 @@
 /** 1977 — terminal MS-DOS. */
 import { motion } from 'framer-motion';
 import { ARTIFACT_ORDER, controlHints, hasArtifact, pad } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const GREEN = '#33FF00';
@@ -18,7 +19,7 @@ function Cursor() {
 }
 
 export default function MsDosHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   const slots = ARTIFACT_ORDER.map((id) => (hasArtifact(stats, id) ? '■' : '·')).join('');
   return (
     <div className="absolute inset-0 font-terminal text-[20px] leading-none" style={{ color: GREEN, textShadow: '0 0 4px rgba(51,255,0,.6)' }}>

@@ -1,6 +1,7 @@
 /** 1958 — moldura de osciloscópio de laboratório. */
 import { motion } from 'framer-motion';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact, pad } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const G = '#00FF66';
@@ -52,7 +53,7 @@ function Knob({ label, speed }: { label: string; speed: number }) {
 }
 
 export default function OscilloscopeHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   return (
     <div className="absolute inset-0 font-terminal">
       {/* Bezel arredondado */}

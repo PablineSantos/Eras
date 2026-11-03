@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EventBus } from '../../core/EventBus';
 import { EraManager } from '../../core/EraManager';
+import { getInputMode, onInputModeChange, type InputMode } from '../../core/InputMode';
 import type { ArtifactId, EraConfig, EraId, GameState, PlayerStats } from '../../core/types';
 
 /** Config da era atual (reage a ERA_CHANGED). */
@@ -116,4 +117,14 @@ export function useClock(): string {
     return () => window.clearInterval(id);
   }, []);
   return time;
+}
+
+/** Último dispositivo usado (teclado ou controle) — troca as dicas de botões. */
+export function useInputMode(): InputMode {
+  const [mode, setMode] = useState<InputMode>(getInputMode);
+  useEffect(() => {
+    setMode(getInputMode());
+    return onInputModeChange(setMode);
+  }, []);
+  return mode;
 }

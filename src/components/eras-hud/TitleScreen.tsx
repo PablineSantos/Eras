@@ -5,6 +5,7 @@ import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
 import { ERA_CONFIGS } from '../../core/EraManager';
 import { ERA_ACCENTS } from './shared';
+import { useInputMode } from './hooks';
 import { Blink, CrtOverlay, EraStripe, GameMenu, KeyCap, LayeredTitle, PerspectiveGrid, PixelPanel } from './screenKit';
 
 const CONTROLS: [string, string][] = [
@@ -15,6 +16,17 @@ const CONTROLS: [string, string][] = [
   ['Shift', 'bullet time (1999)'],
   ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
   ['Esc / P', 'pausar'],
+];
+
+const PAD_CONTROLS: [string, string][] = [
+  ['Analógico / D-pad', 'mover'],
+  ['A', 'pular / confirmar'],
+  ['LB / RB', 'viajar entre eras'],
+  ['B / X / RT', 'dash (2013+)'],
+  ['LT', 'bullet time (1999)'],
+  ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
+  ['START', 'pausar'],
+  ['SELECT', 'museu'],
 ];
 
 const ACCENT = '#10B981';
@@ -91,6 +103,7 @@ function FallingYears() {
 }
 
 export default function TitleScreen() {
+  const isPad = useInputMode() === 'gamepad';
   const [showControls, setShowControls] = useState(false);
 
   const items = useMemo(
@@ -175,7 +188,7 @@ export default function TitleScreen() {
                 <PixelPanel accent="#6366F1">
                   <div className="mb-3 font-pixel text-[11px] text-indigo-200">CONTROLES</div>
                   <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 text-left font-terminal text-[19px] leading-tight sm:grid-cols-2">
-                    {CONTROLS.map(([k, a]) => (
+                    {(isPad ? PAD_CONTROLS : CONTROLS).map(([k, a]) => (
                       <li key={k} className="flex items-center gap-3 text-slate-300">
                         <KeyCap>{k}</KeyCap>
                         {a}
@@ -190,7 +203,7 @@ export default function TitleScreen() {
         </motion.div>
 
         <div className="mt-6 font-pixel text-[10px] text-slate-300">
-          <Blink>PRESSIONE ENTER</Blink>
+          <Blink>{isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
         </div>
         <div className="mt-3 font-terminal text-[18px] text-slate-500">10 eras · 6 artefatos · 70 anos de interfaces</div>
       </div>

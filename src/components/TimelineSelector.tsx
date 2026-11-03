@@ -9,7 +9,7 @@ import { BookOpen, Lock, Pause, Play, RotateCcw } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { EraManager } from '../core/EraManager';
 import { EraId } from '../core/types';
-import { useEraConfig, useGameState, useUnlockedEras } from './eras-hud/hooks';
+import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
 import { pauseGame, togglePause } from './eras-hud/PauseScreen';
 import { ERA_ACCENTS } from './eras-hud/shared';
 
@@ -22,6 +22,7 @@ const ctrlBtn =
   'flex h-8 w-8 items-center justify-center bg-[#151826] text-slate-200 outline-none transition-colors hover:bg-[#1F2335]';
 
 export function TimelineSelector() {
+  const isPad = useInputMode() === 'gamepad';
   const current = useEraConfig();
   const unlocked = useUnlockedEras();
   const gameState = useGameState();
@@ -93,7 +94,7 @@ export function TimelineSelector() {
             style={{ clipPath: NOTCH, boxShadow: 'inset 0 0 0 2px rgba(250,204,21,.5), inset 0 -3px 0 rgba(250,204,21,.3)' }}
           >
             <BookOpen size={16} />
-            <span className="font-pixel text-[8px] leading-none">[M]</span>
+            <span className="font-pixel text-[8px] leading-none">{isPad ? 'SEL' : '[M]'}</span>
           </button>
         )}
         {configs.map((cfg, i) => {

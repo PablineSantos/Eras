@@ -45,7 +45,7 @@ import type { Achievement, AchievementCategory, ArtifactId, EraId, LoreId, RunSt
 import { ARTIFACT_ORDER, ArtifactIcon, ERA_ACCENTS } from './eras-hud/shared';
 import { CrtOverlay, EraStripe, PixelPanel } from './eras-hud/screenKit';
 import { pauseForOverlay, resumeFromOverlay } from './eras-hud/PauseScreen';
-import { useEraConfig } from './eras-hud/hooks';
+import { useEraConfig, useInputMode } from './eras-hud/hooks';
 import { CATEGORY_LABELS, RARITY_META, achievementIcon } from './AchievementToast';
 import { formatRunTime } from './RunTelemetryHUD';
 
@@ -103,6 +103,7 @@ function useAchievementVersion(): number {
 // ---------------------------------------------------------------------------
 
 export function MuseumModal() {
+  const inputMode = useInputMode();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('codex');
   const [selected, setSelected] = useState<LoreId>(() => eraLoreId(EraManager.getCurrentEra()));
@@ -241,7 +242,9 @@ export function MuseumModal() {
                   )}
                 </div>
                 <div className="mt-2 hidden shrink-0 text-center font-pixel text-[8px] text-slate-500 sm:block">
-                  ←→ ABAS · ↑↓ NAVEGAR · ESC OU M FECHAR
+                  {inputMode === 'gamepad'
+                    ? 'D-PAD ←→ ABAS · ↑↓ NAVEGAR · START OU SELECT FECHAR'
+                    : '←→ ABAS · ↑↓ NAVEGAR · ESC OU M FECHAR'}
                 </div>
               </div>
             </PixelPanel>

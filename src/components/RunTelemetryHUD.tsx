@@ -21,7 +21,7 @@ import { EventBus } from '../core/EventBus';
 import { ERA_CONFIGS } from '../core/EraManager';
 import { AchievementSystem } from '../core/AchievementSystem';
 import type { EraId, RunStats } from '../core/types';
-import { useEraConfig, useGameState } from './eras-hud/hooks';
+import { useEraConfig, useGameState, useInputMode } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
 
 /** mm:ss (h:mm:ss after one hour). */
@@ -51,6 +51,7 @@ interface Banner {
 const BANNER_MS = 9000;
 
 export function RunTelemetryHUD() {
+  const isPad = useInputMode() === 'gamepad';
   const gameState = useGameState();
   const config = useEraConfig();
   const reduceMotion = useReducedMotion();
@@ -156,7 +157,7 @@ export function RunTelemetryHUD() {
           <Landmark size={13} style={{ color: accent }} />
           <span>Museu</span>
           <span className="px-1 py-[2px] text-[8px]" style={{ background: '#151826', boxShadow: `inset 0 0 0 1px ${accent}88` }}>
-            M
+            {isPad ? 'SELECT' : 'M'}
           </span>
         </button>
       </div>

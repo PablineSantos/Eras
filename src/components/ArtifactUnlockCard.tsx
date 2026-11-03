@@ -3,8 +3,9 @@
  *
  * Reading must never race the clock, so the card PAUSES gameplay (overlay pause: no pause
  * menu behind it, run timer stopped) and waits for the player: Enter / E / click continues,
- * M jumps to the museum entry. Text is deliberately short — name, nickname, year, the eras it
- * unlocks with the mechanic each one adds, and one punchline. The full story lives in the museum.
+ * M jumps to the museum entry. Text is deliberately short and reads top-down: what it is (name,
+ * nickname, year), why it matters (one punchline), what it unlocks (eras + mechanic), then actions.
+ * The full story lives in the museum.
  *
  * The card appears ~450 ms after the pickup so the collect VFX burst is seen first.
  * Suggested mount: z-[40] (above era HUD z-20, below pause/victory z-50).
@@ -19,6 +20,7 @@ import type { ArtifactId, ArtifactLore, EraId } from '../core/types';
 import { ArtifactIcon, ERA_ACCENTS } from './eras-hud/shared';
 import { pauseForOverlay, resumeFromOverlay } from './eras-hud/PauseScreen';
 import { Blink } from './eras-hud/screenKit';
+import { useInputMode } from './eras-hud/hooks';
 
 /** Delay between pickup and card, so the in-world burst plays first. */
 const SHOW_DELAY_MS = 450;
@@ -32,6 +34,7 @@ interface QueuedCard {
 }
 
 function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContinue: () => void; onMuseum: () => void }) {
+  const isPad = useInputMode() === 'gamepad';
   const reduceMotion = useReducedMotion();
   const { lore } = card;
   const eras: EraId[] = lore.unlockedEras ?? [];
@@ -76,8 +79,12 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
           “{lore.popularNickname}” · {lore.year}
         </div>
 
+        {lore.impactQuote && (
+          <p className="mt-3 font-terminal text-[18px] italic leading-tight text-slate-300">“{lore.impactQuote}”</p>
+        )}
+
         {eras.length > 0 && (
-          <div className="mt-4">
+          <div className="mt-4 pt-3" style={{ borderTop: `1px dashed ${accent}44` }}>
             <div className="font-pixel text-[8px] text-slate-400">AGORA VOCÊ PODE VIAJAR PARA</div>
             <div className="mt-2 flex flex-col gap-1.5">
               {eras.map((e) => (
@@ -99,10 +106,6 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
           </div>
         )}
 
-        {lore.impactQuote && (
-          <p className="mt-4 font-terminal text-[18px] italic leading-tight text-slate-300">“{lore.impactQuote}”</p>
-        )}
-
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
@@ -112,7 +115,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
             className="px-4 py-2 font-pixel text-[10px] text-[#07080D] outline-none"
             style={{ background: accent, boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.25)' }}
           >
-            ▶ CONTINUAR [ENTER]
+            ▶ CONTINUAR [{isPad ? 'A' : 'ENTER'}]
           </button>
           <button
             type="button"
@@ -122,7 +125,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
             className="flex items-center gap-1.5 px-3 py-2 font-pixel text-[9px] text-[#FACC15] outline-none hover:bg-white/5"
             style={{ boxShadow: 'inset 0 0 0 2px rgba(250,204,21,.5)' }}
           >
-            <BookOpen size={12} /> HISTÓRIA [M]
+            <BookOpen size={12} /> HISTÓRIA [{isPad ? 'SELECT' : 'M'}]
           </button>
         </div>
         <div className="mt-2 font-pixel text-[7px] text-slate-500">

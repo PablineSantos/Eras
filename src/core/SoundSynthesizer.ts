@@ -247,6 +247,11 @@ class SoundSynthesizerImpl {
     this.applyMaster();
   }
 
+  /** true quando o AudioContext já foi liberado pelo navegador. */
+  isAudioRunning(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
   isMuted(): boolean {
     return this.muted;
   }

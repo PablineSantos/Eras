@@ -1,6 +1,7 @@
 /** 1984 — barra de menu do Macintosh, 1-bit. */
 import { Apple } from 'lucide-react';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 /** Cantos arredondados pretos do monitor original. */
@@ -17,7 +18,7 @@ function Corner({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
 }
 
 export default function MacintoshHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   return (
     <div className="absolute inset-0 font-terminal text-black">
       {/* Barra de menu */}
