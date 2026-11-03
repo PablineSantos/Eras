@@ -240,6 +240,28 @@ export const COINS: readonly PointDef[] = [
   { x: 6280, y: 400 }, { x: 6500, y: 400 }, { x: 6700, y: 400 },
 ];
 
+/**
+ * Modo de teste: um ponto de partida por obstáculo. `era` é a era do obstáculo; ao pular para cá,
+ * todas as eras até ela são liberadas e os artefatos que as liberam somem do mapa.
+ */
+export interface DevWarpDef extends PointDef {
+  era: EraId;
+  label: string;
+}
+
+export const DEV_WARPS: readonly DevWarpDef[] = [
+  { era: EraId.VECTOR_1958, label: 'Início', x: SPAWN.x, y: SPAWN.y },
+  { era: EraId.ASCII_1977, label: 'Firewall de comentários', x: 1320, y: GROUND_Y - 30 },
+  { era: EraId.MAC_1984, label: 'Abismo (janela-ponte)', x: 2150, y: GROUND_Y - 30 },
+  { era: EraId.NES_1986, label: 'Túnel 8-bit', x: 2880, y: GROUND_Y - 30 },
+  { era: EraId.SNES_1991, label: 'Chaminé', x: 3574, y: GROUND_Y - 30 },
+  { era: EraId.WIN95_1995, label: 'Pop-up 404', x: 3650, y: LASER_CORRIDOR.floorY - 30 },
+  { era: EraId.Y2K_1999, label: 'Lasers', x: 3975, y: LASER_CORRIDOR.floorY - 30 },
+  { era: EraId.FLASH_2005, label: 'Torre (pulo duplo)', x: 4960, y: TOWER.floorY - 30 },
+  { era: EraId.FLAT_2013, label: 'Túnel do dash', x: 5470, y: 430 - 30 },
+  { era: EraId.NEON_2026, label: 'Abismo de vidro', x: 6080, y: GLASS_GAP.floorY - 30 },
+];
+
 /** Placas de dica (origem embaixo/centro). */
 export const SIGNS: readonly SignDef[] = [
   { x: 200, y: 1990, text: '// SETOR 1 — INÍCIO 1958\n// Pegue a Válvula para liberar 1977' },
@@ -248,8 +270,9 @@ export const SIGNS: readonly SignDef[] = [
   // Placas do túnel e da chaminé ficam separadas na horizontal E na vertical (a fonte 8/16-bit é larga).
   { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [4] 1986: toque\n// curto = pulinho' },
   { x: 3380, y: 2030, text: '// CHAMINÉ [5] 1991\n// → na parede\n// + Espaço' },
-  { x: 3640, y: 900, text: '// POPUP_404\n// [6] 1995:\n// clique em OK' },
-  { x: 4010, y: 900, text: '// LASERS 1999\n// [7], depois toque SHIFT\n// para o Bullet Time' },
+  // O corredor do pop-up (y 800..1000) não tem espaço livre: o próprio pop-up já explica o 1995
+  // ("Erro 404" + OK / "visite 1995 [6]"), então a placa dos lasers fica DEPOIS dele, curta, à esquerda do 1º laser.
+  { x: 4010, y: 990, text: '[7] 1999\nSHIFT =\nlento' },
   { x: 5010, y: 900, text: '// TORRE 2005\n// Pule na mola elástica' },
   { x: 5260, y: 600, text: '// [8] 2005: Pulo Duplo' },
   { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [9] 2013: o flat o apaga. DASH' },

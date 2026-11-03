@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { EventBus, type EventMap, type EventName } from '../../core/EventBus';
-import { ERA_CONFIGS, EraManager } from '../../core/EraManager';
+import { ARTIFACTS, ERA_CONFIGS, EraManager } from '../../core/EraManager';
 import {
   ArtifactId,
   artifactTextureKey,
@@ -506,6 +506,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.listen('GAME_RESTART', () => {
       this.needsRestart = true;
     });
+    this.listen('DEV_WARP', (warp) => this.devWarp(warp));
     this.listen('GAME_STATE_CHANGED', ({ state }) => {
       if (state === 'playing') {
         if (this.needsRestart) this.scene.restart();
@@ -818,6 +819,20 @@ export class MainLevelScene extends Phaser.Scene {
       a.sprite.destroy();
       this.emitStats();
     }
+  }
+
+  /** Modo de teste: some com os artefatos das eras ≤ `era` (sem card) e teleporta, com respawn ali. */
+  private devWarp({ x, y, era }: EventMap['DEV_WARP']): void {
+    for (const a of this.artifacts) {
+      if (a.taken || !ARTIFACTS[a.id].unlocks.some((e) => e <= era)) continue;
+      a.taken = true;
+      a.idle.destroy();
+      a.sprite.destroy();
+    }
+    this.respawnPoint = { x, y };
+    this.player.respawn(x, y);
+    this.resetMechanicTracking();
+    this.emitStats();
   }
 
   private checkCheckpoints(cx: number, cy: number): void {

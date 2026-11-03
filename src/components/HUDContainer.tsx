@@ -26,6 +26,7 @@ import RunTelemetryHUD from './RunTelemetryHUD';
 import ArtifactUnlockCard from './ArtifactUnlockCard';
 import MuseumModal from './MuseumModal';
 import AchievementToast from './AchievementToast';
+import DevWarpPanel from './DevWarpPanel';
 
 const HUDS: Record<HudTheme, ComponentType<HudProps>> = {
   oscilloscope: OscilloscopeHud,
@@ -110,6 +111,9 @@ export function HUDContainer() {
       <MuseumModal />
       <div className="absolute inset-0 z-[75]">
         <AchievementToast />
+      </div>
+      <div className="pointer-events-none absolute inset-0 z-[80]">
+        <DevWarpPanel />
       </div>
     </div>
   );
