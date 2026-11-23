@@ -64,9 +64,9 @@ export function HUDContainer() {
   }, [gameState]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 select-none overflow-hidden">
+    <div className="eras-hud-zoom pointer-events-none absolute inset-0 select-none overflow-hidden">
       {/* Janelas (camada recortada ao canvas, abaixo da moldura) */}
-      <div className="absolute inset-0 z-10">
+      <div className="eras-hud-unzoom absolute inset-0 z-10">
         <WindowLayer gameState={gameState} />
       </div>
 

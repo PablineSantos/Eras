@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Cpu, Disc, Gamepad2, Lightbulb, Mouse, Save } from 'lucide-react';
-import { PAD, type InputMode } from '../../core/InputMode';
+import { PAD, TOUCH, type InputMode } from '../../core/InputMode';
 import type { LucideIcon } from 'lucide-react';
 import { ArtifactId, EraId } from '../../core/types';
 import type { EraConfig, PlayerStats } from '../../core/types';
@@ -69,20 +69,21 @@ export interface ControlHint {
 
 /** Dica de controles conforme as mecânicas da era e o dispositivo em uso. */
 export function controlHints(config: EraConfig, mode: InputMode = 'keyboard'): ControlHint[] {
-  const isPad = mode === 'gamepad';
-  const jump = isPad ? PAD.jump : 'Espaço';
+  const isPad = mode !== 'keyboard';
+  const L = mode === 'touch' ? TOUCH : PAD;
+  const jump = isPad ? L.jump : 'Espaço';
   const hints: ControlHint[] = [
-    { keys: isPad ? PAD.move : '← →', action: 'mover' },
+    { keys: isPad ? L.move : '← →', action: 'mover' },
     { keys: jump, action: config.allowDoubleJump ? 'pular (2× no ar)' : 'pular' },
   ];
   if (config.allowVariableJump) hints.push({ keys: `Toque no ${jump}`, action: 'pulinho' });
   if (config.allowWallJump) hints.push({ keys: `Parede + ${jump}`, action: 'wall-jump' });
-  if (config.allowDash) hints.push({ keys: isPad ? PAD.dash : 'X/K/Shift', action: 'dash' });
-  if (config.allowBulletTime) hints.push({ keys: isPad ? PAD.bullet : 'Shift', action: 'liga/desliga bullet time' });
-  if (config.allowWindowDrag) hints.push({ keys: 'Mouse', action: 'arrasta janelas' });
-  if (config.id === EraId.WIN95_1995) hints.push({ keys: 'Mouse', action: 'fecha pop-ups' });
+  if (config.allowDash) hints.push({ keys: isPad ? L.dash : 'X/K/Shift', action: 'dash' });
+  if (config.allowBulletTime) hints.push({ keys: isPad ? L.bullet : 'Shift', action: 'liga/desliga bullet time' });
+  if (config.allowWindowDrag) hints.push({ keys: mode === 'touch' ? 'Toque' : 'Mouse', action: 'arrasta janelas' });
+  if (config.id === EraId.WIN95_1995) hints.push({ keys: mode === 'touch' ? 'Toque' : 'Mouse', action: 'fecha pop-ups' });
   if (config.passThroughCodeComments) hints.push({ keys: '//', action: 'atravesse comentários' });
-  hints.push({ keys: isPad ? PAD.eras : '1…0', action: 'eras' });
+  hints.push({ keys: isPad ? L.eras : '1…0', action: 'eras' });
   return hints;
 }
 
