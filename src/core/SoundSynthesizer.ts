@@ -912,13 +912,11 @@ class SoundSynthesizerImpl {
         this.tick(t + 0.125, 900, 0.1, 3, 0.03);
         this.tone({ type: 'triangle', freq: 160, freqEnd: 80, start: t + 0.1, dur: 0.07, gain: 0.12 });
         break;
-      case ArtifactId.CD_ROM:
-        // Tray click, disc spin-up whine, laser seek ticks.
-        this.tick(t, 2400, 0.07, 3);
-        this.tone({ type: 'sine', freq: 180, freqEnd: 1400, start: t + 0.02, dur: 0.42, gain: 0.025, attack: 0.08, vibrato: { rate: 30, depth: 6 } });
-        this.noise({ start: t + 0.02, dur: 0.4, gain: 0.03, attack: 0.1, filter: { type: 'bandpass', freq: 300, freqEnd: 2500, q: 2 } });
-        this.tick(t + 0.3, 2800, 0.05, 6, 0.01);
-        this.tick(t + 0.34, 3100, 0.05, 6, 0.01);
+      case ArtifactId.SMARTPHONE:
+        // Toque na tela de vidro + "ding" de notificação em duas notas.
+        this.tick(t, 3200, 0.06, 2);
+        this.tone({ type: 'sine', freq: 1318, start: t + 0.06, dur: 0.18, gain: 0.06, attack: 0.005 });
+        this.tone({ type: 'sine', freq: 1760, start: t + 0.18, dur: 0.3, gain: 0.05, attack: 0.005 });
         break;
       case ArtifactId.GPU_NEON:
         // Power relay + fan whoosh + faint coil whine.

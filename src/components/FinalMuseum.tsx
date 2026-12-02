@@ -27,9 +27,14 @@ const ERA_PHOTOS: Record<string, string> = Object.fromEntries(
 const GOLD = '#C9A227';
 const WALL = '#14110D';
 
-/** Artefato que libera cada era (1890 não tem: é o começo). */
+/**
+ * Colecionável de cada era = o artefato que o jogador pega ESTANDO nela (invenção daquele período),
+ * isto é, o que libera a era seguinte. 2026 não tem: é o fim da jornada (o Núcleo).
+ */
 const ARTIFACT_OF_ERA = new Map<EraId, ArtifactId>(
-  Object.values(ARTIFACTS).flatMap((a) => a.unlocks.map((e) => [e, a.id] as [EraId, ArtifactId])),
+  Object.values(ARTIFACTS).flatMap((a) =>
+    a.unlocks.map((e) => [ALL_ERAS[ALL_ERAS.indexOf(e) - 1], a.id] as [EraId, ArtifactId]),
+  ),
 );
 
 // ---------------------------------------------------------------------------
@@ -188,7 +193,7 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
         </button>
       ) : (
         <div className="mt-2 w-full px-3 py-2 text-left text-[12px] text-slate-400" style={{ background: '#0B0D14' }}>
-          O começo da jornada: nenhum artefato libera esta era.
+          Fim da jornada: aqui fica o Núcleo que restaura a linha do tempo.
         </div>
       )}
     </motion.article>

@@ -1069,128 +1069,28 @@ export function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       c.fillRect(7, 20, 10, 1.5);
       return;
     }
-    case ArtifactId.CD_ROM: {
-      // CD-ROM prateado com reflexo arco-íris.
+    case ArtifactId.SMARTPHONE: {
+      // Smartphone touch: corpo preto, tela grande com ícones em grade e botão "home".
       c.beginPath();
-      circlePath(c, 12, 12, 10.5);
-      const g = c.createLinearGradient(2, 2, 22, 22);
-      g.addColorStop(0, '#E8F0FF');
-      g.addColorStop(0.3, '#FFB3E6');
-      g.addColorStop(0.5, '#B3FFF0');
-      g.addColorStop(0.7, '#FFF3B3');
-      g.addColorStop(1, '#C8D0E0');
+      roundRectPath(c, 6, 1.5, 12, 21, 2.5);
+      c.fillStyle = '#16181F';
+      c.fill();
+      outline(1.1);
+      const g = c.createLinearGradient(7.5, 4, 16.5, 18);
+      g.addColorStop(0, '#5AC8FA');
+      g.addColorStop(1, '#1E5BD8');
       c.fillStyle = g;
-      c.fill();
-      outline(1);
-      c.beginPath();
-      circlePath(c, 12, 12, 4);
-      c.fillStyle = '#D0D6E0';
-      c.fill();
-      c.strokeStyle = '#8A93A6';
-      c.lineWidth = 0.8;
-      c.stroke();
-      c.beginPath();
-      circlePath(c, 12, 12, 1.8);
-      c.fillStyle = '#0B0B12';
-      c.fill();
-      c.strokeStyle = 'rgba(255,255,255,0.85)';
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.arc(12, 12, 7.5, Math.PI * 1.1, Math.PI * 1.45);
-      c.stroke();
-      return;
-    }
-    case ArtifactId.PATINHO_FEIO: {
-      // Minicomputador de gabinete: painel com luzes verde-amarelas e uma faixa da bandeira.
-      c.beginPath();
-      roundRectPath(c, 3, 2, 18, 21, 1.5);
-      c.fillStyle = '#C9CED6';
-      c.fill();
-      outline(1.2);
-      c.fillStyle = '#2E3440';
-      c.fillRect(5, 4, 14, 8);
-      const lights = ['#FFDF00', '#009C3B', '#FFDF00', '#009C3B', '#009C3B', '#FFDF00', '#009C3B', '#FFDF00'];
-      lights.forEach((col, i) => {
+      c.fillRect(7.5, 4, 9, 14);
+      const icons = ['#FF3B30', '#FFCC00', '#34C759', '#FFFFFF', '#FF9500', '#AF52DE'];
+      icons.forEach((col, i) => {
         c.fillStyle = col;
-        c.fillRect(6 + (i % 4) * 3.2, 5.5 + Math.floor(i / 4) * 3.5, 2, 2);
+        c.fillRect(8.4 + (i % 3) * 2.8, 5.2 + Math.floor(i / 3) * 3, 1.8, 1.8);
       });
-      c.fillStyle = '#5A6170';
-      for (let x = 6; x < 19; x += 3) c.fillRect(x, 14, 2, 4);
-      c.fillStyle = '#009C3B';
-      c.fillRect(3.6, 20, 16.8, 2.4);
-      c.fillStyle = '#FFDF00';
-      c.fillRect(9, 20.4, 6, 1.6);
-      return;
-    }
-    case ArtifactId.URNA: {
-      // Urna eletrônica: corpo bege, tela pequena e teclado numérico com o botão verde CONFIRMA.
       c.beginPath();
-      roundRectPath(c, 2, 4, 20, 17, 2);
-      c.fillStyle = '#E6DFCB';
-      c.fill();
-      outline(1.2);
-      c.fillStyle = '#7FA7C9';
-      c.fillRect(4, 6.5, 8, 6);
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(5, 7.5, 3, 4);
-      c.fillStyle = '#3A3A44';
-      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) c.fillRect(13.5 + k * 2.6, 6.5 + r * 2.6, 2, 2);
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(13.5, 15, 2.2, 2);
-      c.fillStyle = '#D94A3A';
-      c.fillRect(16.2, 15, 2.2, 2);
-      c.fillStyle = '#2FA84F';
-      c.fillRect(18.9, 14.6, 2.4, 2.8);
-      c.fillStyle = '#8C8470';
-      c.fillRect(4, 15, 8, 1);
-      c.fillRect(4, 17.5, 6, 1);
-      return;
-    }
-    case ArtifactId.LUA: {
-      // Linguagem Lua: esfera azul-escura com uma lua pequena em órbita (estilo do símbolo, simplificado).
-      c.beginPath();
-      circlePath(c, 11, 13, 8.5);
-      c.fillStyle = '#00007C';
-      c.fill();
-      outline(1);
-      c.beginPath();
-      circlePath(c, 13.5, 10.5, 2.6);
-      c.fillStyle = '#FFFFFF';
-      c.fill();
-      c.beginPath();
-      circlePath(c, 19.5, 4.5, 2.6);
-      c.fillStyle = '#00007C';
-      c.fill();
-      c.setLineDash([1.5, 1.5]);
-      c.strokeStyle = '#8C8CC8';
-      c.lineWidth = 0.8;
-      c.beginPath();
-      c.arc(11, 13, 11, -Math.PI * 0.55, -Math.PI * 0.05);
+      circlePath(c, 12, 20, 1);
+      c.strokeStyle = '#8A8F9C';
+      c.lineWidth = 0.6;
       c.stroke();
-      c.setLineDash([]);
-      return;
-    }
-    case ArtifactId.PIX: {
-      // Pagamento por QR Code: cartão verde-água com um QR estilizado.
-      c.beginPath();
-      roundRectPath(c, 2, 2, 20, 20, 3);
-      c.fillStyle = '#32BCAD';
-      c.fill();
-      outline(1.2);
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(4.5, 4.5, 15, 15);
-      c.fillStyle = '#0B0B12';
-      const finder = (x: number, y: number): void => {
-        c.fillRect(x, y, 5, 5);
-        c.fillStyle = '#FFFFFF';
-        c.fillRect(x + 1, y + 1, 3, 3);
-        c.fillStyle = '#0B0B12';
-        c.fillRect(x + 2, y + 2, 1, 1);
-      };
-      finder(5, 5);
-      finder(14, 5);
-      finder(5, 14);
-      [[11, 6], [12, 8], [11, 10], [14, 11], [16, 12], [12, 13], [15, 15], [17, 17], [13, 17], [11, 15]].forEach(([x, y]) => c.fillRect(x, y, 1.6, 1.6));
       return;
     }
     case ArtifactId.GPU_NEON: {

@@ -77,7 +77,7 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
     name: 'Mouse de Bola',
     popularNickname: 'O Rato da Xerox PARC e do Macintosh',
     year: 1984,
-    unlockedEras: [EraId.WIN95_1995],
+    unlockedEras: [EraId.NES_1986],
     realWorldReference:
       'O primeiro mouse foi feito nos anos 1960 por Douglas Engelbart e Bill English: uma caixinha de madeira com duas rodinhas de metal. O fio parecia um rabo — daí o nome "rato". ' +
       'Nos anos 1970, a Xerox PARC trocou as rodinhas por uma bola; em 1984 o Macintosh colocou o mouse na mesa de gente comum. ' +
@@ -86,69 +86,69 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'A bola recolhia poeira, pelo de gato e migalha de biscoito. Os roletes criavam um anel de sujeira, o cursor começava a travar, ' +
       'e todo mundo aprendeu o ritual: abrir a tampinha, tirar a bola e raspar os roletes com a unha. Nos anos 2000, os mouses ópticos (de luz) aposentaram a bola.',
     gameplayTranslation:
-      'O mouse é a ferramenta da era das janelas e dos cliques. Ele libera 1995 — todo PC com Windows 95 vinha com um mouse de bola, ' +
-      'e você precisa dele para clicar no [X] do pop-up que tapa o caminho.',
+      'O mouse trouxe controle fino e contínuo: o cursor vai exatamente para onde a mão manda, a qualquer momento. Ele libera 1986, ' +
+      'quando os videogames também deram esse controle ao corpo do personagem — dá para corrigir o pulo no ar e escolher a altura pelo tempo do botão.',
     impactQuote: 'Apontar e clicar mudou tudo. Limpar a bola, nem tanto.',
     discoveryHint:
-      'Ele espera no alto da chaminé, encostado num pop-up de erro que ninguém consegue fechar sem clicar.',
+      'Ele espera do outro lado do abismo, na entrada de um túnel com espinhos no teto — baixo demais para um pulo cheio.',
   },
   [ArtifactId.CARTRIDGE]: {
     id: ArtifactId.CARTRIDGE,
-    name: 'Cartucho 8-Bit',
+    name: 'Cartucho do Master System',
     popularNickname: 'Assopra que Funciona!',
-    year: 1983,
-    unlockedEras: [EraId.NES_1986],
-    realWorldReference:
-      'Um cartucho é uma plaquinha com chips de memória ROM ("memória só de leitura") dentro de uma caixa de plástico. O jogo já está gravado no chip: ' +
-      'encaixou, ligou, jogou — sem tela de carregamento. Foi assim no Famicom (Japão, 1983), no NES e, no Brasil, nos clones e no Master System.',
-    culturalFootnote:
-      'Todo mundo assoprava o cartucho quando o jogo não ligava. Spoiler: quase sempre o que resolvia era só tirar e encaixar de novo. ' +
-      'A própria Nintendo pedia para não assoprar: a umidade do sopro ajudava a oxidar os contatos.',
-    gameplayTranslation:
-      'Cartucho é tempo zero: encaixou, jogou. Ele libera 1986, a era 8-bit do NES — e com ela o controle que o Mario ensinou: ' +
-      'mudar a direção no ar e escolher a altura do pulo pelo tempo que segura o botão.',
-    impactQuote: 'Fffffff… pronto, agora funciona. (Não funciona. Mas a gente acreditava.)',
-    discoveryHint:
-      'Fica do outro lado do abismo, na entrada de um túnel com espinhos no teto — baixo demais para um pulo cheio.',
-  },
-  [ArtifactId.CD_ROM]: {
-    id: ArtifactId.CD_ROM,
-    name: 'CD-ROM',
-    popularNickname: '650 Megabytes de Futuro Espelhado',
-    year: 1985,
+    year: 1989,
     unlockedEras: [EraId.SNES_1991],
     realWorldReference:
-      'Sony e Philips criaram o CD de música em 1982 e, em 1985, o CD-ROM para dados. Um laser lê furinhos microscópicos numa camada espelhada. ' +
-      'Cabiam cerca de 650 MB — mais do que 450 disquetes de 3½" de 1,44 MB. Nos anos 1990 ele trouxe enciclopédias com vídeo e som, jogos enormes e instaladores de programas.',
+      'Um cartucho é uma plaquinha com chips de memória ROM ("memória só de leitura") dentro de uma caixa de plástico. O jogo já está gravado no chip: ' +
+      'encaixou, ligou, jogou — sem tela de carregamento. No Brasil, a Tectoy lançou o Master System da Sega em 1989 e o fabricou aqui, ' +
+      'com jogos traduzidos e até criados para o público brasileiro.',
     culturalFootnote:
-      'O Windows 95 também foi vendido em 13 disquetes; no CD, era um disco só. E provedores de internet mandavam CDs de instalação de graça pelo correio — ' +
-      'muita gente usou de porta-copos ou de espelho anti-pássaro no quintal.',
+      'Todo mundo assoprava o cartucho quando o jogo não ligava. Spoiler: quase sempre o que resolvia era só tirar e encaixar de novo — ' +
+      'a umidade do sopro ainda ajudava a oxidar os contatos. E o Master System fez tanto sucesso por aqui que continuou sendo vendido no Brasil por décadas.',
     gameplayTranslation:
-      'Em 1991 o CD chegou aos videogames: o Sega CD (Mega-CD) encaixava no Mega Drive e trazia música gravada e vídeo para os jogos 16-bit. ' +
-      'Ele libera 1991 — inércia de verdade (você embala e demora a parar) e pulo na parede para subir a chaminé.',
-    impactQuote: 'Um disco só, mais de 450 disquetes dentro. E ainda refletia a sua cara.',
+      'Pouco depois do Master System, a própria Tectoy trouxe o Mega Drive, de 16 bits, também em cartucho. O cartucho libera 1991, a era 16-bit: ' +
+      'inércia de verdade (você embala e demora a parar) e pulo na parede para subir a chaminé.',
+    impactQuote: 'Fffffff… pronto, agora funciona. (Não funciona. Mas a gente acreditava.)',
     discoveryHint:
-      'Ele gira no fim do túnel de 8 bits, ao pé de uma chaminé estreita demais para subir pulando normalmente.',
+      'Fica no fim do túnel de 8 bits, ao pé de uma chaminé estreita demais para subir pulando normalmente.',
   },
   [ArtifactId.GPU_NEON]: {
     id: ArtifactId.GPU_NEON,
-    name: 'GPU Neon',
-    popularNickname: 'A Máquina de Shaders e Realidades',
+    name: 'GPU',
+    popularNickname: 'A Máquina de Desenhar Pixels',
     year: 1999,
-    unlockedEras: [EraId.FLAT_2013],
+    unlockedEras: [EraId.FLASH_2005],
     realWorldReference:
       'GPU é a placa de vídeo: um processador só para desenhar imagens, calculando milhões de pixels de uma vez. Em 1999 a NVIDIA lançou a GeForce 256 e a anunciou como "a primeira GPU" — ' +
       'ela própria calculava a geometria e a iluminação 3D, trabalho que antes sobrava para o processador principal. Pouco depois as GPUs passaram a rodar "shaders": ' +
-      'pequenos programas que decidem a cor de cada pixel — sombra, brilho, vidro, neon.',
+      'pequenos programas que decidem a cor de cada pixel — sombra, brilho, reflexo.',
     culturalFootnote:
       'No mesmo ano, 1999, Matrix estreou com o "bullet time" — que, aliás, foi feito com dezenas de câmeras fotográficas enfileiradas, não com placa de vídeo. ' +
       'Hoje as GPUs desenham jogos, interfaces inteiras e também treinam inteligências artificiais.',
     gameplayTranslation:
-      'Toda interface moderna é desenhada pela GPU. Ela libera 2013, o Flat Design (o iOS 7 trocou texturas por cores lisas, mas encheu a tela de transparências desfocadas), ' +
-      'que só a GPU calcula em tempo real) — com o Dash para atravessar o túnel baixo.',
+      'Com a GPU sobrando poder, as interfaces ganharam brilho, reflexo e transparência — o visual "Aero" do Windows Vista só funcionava com placa de vídeo. ' +
+      'Ela libera 2005, a Web 2.0 dos botões de gel, e um salto a mais de capacidade: o pulo duplo.',
     impactQuote: 'Milhões de pixels por segundo, e você ainda reclama do brilho da tela.',
+    discoveryHint: 'Ela brilha na base de uma torre alta demais para um pulo só. Repare na mola ali perto.',
+  },
+  [ArtifactId.SMARTPHONE]: {
+    id: ArtifactId.SMARTPHONE,
+    name: 'Smartphone Touch',
+    popularNickname: 'O Computador que Cabe no Bolso',
+    year: 2007,
+    unlockedEras: [EraId.FLAT_2013],
+    realWorldReference:
+      'Em 2007 a Apple apresentou o iPhone: um celular quase todo de tela, comandado com os dedos (tela "multitoque"), sem teclado físico. ' +
+      'Em 2008 vieram as lojas de aplicativos e os primeiros celulares com Android. Em poucos anos o smartphone virou o computador principal de muita gente.',
+    culturalFootnote:
+      'Gestos que hoje parecem naturais — arrastar para rolar, fazer pinça para dar zoom — tiveram de ser ensinados nas propagandas. ' +
+      'Os primeiros apps ainda imitavam objetos reais, como o bloco de notas amarelo e a estante de madeira dos livros.',
+    gameplayTranslation:
+      'Telas pequenas e tocadas com o dedo pediam botões simples, grandes e legíveis — o relevo e os reflexos começaram a sobrar. ' +
+      'O smartphone libera 2013, o Flat Design que nasceu no celular (iOS 7), com o Dash para atravessar o túnel baixo.',
+    impactQuote: 'Um telefone, um iPod e um navegador — e, no fim, o computador inteiro no bolso.',
     discoveryHint:
-      'Ela brilha no alto da torre, onde só quem pula duas vezes chega — bem diante de um botão gordo e brilhante que tapa um túnel.',
+      'Ele brilha no alto da torre, onde só quem pula duas vezes chega — bem diante de um botão gordo e brilhante que tapa um túnel.',
   },
   // --- Marcos brasileiros -------------------------------------------------
   [ArtifactId.PATINHO_FEIO]: {
@@ -198,7 +198,7 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
     name: 'Linguagem Lua',
     popularNickname: 'A Linguagem Brasileira que Roda no Mundo Todo',
     year: 1993,
-    unlockedEras: [EraId.FLASH_2005],
+    unlockedEras: [EraId.WIN95_1995],
     brazilian: true,
     realWorldReference:
       'Lua é uma linguagem de programação criada em 1993 no Tecgraf, da PUC-Rio, por Roberto Ierusalimschy, Luiz Henrique de Figueiredo e Waldemar Celes. ' +
@@ -207,10 +207,10 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'O nome é uma brincadeira: Lua veio depois de uma linguagem anterior do mesmo grupo, chamada SOL. ' +
       'Ela foi parar em World of Warcraft (2004), em que os jogadores reescreviam a própria interface do jogo com addons em Lua, no Adobe Lightroom e no Roblox.',
     gameplayTranslation:
-      'Lua é o software que estende o software: um programa ganha poderes novos sem ser reescrito. Ela libera 2005, a Web 2.0 — ' +
-      'interfaces brilhantes e personalizáveis — e um salto a mais de capacidade: o pulo duplo.',
+      'Lua nasceu para deixar programas com janelas configuráveis sem ser reescritos — a era do software de escritório no PC. ' +
+      'Ela libera 1995, o Windows 95: janelas, cliques e pop-ups de erro que você fecha no [X].',
     impactQuote: 'Feita no Rio, rodando no mundo: da interface do World of Warcraft aos jogos do Roblox.',
-    discoveryHint: 'Ela brilha na base de uma torre alta demais para um pulo só. Repare na mola ali perto.',
+    discoveryHint: 'Ela espera no alto da chaminé, encostada num pop-up de erro que ninguém consegue fechar sem clicar.',
   },
   [ArtifactId.PIX]: {
     id: ArtifactId.PIX,
@@ -326,7 +326,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'O Mario trouxe dois truques que hoje parecem óbvios: dá para mudar a direção no meio do pulo (controle aéreo) ' +
       'e a altura depende de quanto tempo você segura o botão — toque curto, pulinho; segurar, pulo alto. No túnel com espinhos no teto, só o pulinho passa.',
     quickTipToast: '1986 (8-bit, estilo Mario): segurar o pulo = pulo alto; toque curto = pulinho — use o pulinho no túnel de espinhos!',
-    discoveryHint: 'Cores vibrantes e pulos controláveis. Um cartucho abre essa porta.',
+    discoveryHint: 'Cores vibrantes e pulos controláveis. Quem aponta com precisão abre essa porta.',
   },
   [EraId.SNES_1991]: {
     era: EraId.SNES_1991,
@@ -344,7 +344,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 1991 o corpo tem inércia: acelera e desacelera em vez de parar seco. E vale o pulo na parede (wall-jump), que jogos 16-bit como Mega Man X e Super Metroid popularizaram: ' +
       'encoste na parede e aperte pulo para quicar de um lado para o outro e subir a chaminé estreita.',
     quickTipToast: '1991 (16-bit): agora tem embalo e pulo na parede — quique entre as paredes para subir a chaminé!',
-    discoveryHint: 'Camadas de cenário deslizando em velocidades diferentes. Um disco espelhado abre essa porta.',
+    discoveryHint: 'Camadas de cenário deslizando em velocidades diferentes. Um cartucho brasileiro abre essa porta.',
   },
   [EraId.WIN95_1995]: {
     era: EraId.WIN95_1995,
@@ -361,7 +361,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 1995 quem manda é o mouse. O pop-up "Erro 404" é uma parede sólida no corredor dos lasers (em qualquer era) até ser fechado — e só aparece de verdade em 1995: ' +
       'clique no [X] ou no OK para tirá-lo da frente. Em troca, o sistema não deixa pular na parede.',
     quickTipToast: '1995 (Windows 95): o pop-up 404 tapa o caminho — clique no [X] para fechá-lo (aqui não tem pulo na parede)!',
-    discoveryHint: 'Um botão Iniciar e uma caixa de erro irritante. Só quem tem um mouse consegue fechá-la.',
+    discoveryHint: 'Um botão Iniciar e uma caixa de erro irritante. Uma linguagem nascida no Rio abre essa porta.',
   },
   [EraId.Y2K_1999]: {
     era: EraId.Y2K_1999,
@@ -397,7 +397,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Se o botão parece um objeto de verdade, ele tem volume de verdade: no jogo os botões brilhantes de 2005 são paredes sólidas. ' +
       'E 2005 te dá um salto a mais — o pulo duplo — para subir a torre depois da mola.',
     quickTipToast: '2005 (Web 2.0): botões brilhantes têm "volume físico" e são sólidos — use o pulo duplo para subir a torre!',
-    discoveryHint: 'Tudo brilha, tudo tem reflexo. Uma linguagem nascida no Rio mostra o caminho.',
+    discoveryHint: 'Tudo brilha, tudo tem reflexo. Uma placa de vídeo mostra o caminho.',
   },
   [EraId.FLAT_2013]: {
     era: EraId.FLAT_2013,
@@ -414,7 +414,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Ao trocar de 2005 para 2013, o botão brilhante perde todo o volume e vira um desenho chapado — e desenho chapado não segura ninguém: você passa através dele. ' +
       '2013 também te dá o Dash, uma arrancada curta para atravessar o túnel baixo.',
     quickTipToast: '2013 (Flat Design): o relevo sumiu — o botão brilhante fica chapado e atravessável; use o Dash no túnel!',
-    discoveryHint: 'Um mundo sem sombras, sem texturas, sem relevo. Só uma placa de vídeo poderosa desenha algo tão simples.',
+    discoveryHint: 'Um mundo sem sombras, sem texturas, sem relevo. Um celular de tela de toque abre essa porta.',
   },
   [EraId.NEON_2026]: {
     era: EraId.NEON_2026,

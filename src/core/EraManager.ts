@@ -304,17 +304,18 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
 };
 
 export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
-  // Um artefato por era, coletados em ordem; cada um é anterior (ou contemporâneo) à era que libera.
-  [ArtifactId.VALVE]: { id: ArtifactId.VALVE, name: 'Válvula Termiônica', unlocks: [EraId.VECTOR_1958] },
-  [ArtifactId.PATINHO_FEIO]: { id: ArtifactId.PATINHO_FEIO, name: 'Patinho Feio', unlocks: [EraId.ASCII_1977] },
-  [ArtifactId.FLOPPY]: { id: ArtifactId.FLOPPY, name: 'Disquete 5¼"', unlocks: [EraId.MAC_1984] },
-  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho 8-Bit', unlocks: [EraId.NES_1986] },
-  [ArtifactId.CD_ROM]: { id: ArtifactId.CD_ROM, name: 'CD-ROM', unlocks: [EraId.SNES_1991] },
-  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.WIN95_1995] },
-  [ArtifactId.URNA]: { id: ArtifactId.URNA, name: 'Urna Eletrônica', unlocks: [EraId.Y2K_1999] },
-  [ArtifactId.LUA]: { id: ArtifactId.LUA, name: 'Linguagem Lua', unlocks: [EraId.FLASH_2005] },
-  [ArtifactId.GPU_NEON]: { id: ArtifactId.GPU_NEON, name: 'GPU Neon', unlocks: [EraId.FLAT_2013] },
-  [ArtifactId.PIX]: { id: ArtifactId.PIX, name: 'Pix', unlocks: [EraId.NEON_2026] },
+  // Regra: na era em que você está, você pega uma invenção DAQUELE período, e ela abre a próxima era.
+  // (ano do artefato entre o ano da era atual e o da próxima)
+  [ArtifactId.VALVE]: { id: ArtifactId.VALVE, name: 'Válvula Termiônica', unlocks: [EraId.VECTOR_1958] }, // 1946, pega em 1890
+  [ArtifactId.PATINHO_FEIO]: { id: ArtifactId.PATINHO_FEIO, name: 'Patinho Feio', unlocks: [EraId.ASCII_1977] }, // 1972, em 1958
+  [ArtifactId.FLOPPY]: { id: ArtifactId.FLOPPY, name: 'Disquete 5¼"', unlocks: [EraId.MAC_1984] }, // 1977, em 1977
+  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.NES_1986] }, // 1984, em 1984
+  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho do Master System', unlocks: [EraId.SNES_1991] }, // 1989, em 1986
+  [ArtifactId.LUA]: { id: ArtifactId.LUA, name: 'Linguagem Lua', unlocks: [EraId.WIN95_1995] }, // 1993, em 1991
+  [ArtifactId.URNA]: { id: ArtifactId.URNA, name: 'Urna Eletrônica', unlocks: [EraId.Y2K_1999] }, // 1996, em 1995
+  [ArtifactId.GPU_NEON]: { id: ArtifactId.GPU_NEON, name: 'GPU', unlocks: [EraId.FLASH_2005] }, // 1999, em 1999
+  [ArtifactId.SMARTPHONE]: { id: ArtifactId.SMARTPHONE, name: 'Smartphone Touch', unlocks: [EraId.FLAT_2013] }, // 2007, em 2005
+  [ArtifactId.PIX]: { id: ArtifactId.PIX, name: 'Pix', unlocks: [EraId.NEON_2026] }, // 2020, em 2013
 };
 
 // ARTIFACTS is the single source of truth for the unlock map: mirror it into the museum lore.
