@@ -218,7 +218,7 @@ export const CHECKPOINTS: readonly PointDef[] = [
   { x: 2150, y: GROUND_Y }, // antes do abismo
   { x: 2880, y: GROUND_Y }, // após o abismo / antes do túnel de 1986
   { x: 3574, y: GROUND_Y }, // base da chaminé
-  { x: 3660, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up
+  { x: 3640, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up (afastado da Lua em 3676)
   { x: 4850, y: LASER_CORRIDOR.floorY }, // fim dos lasers / base da torre
   { x: 5470, y: 430 }, // P2 (antes do túnel do dash)
   { x: 6080, y: GLASS_GAP.floorY }, // borda do abismo de vidro
