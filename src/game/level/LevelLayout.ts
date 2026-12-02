@@ -240,7 +240,7 @@ export const ARTIFACT_PLACEMENTS: readonly ArtifactPlacement[] = [
 
 export const COINS: readonly PointDef[] = [
   // Setor 1
-  { x: 250, y: 2160 }, { x: 380, y: 2160 }, { x: 672, y: 2040 }, { x: 828, y: 2110 },
+  { x: 250, y: 2160 }, { x: 380, y: 2160 }, { x: 672, y: 2040 }, { x: 828, y: 2060 },
   { x: 1020, y: 2050 }, { x: 1300, y: 2160 }, { x: 1560, y: 2160 },
   // Setor 2
   { x: 1700, y: 2160 }, { x: 1900, y: 2160 }, { x: 2400, y: 2110 }, { x: 2520, y: 2090 },
