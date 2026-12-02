@@ -1,6 +1,7 @@
 /** Tela de vitória (fim de jogo arcade): nota, contadores, artefatos e "Jogar novamente". */
-import { useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import FinalMuseum from '../FinalMuseum';
 import { EventBus } from '../../core/EventBus';
 import { ARTIFACTS, EraManager } from '../../core/EraManager';
 import { ALL_ERAS } from '../../core/types';
@@ -79,10 +80,13 @@ function StatBox({ label, value, digits, color, delay }: { label: string; value:
 export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
   const got = ARTIFACT_ORDER.filter((id) => hasArtifact(stats, id)).length;
   const rank = rankOf(got, stats.deaths);
+  const [museum, setMuseum] = useState<null | 'gallery' | 'references'>(null);
   const items = useMemo(
     () => [
+      { label: 'VISITAR A GALERIA DAS ERAS', onSelect: () => setMuseum('gallery'), color: '#C9A227' },
+      { label: 'REFERÊNCIAS', onSelect: () => setMuseum('references'), color: '#C9A227' },
+      { label: 'CONQUISTAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'achievements' }), color: '#FACC15' },
       { label: 'JOGAR NOVAMENTE', onSelect: restartGame },
-      { label: 'MUSEU & CONQUISTAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'achievements' }), color: '#FACC15' },
     ],
     [],
   );
@@ -146,7 +150,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           </div>
 
           {/* Slots de artefato */}
-          <div className="mt-5 grid grid-cols-6 gap-2">
+          <div className="mt-5 grid grid-cols-5 gap-2">
             {ARTIFACT_ORDER.map((id, i) => {
               const on = hasArtifact(stats, id);
               return (
@@ -178,6 +182,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
         </div>
       </div>
       <CrtOverlay strength={0.8} />
+      <AnimatePresence>{museum && <FinalMuseum initialView={museum} onClose={() => setMuseum(null)} />}</AnimatePresence>
     </motion.div>
   );
 }
