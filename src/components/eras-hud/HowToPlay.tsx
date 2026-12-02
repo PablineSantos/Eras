@@ -71,7 +71,7 @@ export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; 
         COMO JOGAR
       </div>
       {/* Telas largas: passos à esquerda, controles à direita (cabe sem rolar). */}
-      <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-[1.25fr_1fr]">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-[1.25fr_1fr]">
         <ol className="flex flex-col gap-2.5">
           <Step icon={Target} title="OBJETIVO" accent={accent}>
             Chegue ao Núcleo, no fim da fase, atravessando as eras de 1890 a 2026.
@@ -89,7 +89,7 @@ export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; 
             Fichas e fontes de cada item. No final, a Galeria das Eras.
           </Step>
         </ol>
-        <div className="border-t border-white/10 pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+        <div className="border-t border-white/10 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
           <div className="mb-2 text-left font-pixel text-[10px] text-indigo-200">CONTROLES</div>
           <ul className="flex flex-col gap-1.5 text-left font-terminal text-[18px] leading-tight">
             {controlsFor(mode).map(([k, a]) => (

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { HudTheme } from '../core/types';
-import { useEraConfig, useGameState, usePlayerStats, useUnlockedEras } from './eras-hud/hooks';
+import { useCompactHud, useEraConfig, useGameState, usePlayerStats, useUiScale, useUnlockedEras } from './eras-hud/hooks';
 import type { HudProps } from './eras-hud/shared';
 import PunchCardHud from './eras-hud/PunchCardHud';
 import OscilloscopeHud from './eras-hud/OscilloscopeHud';
@@ -51,6 +51,10 @@ export function HUDContainer() {
   // Artifact card / museum pause the game without the pause menu behind them.
   const overlayPause = useOverlayPause();
   const Hud = HUDS[config.hudTheme];
+  // Celular deitado: o HUD da era não cabe; a faixa compacta do RunTelemetryHUD o substitui.
+  const compact = useCompactHud();
+  // Interface proporcional à tela: a camada inteira é desenhada em 1/k do tamanho e reduzida por k.
+  const k = useUiScale();
 
   // Esc / P pausam; na pausa, Esc é tratado pela própria PauseScreen.
   useEffect(() => {
@@ -66,16 +70,22 @@ export function HUDContainer() {
   }, [gameState]);
 
   return (
-    <div className="eras-hud-zoom pointer-events-none absolute inset-0 select-none overflow-hidden">
-      {/* Janelas (camada recortada ao canvas, abaixo da moldura) */}
-      <div className="eras-hud-unzoom absolute inset-0 z-10">
+    <div
+      className="eras-hud-zoom pointer-events-none absolute left-0 top-0 select-none overflow-hidden"
+      style={{ width: `${100 / k}%`, height: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }}
+    >
+      {/* Janelas: posicionadas em pixels reais do canvas (viewport.ts), então desfazem a escala. */}
+      <div
+        className="eras-hud-unzoom absolute left-0 top-0 z-10"
+        style={{ width: `${100 * k}%`, height: `${100 * k}%`, transform: `scale(${1 / k})`, transformOrigin: '0 0' }}
+      >
         <WindowLayer gameState={gameState} />
       </div>
 
       {/* HUD temático — só opacidade (sem transform) na transição */}
       <div className="absolute inset-0 z-20">
         <AnimatePresence>
-          {(gameState === 'playing' || gameState === 'paused') && (
+          {!compact && (gameState === 'playing' || gameState === 'paused') && (
             <motion.div
               key={config.hudTheme}
               className="absolute inset-0"

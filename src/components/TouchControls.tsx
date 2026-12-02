@@ -25,9 +25,21 @@ function capture(e: ReactPointerEvent): void {
 
 type Dir = 'left' | 'right' | 'up' | 'down';
 
-const STICK_SIZE = 132;
-const KNOB_SIZE = 56;
-const STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+/** Tamanhos base (tela alta); em telas baixas tudo encolhe por controlScale(). */
+let STICK_SIZE = 132;
+let KNOB_SIZE = 56;
+let STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+
+/** Celular deitado tem ~300–390 px de altura: o direcional ocupa no máximo ~30% dela. */
+function controlScale(): number {
+  return Math.min(1, Math.max(0.6, window.innerHeight / 440));
+}
+
+function applyStickScale(k: number): void {
+  STICK_SIZE = Math.round(132 * k);
+  KNOB_SIZE = Math.round(56 * k);
+  STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+}
 const DEADZONE = 16;
 
 /** Ângulo → até duas direções (8 setores de 45°). */
@@ -257,6 +269,8 @@ export default function TouchControls() {
 
   if (!touch || gameState !== 'playing') return null;
   const accent = ERA_ACCENTS[config.id];
+  const k = controlScale();
+  applyStickScale(k);
   return (
     <div
       data-no-swipe
@@ -264,14 +278,14 @@ export default function TouchControls() {
       style={{
         paddingLeft: 'max(16px, env(safe-area-inset-left))',
         paddingRight: 'max(16px, env(safe-area-inset-right))',
-        paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
+        paddingBottom: 'max(8px, env(safe-area-inset-bottom))',
       }}
     >
       <Stick accent={accent} />
       <div className="flex items-end gap-3">
-        {config.allowBulletTime && <ActionButton label="BT" action="shift" size={52} accent={accent} />}
-        {config.allowDash && <ActionButton label="B" action="dash" size={62} accent={accent} />}
-        <ActionButton label="A" action="space" size={78} accent={accent} />
+        {config.allowBulletTime && <ActionButton label="BT" action="shift" size={Math.round(52 * k)} accent={accent} />}
+        {config.allowDash && <ActionButton label="B" action="dash" size={Math.round(62 * k)} accent={accent} />}
+        <ActionButton label="A" action="space" size={Math.round(78 * k)} accent={accent} />
       </div>
     </div>
   );

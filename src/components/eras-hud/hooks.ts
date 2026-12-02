@@ -128,3 +128,45 @@ export function useInputMode(): InputMode {
   }, []);
   return mode;
 }
+
+/** Celular deitado: tela baixa + toque. Troca o HUD temático pela faixa compacta. */
+const COMPACT_QUERY = '(max-height: 520px) and (pointer: coarse)';
+export function useCompactHud(): boolean {
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia(COMPACT_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(COMPACT_QUERY);
+    const on = () => setCompact(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return compact;
+}
+
+/**
+ * Escala da interface proporcional à tela ("porcentagem"): tudo foi desenhado para 1280×720;
+ * em telas menores encolhe na mesma proporção, em telas maiores fica 1×.
+ * Usa transform (funciona igual no Safari do iPhone, onde CSS `zoom` não era confiável).
+ */
+export function computeUiScale(): number {
+  if (typeof window === 'undefined') return 1;
+  const vv = window.visualViewport;
+  const w = vv?.width ?? window.innerWidth;
+  const h = vv?.height ?? window.innerHeight;
+  return Math.max(0.42, Math.min(1, w / 1280, h / 720));
+}
+
+export function useUiScale(): number {
+  const [k, setK] = useState(computeUiScale);
+  useEffect(() => {
+    const on = () => setK(computeUiScale());
+    window.addEventListener('resize', on);
+    window.visualViewport?.addEventListener('resize', on);
+    on();
+    return () => {
+      window.removeEventListener('resize', on);
+      window.visualViewport?.removeEventListener('resize', on);
+    };
+  }, []);
+  return k;
+}

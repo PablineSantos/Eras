@@ -8,18 +8,7 @@ html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-tap-
 #root { height: 100dvh; }
 canvas { touch-action: none; }
 
-/* Tela baixa (celular na horizontal): HUD/menus encolhem; a camada de janelas
-   volta a 1× porque posiciona em pixels reais do canvas (viewport.ts). */
-@media (max-height: 520px) {
-  .eras-hud-zoom { zoom: 0.62; }
-  .eras-hud-unzoom { zoom: 1.6129; }
-  .eras-timeline-zoom { zoom: 0.6; }
-}
-@media (max-height: 400px) {
-  .eras-hud-zoom { zoom: 0.52; }
-  .eras-hud-unzoom { zoom: 1.9231; }
-  .eras-timeline-zoom { zoom: 0.5; }
-}
+/* Escala da interface: ver useUiScale() (transform proporcional à tela, em HUDContainer e TimelineSelector). */
 body { font-family: 'Poppins', system-ui, sans-serif; user-select: none; }
 canvas { image-rendering: pixelated; display: block; }
 
