@@ -1,6 +1,6 @@
 /** 1977 — terminal MS-DOS. */
 import { motion } from 'framer-motion';
-import { ARTIFACT_ORDER, controlHints, hasArtifact, pad } from './shared';
+import { ARTIFACT_ORDER, ARTIFACT_TOTAL, controlHints, hasArtifact, pad } from './shared';
 import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
@@ -42,7 +42,7 @@ export default function MsDosHud({ config, stats }: HudProps) {
             MORTES=<span style={{ color: GREEN }}>{pad(stats.deaths, 4)}</span>
           </span>
           <span>
-            HARDWARE=[<span style={{ color: GREEN }}>{slots}</span>] {stats.artifacts.length}/6
+            HARDWARE=[<span style={{ color: GREEN }}>{slots}</span>] {stats.artifacts.length}/{ARTIFACT_TOTAL}
           </span>
         </div>
       </div>

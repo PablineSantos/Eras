@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { HudTheme } from '../core/types';
 import { useEraConfig, useGameState, usePlayerStats, useUnlockedEras } from './eras-hud/hooks';
 import type { HudProps } from './eras-hud/shared';
+import PunchCardHud from './eras-hud/PunchCardHud';
 import OscilloscopeHud from './eras-hud/OscilloscopeHud';
 import MsDosHud from './eras-hud/MsDosHud';
 import MacintoshHud from './eras-hud/MacintoshHud';
@@ -29,6 +30,7 @@ import AchievementToast from './AchievementToast';
 import DevWarpPanel from './DevWarpPanel';
 
 const HUDS: Record<HudTheme, ComponentType<HudProps>> = {
+  punchcard: PunchCardHud,
   oscilloscope: OscilloscopeHud,
   msdos: MsDosHud,
   macintosh: MacintoshHud,

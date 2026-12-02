@@ -1,6 +1,6 @@
 /**
- * Gerador procedural de TODAS as texturas do jogo (10 eras × 10 tipos,
- * 6 artefatos e partículas). Desenho em CanvasTexture (canvas 2D) e
+ * Gerador procedural de TODAS as texturas do jogo (11 eras × 10 tipos,
+ * 10 artefatos e partículas). Desenho em CanvasTexture (canvas 2D) e
  * Graphics (partículas). Idempotente: chaves existentes são puladas.
  */
 import type Phaser from 'phaser';
@@ -66,6 +66,11 @@ interface EraColors {
 }
 
 const COLORS: Record<EraId, EraColors> = {
+  [EraId.PUNCH_1890]: {
+    coin: '#C9A227', coinMark: '#2B2620', portalOuter: '#2B2620', portalInner: '#D9C9A3', swirl: '#8A7A5C',
+    pad: '#B0402C', spring: '#2B2620', spike: '#B0402C', pole: '#2B2620', flag: '#B0402C',
+    coreBody: '#D9C9A3', coreOrb: '#B0402C', legs: '#2B2620', torso: '#8A7A5C', head: '#EFE4C8', eye: '#2B2620',
+  },
   [EraId.VECTOR_1958]: {
     coin: '#00FF66', coinMark: '#00FF66', portalOuter: '#00FF66', portalInner: '#00FF66', swirl: '#B4FFD2',
     pad: '#00FF66', spring: '#00FF66', spike: '#66FFAA', pole: '#00FF66', flag: '#00FF66',
@@ -141,6 +146,16 @@ function paint(c: Ctx, era: EraId, p: EraPalette, path: PathFn, color: string, o
   c.lineJoin = 'round';
   c.lineCap = 'round';
   switch (era) {
+    case EraId.PUNCH_1890: {
+      // Gravura em tinta sobre papel: preenchimento chapado + contorno de nanquim.
+      trace();
+      c.fillStyle = color;
+      c.fill();
+      c.strokeStyle = p.foreground;
+      c.lineWidth = o.lineWidth ?? 1.4;
+      c.stroke();
+      break;
+    }
     case EraId.VECTOR_1958:
     case EraId.ASCII_1977: {
       // Vetor vazado com brilho de fósforo.
@@ -446,6 +461,23 @@ function drawPlayer(c: Ctx, era: EraId, p: EraPalette, w: number, h: number): vo
 
 function drawPlatform(c: Ctx, era: EraId, p: EraPalette, w: number, h: number): void {
   switch (era) {
+    case EraId.PUNCH_1890: {
+      // Pedaço de cartão: papel bege, linha impressa e furos retangulares em colunas.
+      c.fillStyle = p.platform;
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = shade(p.platform, 0.25);
+      c.fillRect(0, 0, w, 2);
+      c.fillStyle = rgba(p.foreground, 0.25);
+      c.fillRect(0, h - 1, w, 1);
+      c.fillRect(w - 1, 0, 1, h);
+      c.fillStyle = rgba(p.secondary, 0.55);
+      for (const y of [9, 17, 25]) for (const x of [5, 13, 21, 29]) c.fillRect(x - 0.5, y, 1, 1);
+      c.fillStyle = p.foreground;
+      c.fillRect(7, 7, 3, 6);
+      c.fillRect(19, 15, 3, 6);
+      c.fillRect(27, 23, 3, 6);
+      return;
+    }
     case EraId.VECTOR_1958: {
       c.strokeStyle = p.foreground;
       c.shadowColor = p.foreground;
@@ -576,6 +608,15 @@ function drawCommentWall(c: Ctx, era: EraId, p: EraPalette, w: number, h: number
   const cx = w / 2;
   const cy = h / 2;
   switch (era) {
+    case EraId.PUNCH_1890:
+      c.fillStyle = rgba(p.platform, 0.7);
+      c.fillRect(0, 0, w, h);
+      c.setLineDash([2, 2]);
+      c.strokeStyle = rgba(p.foreground, 0.6);
+      c.strokeRect(0.5, 0.5, w - 1, h - 1);
+      c.setLineDash([]);
+      glyph(c, '//', cx, cy, 18, p.foreground, { font: '"Courier New", monospace', weight: 'bold' });
+      return;
     case EraId.VECTOR_1958:
       c.setLineDash([3, 3]);
       c.strokeStyle = rgba(p.foreground, 0.6);
@@ -1056,6 +1097,99 @@ function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       c.beginPath();
       c.arc(12, 12, 7.5, Math.PI * 1.1, Math.PI * 1.45);
       c.stroke();
+      return;
+    }
+    case ArtifactId.PATINHO_FEIO: {
+      // Minicomputador de gabinete: painel com luzes verde-amarelas e uma faixa da bandeira.
+      c.beginPath();
+      roundRectPath(c, 3, 2, 18, 21, 1.5);
+      c.fillStyle = '#C9CED6';
+      c.fill();
+      outline(1.2);
+      c.fillStyle = '#2E3440';
+      c.fillRect(5, 4, 14, 8);
+      const lights = ['#FFDF00', '#009C3B', '#FFDF00', '#009C3B', '#009C3B', '#FFDF00', '#009C3B', '#FFDF00'];
+      lights.forEach((col, i) => {
+        c.fillStyle = col;
+        c.fillRect(6 + (i % 4) * 3.2, 5.5 + Math.floor(i / 4) * 3.5, 2, 2);
+      });
+      c.fillStyle = '#5A6170';
+      for (let x = 6; x < 19; x += 3) c.fillRect(x, 14, 2, 4);
+      c.fillStyle = '#009C3B';
+      c.fillRect(3.6, 20, 16.8, 2.4);
+      c.fillStyle = '#FFDF00';
+      c.fillRect(9, 20.4, 6, 1.6);
+      return;
+    }
+    case ArtifactId.URNA: {
+      // Urna eletrônica: corpo bege, tela pequena e teclado numérico com o botão verde CONFIRMA.
+      c.beginPath();
+      roundRectPath(c, 2, 4, 20, 17, 2);
+      c.fillStyle = '#E6DFCB';
+      c.fill();
+      outline(1.2);
+      c.fillStyle = '#7FA7C9';
+      c.fillRect(4, 6.5, 8, 6);
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(5, 7.5, 3, 4);
+      c.fillStyle = '#3A3A44';
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) c.fillRect(13.5 + k * 2.6, 6.5 + r * 2.6, 2, 2);
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(13.5, 15, 2.2, 2);
+      c.fillStyle = '#D94A3A';
+      c.fillRect(16.2, 15, 2.2, 2);
+      c.fillStyle = '#2FA84F';
+      c.fillRect(18.9, 14.6, 2.4, 2.8);
+      c.fillStyle = '#8C8470';
+      c.fillRect(4, 15, 8, 1);
+      c.fillRect(4, 17.5, 6, 1);
+      return;
+    }
+    case ArtifactId.LUA: {
+      // Linguagem Lua: esfera azul-escura com uma lua pequena em órbita (estilo do símbolo, simplificado).
+      c.beginPath();
+      circlePath(c, 11, 13, 8.5);
+      c.fillStyle = '#00007C';
+      c.fill();
+      outline(1);
+      c.beginPath();
+      circlePath(c, 13.5, 10.5, 2.6);
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+      c.beginPath();
+      circlePath(c, 19.5, 4.5, 2.6);
+      c.fillStyle = '#00007C';
+      c.fill();
+      c.setLineDash([1.5, 1.5]);
+      c.strokeStyle = '#8C8CC8';
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.arc(11, 13, 11, -Math.PI * 0.55, -Math.PI * 0.05);
+      c.stroke();
+      c.setLineDash([]);
+      return;
+    }
+    case ArtifactId.PIX: {
+      // Pagamento por QR Code: cartão verde-água com um QR estilizado.
+      c.beginPath();
+      roundRectPath(c, 2, 2, 20, 20, 3);
+      c.fillStyle = '#32BCAD';
+      c.fill();
+      outline(1.2);
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(4.5, 4.5, 15, 15);
+      c.fillStyle = '#0B0B12';
+      const finder = (x: number, y: number): void => {
+        c.fillRect(x, y, 5, 5);
+        c.fillStyle = '#FFFFFF';
+        c.fillRect(x + 1, y + 1, 3, 3);
+        c.fillStyle = '#0B0B12';
+        c.fillRect(x + 2, y + 2, 1, 1);
+      };
+      finder(5, 5);
+      finder(14, 5);
+      finder(5, 14);
+      [[11, 6], [12, 8], [11, 10], [14, 11], [16, 12], [12, 13], [15, 15], [17, 17], [13, 17], [11, 15]].forEach(([x, y]) => c.fillRect(x, y, 1.6, 1.6));
       return;
     }
     case ArtifactId.GPU_NEON: {

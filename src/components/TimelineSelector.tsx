@@ -8,12 +8,12 @@ import { motion } from 'framer-motion';
 import { BookOpen, Lock, Pause, Play, RotateCcw } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { EraManager } from '../core/EraManager';
-import { EraId } from '../core/types';
+import { EraId, eraHotkey } from '../core/types';
 import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
 import { pauseGame, togglePause } from './eras-hud/PauseScreen';
 import { ERA_ACCENTS } from './eras-hud/shared';
 
-const hotkey = (id: EraId) => (id === EraId.NEON_2026 ? '0' : String(id));
+const hotkey = (id: EraId) => eraHotkey(id) ?? '·';
 
 /** Cantos recortados em pixel (mesmo recorte dos painéis das telas). */
 const NOTCH = 'polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px)';

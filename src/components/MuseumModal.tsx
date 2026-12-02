@@ -460,7 +460,7 @@ function EntryRow({
   } else {
     const cfg = ERA_CONFIGS[entry.era];
     label = discovered ? `${cfg.year} · ${cfg.name}` : `${cfg.year} · ???`;
-    sub = `Era ${ALL_ERAS.indexOf(entry.era) + 1}/10`;
+    sub = `Era ${ALL_ERAS.indexOf(entry.era) + 1}/${ALL_ERAS.length}`;
     chip = (
       <span className="font-pixel text-[8px]" style={{ color: discovered ? '#07080D' : '#94A3B8' }}>
         {String(ALL_ERAS.indexOf(entry.era) + 1).padStart(2, '0')}
@@ -627,7 +627,7 @@ function DiscoveredDetail({ entry }: { entry: Entry }) {
     <div>
       <DetailHeader
         badge={<span className="font-pixel text-[12px]" style={{ color }}>{cfg.year}</span>}
-        kicker={`Era ${ALL_ERAS.indexOf(entry.era) + 1}/10 · ${lore.year}`}
+        kicker={`Era ${ALL_ERAS.indexOf(entry.era) + 1}/${ALL_ERAS.length} · ${lore.year}`}
         title={lore.title}
         subtitle={lore.subtitle}
         color={color}

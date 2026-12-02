@@ -13,6 +13,8 @@ import type Phaser from 'phaser';
 // ---------------------------------------------------------------------------
 
 export enum EraId {
+  /** Antes de 1950: cartão perfurado (Hollerith, 1890). Era inicial; valor 0 — nunca testar com `if (era)`. */
+  PUNCH_1890 = 0,
   VECTOR_1958 = 1,
   ASCII_1977 = 2,
   MAC_1984 = 3,
@@ -26,6 +28,7 @@ export enum EraId {
 }
 
 export const ALL_ERAS: readonly EraId[] = [
+  EraId.PUNCH_1890,
   EraId.VECTOR_1958,
   EraId.ASCII_1977,
   EraId.MAC_1984,
@@ -38,19 +41,24 @@ export const ALL_ERAS: readonly EraId[] = [
   EraId.NEON_2026,
 ];
 
-/** Tecla do teclado → era. '0' é a Era 10. */
+/** Tecla do teclado → era. '1' é o cartão perfurado, '0' é 2013; 2026 só pela linha do tempo. */
 export const ERA_HOTKEYS: Record<string, EraId> = {
-  '1': EraId.VECTOR_1958,
-  '2': EraId.ASCII_1977,
-  '3': EraId.MAC_1984,
-  '4': EraId.NES_1986,
-  '5': EraId.SNES_1991,
-  '6': EraId.WIN95_1995,
-  '7': EraId.Y2K_1999,
-  '8': EraId.FLASH_2005,
-  '9': EraId.FLAT_2013,
-  '0': EraId.NEON_2026,
+  '1': EraId.PUNCH_1890,
+  '2': EraId.VECTOR_1958,
+  '3': EraId.ASCII_1977,
+  '4': EraId.MAC_1984,
+  '5': EraId.NES_1986,
+  '6': EraId.SNES_1991,
+  '7': EraId.WIN95_1995,
+  '8': EraId.Y2K_1999,
+  '9': EraId.FLASH_2005,
+  '0': EraId.FLAT_2013,
 };
+
+/** Tecla da era (rótulo para HUD/placas), ou null se a era não tem tecla. */
+export function eraHotkey(era: EraId): string | null {
+  return Object.keys(ERA_HOTKEYS).find((k) => ERA_HOTKEYS[k] === era) ?? null;
+}
 
 export interface EraPalette {
   /** Cor de fundo da cena. */
@@ -69,6 +77,7 @@ export interface EraPalette {
 }
 
 export type HudTheme =
+  | 'punchcard'
   | 'oscilloscope'
   | 'msdos'
   | 'macintosh'
@@ -101,6 +110,8 @@ export interface EraConfig {
   drag: number;
 
   // --- Permissões de mecânica ---
+  /** false só no cartão perfurado: não havia interação em tempo real, o personagem só anda. */
+  allowJump: boolean;
   allowAirControl: boolean;
   allowVariableJump: boolean;
   allowInertia: boolean;
@@ -225,11 +236,15 @@ export const WINDOW_DEFS: readonly InteractiveWindowDef[] = [
 
 export enum ArtifactId {
   VALVE = 'valve',
+  PATINHO_FEIO = 'patinhoFeio',
   FLOPPY = 'floppy',
-  BALL_MOUSE = 'ballMouse',
   CARTRIDGE = 'cartridge',
   CD_ROM = 'cdRom',
+  BALL_MOUSE = 'ballMouse',
+  URNA = 'urna',
+  LUA = 'lua',
   GPU_NEON = 'gpuNeon',
+  PIX = 'pix',
 }
 
 export interface ArtifactDef {
@@ -306,6 +321,8 @@ export interface ArtifactLore {
   impactQuote: string;
   /** Teaser shown while still undiscovered ("???" silhouette). */
   discoveryHint: string;
+  /** Marco da computação no Brasil (destaque verde-amarelo no museu). */
+  brazilian?: boolean;
 }
 
 /** Era lore (src/core/HistoricalCodex.ts → ERA_LORE). */
@@ -334,6 +351,7 @@ export type LoreId = ArtifactId | `era-${number}`;
 /** ex.: eraLoreId(EraId.ASCII_1977) === 'era-1977' (the year, not the enum value). */
 export function eraLoreId(era: EraId): `era-${number}` {
   const years: Record<EraId, number> = {
+    [EraId.PUNCH_1890]: 1890,
     [EraId.VECTOR_1958]: 1958,
     [EraId.ASCII_1977]: 1977,
     [EraId.MAC_1984]: 1984,

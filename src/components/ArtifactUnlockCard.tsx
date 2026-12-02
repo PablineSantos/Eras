@@ -16,7 +16,7 @@ import { BookOpen, Sparkles } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { ERA_CONFIGS } from '../core/EraManager';
 import { getArtifactLore } from '../core/HistoricalCodex';
-import type { ArtifactId, ArtifactLore, EraId } from '../core/types';
+import { eraHotkey, type ArtifactId, type ArtifactLore, type EraId } from '../core/types';
 import { ArtifactIcon, ERA_ACCENTS } from './eras-hud/shared';
 import { pauseForOverlay, resumeFromOverlay } from './eras-hud/PauseScreen';
 import { Blink } from './eras-hud/screenKit';
@@ -55,12 +55,12 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Hardware encontrado: ${lore.name}`}
+      aria-label={`Artefato encontrado: ${lore.name}`}
     >
       <div className="flex items-center justify-center gap-2 px-4 py-2" style={{ background: `${accent}22`, borderBottom: `1px solid ${accent}55` }}>
         <Sparkles size={13} style={{ color: accent }} />
         <span className="font-pixel text-[9px] tracking-widest" style={{ color: accent }}>
-          NOVO HARDWARE
+          {lore.brazilian ? 'MARCO BRASILEIRO' : 'NOVO ARTEFATO'}
         </span>
         <Sparkles size={13} style={{ color: accent }} />
       </div>
@@ -101,7 +101,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
                   <span className="min-w-0 flex-1 truncate font-terminal text-[19px] leading-none text-slate-100">
                     {ERA_CONFIGS[e].mechanicLabel}
                   </span>
-                  <span className="font-terminal text-[16px] leading-none text-slate-500">[{e === 10 ? 0 : e}]</span>
+                  <span className="font-terminal text-[16px] leading-none text-slate-500">{eraHotkey(e) ? `[${eraHotkey(e)}]` : '[linha do tempo]'}</span>
                 </div>
               ))}
             </div>
