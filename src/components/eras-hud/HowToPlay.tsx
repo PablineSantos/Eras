@@ -63,39 +63,42 @@ function Step({ icon: Icon, title, children, accent }: { icon: LucideIcon; title
 }
 
 export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; accent?: string }) {
-  const eraKey = mode === 'keyboard' ? 'as teclas 1 a 0 e -' : mode === 'touch' ? 'a barra de eras' : 'LB / RB';
+  const eraKey = mode === 'keyboard' ? 'as teclas 1…0 e -' : mode === 'touch' ? 'a barra de eras' : 'LB / RB';
   return (
-    <PixelPanel accent={accent}>
+    <PixelPanel accent={accent} className="w-full">
       <div className="mb-3 font-pixel text-[11px]" style={{ color: accent }}>
         COMO JOGAR
       </div>
-      <ol className="flex flex-col gap-3">
-        <Step icon={Target} title="OBJETIVO" accent={accent}>
-          Atravesse a fase até o Núcleo e restaure a linha do tempo das interfaces, de 1890 a 2026.
-        </Step>
-        <Step icon={Package} title={`ARTEFATOS (${ARTIFACT_TOTAL}, 4 BRASILEIROS)`} accent={accent}>
-          Cada artefato que você pega libera uma era nova. Ao pegar, um cartão conta a história dele.
-        </Step>
-        <Step icon={Layers} title="ERAS = REGRAS" accent={accent}>
-          Troque de era com {eraKey}: cada época muda o que você pode fazer. Cada obstáculo só passa em uma era — as placas e as dicas dizem qual.
-        </Step>
-        <Step icon={Flag} title="PROGRESSO" accent={accent}>
-          O HUD mostra os artefatos coletados, moedas e mortes. As bandeiras são checkpoints: ao cair, você volta para a última.
-        </Step>
-        <Step icon={Landmark} title="MUSEU" accent={accent}>
-          O museu guarda as fichas e fontes de cada era e artefato. No final, a Galeria das Eras mostra tudo o que você aprendeu.
-        </Step>
-      </ol>
-      <div className="mt-4 border-t border-white/10 pt-3">
-        <div className="mb-2 font-pixel text-[10px] text-indigo-200">CONTROLES</div>
-        <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 text-left font-terminal text-[18px] leading-tight sm:grid-cols-2">
-          {controlsFor(mode).map(([k, a]) => (
-            <li key={k} className="flex items-center gap-3 text-slate-300">
-              <KeyCap>{k}</KeyCap>
-              {a}
-            </li>
-          ))}
-        </ul>
+      {/* Telas largas: passos à esquerda, controles à direita (cabe sem rolar). */}
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-[1.25fr_1fr]">
+        <ol className="flex flex-col gap-2.5">
+          <Step icon={Target} title="OBJETIVO" accent={accent}>
+            Chegue ao Núcleo, no fim da fase, atravessando as eras de 1890 a 2026.
+          </Step>
+          <Step icon={Package} title={`ARTEFATOS (${ARTIFACT_TOTAL}, 4 BRASILEIROS)`} accent={accent}>
+            Cada artefato libera a próxima era e conta a sua história.
+          </Step>
+          <Step icon={Layers} title="ERAS = REGRAS" accent={accent}>
+            Troque de era com {eraKey}. Cada obstáculo só passa em uma era — as placas dizem qual.
+          </Step>
+          <Step icon={Flag} title="PROGRESSO" accent={accent}>
+            O HUD mostra artefatos, moedas e mortes. Bandeiras são checkpoints.
+          </Step>
+          <Step icon={Landmark} title="MUSEU" accent={accent}>
+            Fichas e fontes de cada item. No final, a Galeria das Eras.
+          </Step>
+        </ol>
+        <div className="border-t border-white/10 pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+          <div className="mb-2 text-left font-pixel text-[10px] text-indigo-200">CONTROLES</div>
+          <ul className="flex flex-col gap-1.5 text-left font-terminal text-[18px] leading-tight">
+            {controlsFor(mode).map(([k, a]) => (
+              <li key={k} className="flex items-center gap-3 text-slate-300">
+                <KeyCap>{k}</KeyCap>
+                {a}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </PixelPanel>
   );
