@@ -7,10 +7,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { RotateCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, RotateCw } from 'lucide-react';
+import { EraManager } from '../core/EraManager';
+import { EventBus } from '../core/EventBus';
 import { cycleEra, virtualKey, type VirtualAction } from '../core/GamepadBridge';
 import { isTouchDevice } from '../core/InputMode';
-import { useEraConfig, useGameState, useInputMode } from './eras-hud/hooks';
+import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
 import { pauseGame } from './eras-hud/PauseScreen';
 
@@ -124,6 +126,75 @@ function Stick({ accent }: { accent: string }) {
           boxShadow: `inset 0 0 0 2px ${accent}AA`,
         }}
       />
+    </div>
+  );
+}
+
+/**
+ * Barra de eras do toque: fica embaixo, entre o direcional e os botões de ação.
+ * ◀ ▶ trocam para a era liberada anterior/seguinte; tocar num ano vai direto para ela.
+ * (Substitui o gesto de deslizar, que não funcionava de forma confiável no iPhone.)
+ */
+function TouchEraBar({ accent }: { accent: string }) {
+  const config = useEraConfig();
+  const unlocked = useUnlockedEras();
+  const strip = useRef<HTMLDivElement>(null);
+  // Mantém a era atual visível na faixa (ela rola na horizontal se não couber).
+  useEffect(() => {
+    strip.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [config.id]);
+  const go = (id: number) => {
+    if (id === config.id) return;
+    EventBus.emit('PLAY_SFX', { sound: 'click' });
+    EraManager.setEra(id, 'timeline');
+  };
+  const arrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? 'Era anterior' : 'Próxima era'}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        cycleEra(dir);
+      }}
+      className="pointer-events-auto flex h-[64px] w-[64px] shrink-0 items-center justify-center"
+      style={{ background: 'rgba(7,8,13,.82)', boxShadow: `inset 0 0 0 3px ${accent}` }}
+    >
+      {dir < 0 ? <ChevronLeft size={40} color={accent} /> : <ChevronRight size={40} color={accent} />}
+    </button>
+  );
+  return (
+    <div className="mx-4 mb-1 flex min-w-0 max-w-[1100px] flex-1 items-center gap-2">
+      {arrow(-1)}
+      <div ref={strip} className="pointer-events-auto flex min-w-0 flex-1 gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+        {EraManager.getAllConfigs().map((c) => {
+          const on = c.id === config.id;
+          const open = unlocked.includes(c.id);
+          const a = ERA_ACCENTS[c.id];
+          return (
+            <button
+              key={c.id}
+              type="button"
+              data-current={on ? '' : undefined}
+              disabled={!open}
+              aria-label={open ? `Ir para ${c.year}` : `${c.year} bloqueada`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                if (open) go(c.id);
+              }}
+              className="flex h-[64px] min-w-[96px] shrink-0 items-center justify-center gap-1 font-pixel text-[20px]"
+              style={{
+                background: on ? a : 'rgba(7,8,13,.82)',
+                color: on ? '#07080D' : open ? '#E2E8F0' : '#475569',
+                boxShadow: `inset 0 0 0 2px ${open ? a : '#1E293B'}`,
+              }}
+            >
+              {!open && <Lock size={16} />}
+              {c.year}
+            </button>
+          );
+        })}
+      </div>
+      {arrow(1)}
     </div>
   );
 }
@@ -282,6 +353,7 @@ export default function TouchControls() {
       }}
     >
       <Stick accent={accent} />
+      <TouchEraBar accent={accent} />
       <div className="flex items-end gap-3">
         {config.allowBulletTime && <ActionButton label="BT" action="shift" size={Math.round(52 * k)} accent={accent} />}
         {config.allowDash && <ActionButton label="B" action="dash" size={Math.round(62 * k)} accent={accent} />}
