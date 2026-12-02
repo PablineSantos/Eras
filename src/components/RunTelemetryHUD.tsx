@@ -51,7 +51,8 @@ interface Banner {
 const BANNER_MS = 9000;
 
 export function RunTelemetryHUD() {
-  const isPad = useInputMode() === 'gamepad';
+  const mode = useInputMode();
+  const isPad = mode === 'gamepad';
   const gameState = useGameState();
   const config = useEraConfig();
   const reduceMotion = useReducedMotion();
@@ -156,9 +157,11 @@ export function RunTelemetryHUD() {
         >
           <Landmark size={13} style={{ color: accent }} />
           <span>Museu</span>
-          <span className="px-1 py-[2px] text-[8px]" style={{ background: '#151826', boxShadow: `inset 0 0 0 1px ${accent}88` }}>
-            {isPad ? 'SELECT' : 'M'}
-          </span>
+          {mode !== 'touch' && (
+            <span className="px-1 py-[2px] text-[8px]" style={{ background: '#151826', boxShadow: `inset 0 0 0 1px ${accent}88` }}>
+              {isPad ? 'SELECT' : 'M'}
+            </span>
+          )}
         </button>
       </div>
 

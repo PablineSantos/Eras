@@ -18,6 +18,17 @@ const CONTROLS: [string, string][] = [
   ['Esc / P', 'pausar'],
 ];
 
+const TOUCH_CONTROLS: [string, string][] = [
+  ['Direcional', 'mover (8 direções)'],
+  ['A', 'pular'],
+  ['B', 'dash (2013+)'],
+  ['BT', 'bullet time (1999)'],
+  ['Barra de eras', 'viajar entre eras'],
+  ['Toque', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
+  ['⏸', 'pausar'],
+  ['📖', 'museu'],
+];
+
 const PAD_CONTROLS: [string, string][] = [
   ['Analógico / D-pad', 'mover'],
   ['A', 'pular / confirmar'],
@@ -103,7 +114,9 @@ function FallingYears() {
 }
 
 export default function TitleScreen() {
-  const isPad = useInputMode() === 'gamepad';
+  const mode = useInputMode();
+  const isPad = mode === 'gamepad';
+  const isTouch = mode === 'touch';
   const [showControls, setShowControls] = useState(false);
 
   const items = useMemo(
@@ -188,7 +201,7 @@ export default function TitleScreen() {
                 <PixelPanel accent="#6366F1">
                   <div className="mb-3 font-pixel text-[11px] text-indigo-200">CONTROLES</div>
                   <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 text-left font-terminal text-[19px] leading-tight sm:grid-cols-2">
-                    {(isPad ? PAD_CONTROLS : CONTROLS).map(([k, a]) => (
+                    {(isTouch ? TOUCH_CONTROLS : isPad ? PAD_CONTROLS : CONTROLS).map(([k, a]) => (
                       <li key={k} className="flex items-center gap-3 text-slate-300">
                         <KeyCap>{k}</KeyCap>
                         {a}
@@ -203,7 +216,7 @@ export default function TitleScreen() {
         </motion.div>
 
         <div className="mt-6 font-pixel text-[10px] text-slate-300">
-          <Blink>{isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
+          <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
         </div>
         <div className="mt-3 font-terminal text-[18px] text-slate-500">10 eras · 6 artefatos · 70 anos de interfaces</div>
       </div>

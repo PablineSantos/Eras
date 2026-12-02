@@ -35,7 +35,8 @@ const K = {
   shift: { key: 'Shift', code: 'ShiftLeft', keyCode: 16 },
 } satisfies Record<string, KeyDef>;
 
-type Action = keyof typeof K;
+export type VirtualAction = keyof typeof K;
+type Action = VirtualAction;
 
 const BUTTON_ACTIONS: Record<number, Action[]> = {
   0: ['space', 'enter'],
@@ -65,6 +66,11 @@ function dispatch(type: 'keydown' | 'keyup', def: KeyDef, repeat = false): void 
   Object.defineProperty(ev, 'keyCode', { get: () => def.keyCode });
   Object.defineProperty(ev, 'which', { get: () => def.keyCode });
   (document.activeElement ?? window).dispatchEvent(ev);
+}
+
+/** Tecla virtual (controles de toque): mesmo caminho do controle físico. */
+export function virtualKey(action: VirtualAction, down: boolean): void {
+  dispatch(down ? 'keydown' : 'keyup', K[action]);
 }
 
 function readActions(pad: Gamepad): Set<Action> {

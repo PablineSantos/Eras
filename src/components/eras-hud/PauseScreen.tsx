@@ -205,8 +205,14 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
         </PixelPanel>
 
         <div className="mt-3 text-center font-pixel text-[9px] text-slate-400">
-          ↑↓ ESCOLHER · {inputMode === 'gamepad' ? 'A' : 'ENTER'} CONFIRMAR ·{' '}
-          {inputMode === 'gamepad' ? 'START' : 'ESC'} {confirm ? 'CANCELAR' : 'VOLTAR'}
+          {inputMode === 'touch' ? (
+            'TOQUE PARA ESCOLHER'
+          ) : (
+            <>
+              ↑↓ ESCOLHER · {inputMode === 'gamepad' ? 'A' : 'ENTER'} CONFIRMAR ·{' '}
+              {inputMode === 'gamepad' ? 'START' : 'ESC'} {confirm ? 'CANCELAR' : 'VOLTAR'}
+            </>
+          )}
         </div>
       </motion.div>
       <CrtOverlay strength={0.7} />

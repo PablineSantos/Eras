@@ -242,7 +242,9 @@ export function MuseumModal() {
                   )}
                 </div>
                 <div className="mt-2 hidden shrink-0 text-center font-pixel text-[8px] text-slate-500 sm:block">
-                  {inputMode === 'gamepad'
+                  {inputMode === 'touch'
+                    ? 'TOQUE NAS ABAS E ITENS · ✕ FECHA'
+                    : inputMode === 'gamepad'
                     ? 'D-PAD ←→ ABAS · ↑↓ NAVEGAR · START OU SELECT FECHAR'
                     : '←→ ABAS · ↑↓ NAVEGAR · ESC OU M FECHAR'}
                 </div>

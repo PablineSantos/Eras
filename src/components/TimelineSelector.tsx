@@ -22,7 +22,8 @@ const ctrlBtn =
   'flex h-8 w-8 items-center justify-center bg-[#151826] text-slate-200 outline-none transition-colors hover:bg-[#1F2335]';
 
 export function TimelineSelector() {
-  const isPad = useInputMode() === 'gamepad';
+  const mode = useInputMode();
+  const isPad = mode === 'gamepad';
   const current = useEraConfig();
   const unlocked = useUnlockedEras();
   const gameState = useGameState();
@@ -45,7 +46,7 @@ export function TimelineSelector() {
   return (
     <nav
       aria-label="Linha do tempo das eras"
-      className="relative h-[84px] shrink-0 select-none bg-[#07080D]"
+      className="eras-timeline-zoom relative h-[84px] shrink-0 select-none bg-[#07080D]"
       style={{ boxShadow: `0 -1px 24px ${accent}22` }}
     >
       {/* Scanlines discretas */}
@@ -94,7 +95,7 @@ export function TimelineSelector() {
             style={{ clipPath: NOTCH, boxShadow: 'inset 0 0 0 2px rgba(250,204,21,.5), inset 0 -3px 0 rgba(250,204,21,.3)' }}
           >
             <BookOpen size={16} />
-            <span className="font-pixel text-[8px] leading-none">{isPad ? 'SEL' : '[M]'}</span>
+            {mode !== 'touch' && <span className="font-pixel text-[8px] leading-none">{isPad ? 'SEL' : '[M]'}</span>}
           </button>
         )}
         {configs.map((cfg, i) => {

@@ -9,6 +9,7 @@ import { createPhaserGame, destroyPhaserGame } from './game/PhaserGame';
 import HUDContainer from './components/HUDContainer';
 import TimelineSelector from './components/TimelineSelector';
 import SoundUnlockNotice from './components/SoundUnlockNotice';
+import TouchControls from './components/TouchControls';
 import { bindInputModeTracking } from './core/InputMode';
 
 /** Monta o canvas Phaser uma única vez (seguro sob StrictMode). */
@@ -25,7 +26,12 @@ function PhaserGame() {
       // Gancho de depuração/testes E2E (apenas em dev).
       if (import.meta.env.DEV) (window as unknown as { __ERAS_GAME__?: Phaser.Game }).__ERAS_GAME__ = game;
     });
+    // Celular: girar a tela / entrar em tela cheia muda o container depois do evento
+    // de resize que o Phaser escuta, e o canvas ficava pequeno. Reajusta a cada mudança.
+    const observer = new ResizeObserver(() => game?.scale.refresh());
+    if (containerRef.current) observer.observe(containerRef.current);
     return () => {
+      observer.disconnect();
       cancelled = true;
       if (game) destroyPhaserGame(game);
     };
@@ -65,6 +71,7 @@ export default function App() {
       <div className="relative flex-1 min-h-0">
         <PhaserGame />
         <HUDContainer />
+        <TouchControls />
       </div>
       <TimelineSelector />
       <SoundUnlockNotice />

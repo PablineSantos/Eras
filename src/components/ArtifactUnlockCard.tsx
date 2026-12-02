@@ -34,7 +34,9 @@ interface QueuedCard {
 }
 
 function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContinue: () => void; onMuseum: () => void }) {
-  const isPad = useInputMode() === 'gamepad';
+  const mode = useInputMode();
+  const isPad = mode === 'gamepad';
+  const isTouch = mode === 'touch';
   const reduceMotion = useReducedMotion();
   const { lore } = card;
   const eras: EraId[] = lore.unlockedEras ?? [];
@@ -115,7 +117,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
             className="px-4 py-2 font-pixel text-[10px] text-[#07080D] outline-none"
             style={{ background: accent, boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.25)' }}
           >
-            ▶ CONTINUAR [{isPad ? 'A' : 'ENTER'}]
+            ▶ CONTINUAR{isTouch ? '' : ` [${isPad ? 'A' : 'ENTER'}]`}
           </button>
           <button
             type="button"
@@ -125,7 +127,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
             className="flex items-center gap-1.5 px-3 py-2 font-pixel text-[9px] text-[#FACC15] outline-none hover:bg-white/5"
             style={{ boxShadow: 'inset 0 0 0 2px rgba(250,204,21,.5)' }}
           >
-            <BookOpen size={12} /> HISTÓRIA [{isPad ? 'SELECT' : 'M'}]
+            <BookOpen size={12} /> HISTÓRIA{isTouch ? '' : ` [${isPad ? 'SELECT' : 'M'}]`}
           </button>
         </div>
         <div className="mt-2 font-pixel text-[7px] text-slate-500">
