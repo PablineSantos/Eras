@@ -199,7 +199,8 @@ export function Win95ErrorPopupSkin(props: SkinProps) {
   return (
     <div className="flex flex-col p-[2px]" style={{ ...win95Raised, width, height, fontFamily: WIN95_FONT }}>
       <Win95TitleBar {...props} showMinMax={false} />
-      <div className="flex flex-1 flex-col px-3 pt-4 text-[12px] text-black">
+      {/* min-h-0 + overflow-hidden: o corpo encolhe e o OK nunca sai da janela (fontes do iPhone são maiores). */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2.5 text-[12px] leading-tight text-black">
         <div className="flex items-start gap-3">
           {/* Ícone de erro: círculo vermelho com X */}
           <div
@@ -210,19 +211,17 @@ export function Win95ErrorPopupSkin(props: SkinProps) {
               ✕
             </span>
           </div>
-          <div className="leading-snug">
+          <div className="leading-tight">
             <p className="font-bold">Erro Fatal 404</p>
             <p className="mt-1">A passagem não foi encontrada.</p>
           </div>
         </div>
-        <div className="mt-3 px-2 py-1 font-mono text-[11px]" style={{ ...win95Sunken, background: '#fff' }}>
+        <div className="mt-2 px-2 py-[3px] font-mono text-[11px]" style={{ ...win95Sunken, background: '#fff' }}>
           C:\ERAS\SETOR3.DLL
         </div>
-        <p className="mt-2 leading-snug">
-          Este programa executou uma operação ilegal e está bloqueando o corredor.
-        </p>
+        <p className="mt-1.5">Operação ilegal: o programa está bloqueando o corredor.</p>
       </div>
-      <div className="flex justify-center pb-3">
+      <div className="flex shrink-0 justify-center pb-2.5 pt-1">
         <Win95Button onClick={onClose} style={{ width: 76, height: 24, outline: '1px dotted #000', outlineOffset: -5 }}>
           <span className="text-[12px] text-black">OK</span>
         </Win95Button>
