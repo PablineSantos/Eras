@@ -9,7 +9,7 @@ import { BookOpen, Lock, Pause, Play, RotateCcw } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { EraManager } from '../core/EraManager';
 import { EraId, eraHotkey } from '../core/types';
-import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
+import { UI_SCALE_MODE, useCompactHud, useEraConfig, useGameState, useInputMode, useUiScale, useUnlockedEras } from './eras-hud/hooks';
 import { pauseGame, togglePause } from './eras-hud/PauseScreen';
 import { ERA_ACCENTS } from './eras-hud/shared';
 
@@ -28,6 +28,8 @@ export function TimelineSelector() {
   const unlocked = useUnlockedEras();
   const gameState = useGameState();
   const inGame = gameState === 'playing' || gameState === 'paused';
+  const compact = useCompactHud();
+  const k = useUiScale();
   const configs = EraManager.getAllConfigs();
   const accent = ERA_ACCENTS[current.id];
   const itemRefs = useRef<Partial<Record<EraId, HTMLButtonElement | null>>>({});
@@ -37,6 +39,10 @@ export function TimelineSelector() {
     itemRefs.current[current.id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, [current.id]);
 
+  // Celular deitado: a barra só rouba altura e os botões ficam pequenos demais para o dedo.
+  // Troca de era = deslizar na tela; pausar = botão grande na faixa do topo (RunTelemetryHUD).
+  if (compact) return null;
+
   const select = (id: EraId) => {
     if (id === current.id) return;
     EventBus.emit('PLAY_SFX', { sound: 'click' });
@@ -44,10 +50,15 @@ export function TimelineSelector() {
   };
 
   return (
+    // Altura reservada já escalada; a barra é desenhada em 1/k da largura e reduzida por k.
+    <div className="relative shrink-0 overflow-hidden" style={{ height: 84 * k }}>
     <nav
       aria-label="Linha do tempo das eras"
-      className="eras-timeline-zoom relative h-[84px] shrink-0 select-none bg-[#07080D]"
-      style={{ boxShadow: `0 -1px 24px ${accent}22` }}
+      className="eras-timeline-zoom relative h-[84px] select-none bg-[#07080D]"
+      style={{
+        boxShadow: `0 -1px 24px ${accent}22`,
+        ...(UI_SCALE_MODE === 'nativa' ? {} : UI_SCALE_MODE === 'zoom' ? { zoom: k } : { width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }),
+      }}
     >
       {/* Scanlines discretas */}
       <div
@@ -201,6 +212,7 @@ export function TimelineSelector() {
         })}
       </div>
     </nav>
+    </div>
   );
 }
 

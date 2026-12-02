@@ -87,7 +87,8 @@ function readActions(pad: Gamepad): Set<Action> {
   return out;
 }
 
-function cycleEra(dir: 1 | -1): void {
+/** Avança (+1) ou volta (-1) para a próxima era liberada (LB/RB e gesto de deslizar no toque). */
+export function cycleEra(dir: 1 | -1): void {
   const unlocked = EraManager.getUnlocked();
   if (unlocked.length < 2) return;
   const i = unlocked.indexOf(EraManager.getCurrentEra());

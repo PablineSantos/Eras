@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { RotateCw } from 'lucide-react';
-import { virtualKey, type VirtualAction } from '../core/GamepadBridge';
+import { cycleEra, virtualKey, type VirtualAction } from '../core/GamepadBridge';
 import { isTouchDevice } from '../core/InputMode';
 import { useEraConfig, useGameState, useInputMode } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
@@ -25,9 +25,21 @@ function capture(e: ReactPointerEvent): void {
 
 type Dir = 'left' | 'right' | 'up' | 'down';
 
-const STICK_SIZE = 132;
-const KNOB_SIZE = 56;
-const STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+/** Tamanhos base (tela alta); em telas baixas tudo encolhe por controlScale(). */
+let STICK_SIZE = 132;
+let KNOB_SIZE = 56;
+let STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+
+/** Celular deitado tem ~300–390 px de altura: o direcional ocupa no máximo ~30% dela. */
+function controlScale(): number {
+  return Math.min(1, Math.max(0.6, window.innerHeight / 440));
+}
+
+function applyStickScale(k: number): void {
+  STICK_SIZE = Math.round(132 * k);
+  KNOB_SIZE = Math.round(56 * k);
+  STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
+}
 const DEADZONE = 16;
 
 /** Ângulo → até duas direções (8 setores de 45°). */
@@ -189,6 +201,47 @@ function usePortrait(): boolean {
   return portrait;
 }
 
+/** Distância mínima (px), tempo máximo (ms) e "horizontalidade" para contar como deslizar. */
+const SWIPE_MIN_DX = 70;
+const SWIPE_MAX_MS = 600;
+
+/**
+ * Gesto de trocar de era: deslizar o dedo para a ESQUERDA = próxima era liberada; para a DIREITA = anterior.
+ * Só conta se o dedo começar numa área livre (não no direcional, nos botões, nem em janelas/pop-ups
+ * que se arrastam/clicam), para não roubar os toques do jogo.
+ */
+function useEraSwipe(enabled: boolean): void {
+  useEffect(() => {
+    if (!enabled) return;
+    let start: { id: number; x: number; y: number; t: number } | null = null;
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest('[data-no-swipe], button, .pointer-events-auto, nav')) return;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    };
+    const up = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      const quick = performance.now() - start.t <= SWIPE_MAX_MS;
+      start = null;
+      if (quick && Math.abs(dx) >= SWIPE_MIN_DX && Math.abs(dx) > Math.abs(dy) * 2) cycleEra(dx < 0 ? 1 : -1);
+    };
+    const cancel = (e: PointerEvent) => {
+      if (start && e.pointerId === start.id) start = null;
+    };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', cancel, true);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', cancel, true);
+    };
+  }, [enabled]);
+}
+
 export default function TouchControls() {
   const mode = useInputMode();
   const config = useEraConfig();
@@ -197,6 +250,7 @@ export default function TouchControls() {
   const touch = mode === 'touch' || (mode !== 'gamepad' && isTouchDevice());
   useFullscreenOnFirstTouch(isTouchDevice());
   const blockedByPortrait = touch && portrait && isTouchDevice();
+  useEraSwipe(touch && gameState === 'playing' && !blockedByPortrait);
 
   // Girou para retrato no meio da fase: pausa (o jogo não corre escondido atrás do aviso).
   useEffect(() => {
@@ -215,20 +269,23 @@ export default function TouchControls() {
 
   if (!touch || gameState !== 'playing') return null;
   const accent = ERA_ACCENTS[config.id];
+  const k = controlScale();
+  applyStickScale(k);
   return (
     <div
+      data-no-swipe
       className="pointer-events-none absolute inset-x-0 bottom-0 z-[50] flex items-end justify-between"
       style={{
         paddingLeft: 'max(16px, env(safe-area-inset-left))',
         paddingRight: 'max(16px, env(safe-area-inset-right))',
-        paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
+        paddingBottom: 'max(8px, env(safe-area-inset-bottom))',
       }}
     >
       <Stick accent={accent} />
       <div className="flex items-end gap-3">
-        {config.allowBulletTime && <ActionButton label="BT" action="shift" size={52} accent={accent} />}
-        {config.allowDash && <ActionButton label="B" action="dash" size={62} accent={accent} />}
-        <ActionButton label="A" action="space" size={78} accent={accent} />
+        {config.allowBulletTime && <ActionButton label="BT" action="shift" size={Math.round(52 * k)} accent={accent} />}
+        {config.allowDash && <ActionButton label="B" action="dash" size={Math.round(62 * k)} accent={accent} />}
+        <ActionButton label="A" action="space" size={Math.round(78 * k)} accent={accent} />
       </div>
     </div>
   );
