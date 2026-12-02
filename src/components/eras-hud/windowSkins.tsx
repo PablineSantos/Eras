@@ -216,12 +216,11 @@ export function Win95ErrorPopupSkin(props: SkinProps) {
           </div>
         </div>
         <div className="mt-3 px-2 py-1 font-mono text-[11px]" style={{ ...win95Sunken, background: '#fff' }}>
-          C:\ERAS\SETOR2.DLL
+          C:\ERAS\SETOR3.DLL
         </div>
-        <p className="mt-3 leading-snug">
+        <p className="mt-2 leading-snug">
           Este programa executou uma operação ilegal e está bloqueando o corredor.
         </p>
-        <p className="mt-2 leading-snug text-[#404040]">Clique em OK para fechá-lo.</p>
       </div>
       <div className="flex justify-center pb-3">
         <Win95Button onClick={onClose} style={{ width: 76, height: 24, outline: '1px dotted #000', outlineOffset: -5 }}>

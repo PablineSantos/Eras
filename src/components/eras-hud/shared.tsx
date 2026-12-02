@@ -72,10 +72,12 @@ export function controlHints(config: EraConfig): ControlHint[] {
     { keys: '← →', action: 'mover' },
     { keys: 'Espaço', action: config.allowDoubleJump ? 'pular (2× no ar)' : 'pular' },
   ];
+  if (config.allowVariableJump) hints.push({ keys: 'Toque no Espaço', action: 'pulinho' });
   if (config.allowWallJump) hints.push({ keys: 'Parede + Espaço', action: 'wall-jump' });
   if (config.allowDash) hints.push({ keys: 'X/K/Shift', action: 'dash' });
   if (config.allowBulletTime) hints.push({ keys: 'Shift', action: 'liga/desliga bullet time' });
   if (config.allowWindowDrag) hints.push({ keys: 'Mouse', action: 'arrasta janelas' });
+  if (config.id === EraId.WIN95_1995) hints.push({ keys: 'Mouse', action: 'fecha pop-ups' });
   if (config.passThroughCodeComments) hints.push({ keys: '//', action: 'atravesse comentários' });
   hints.push({ keys: '1…0', action: 'eras' });
   return hints;

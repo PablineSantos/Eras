@@ -28,7 +28,10 @@ const RETRO_PHYSICS = { gravity: 1100, moveSpeed: 180, jumpVelocity: 560, accele
 /** Física com inércia (16-bits em diante). */
 const MODERN_PHYSICS = { gravity: 1150, moveSpeed: 240, jumpVelocity: 600, acceleration: 1600, drag: 2000 };
 
-/** Mecânicas cumulativas a partir de 1991 (Bullet Time e Window Drag são exclusivos da sua era). */
+/**
+ * Mecânicas cumulativas a partir de 1991 (Bullet Time e Window Drag são exclusivos da sua era).
+ * 1995 é a exceção: o SO troca o wall-jump pelo mouse, então a chaminé continua sendo de 1991.
+ */
 const FROM_1991 = { ...BASE_FLAGS, allowAirControl: true, allowVariableJump: true, allowInertia: true, allowWallJump: true };
 
 export const ERA_CONFIGS: Record<EraId, EraConfig> = {
@@ -37,7 +40,7 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
     year: 1958,
     name: 'Tennis for Two',
     subtitle: 'Osciloscópio vetorial',
-    mechanicLabel: 'Pulo linear',
+    mechanicLabel: 'Trajetória balística',
     fontFamily: '"VT323", monospace',
     hudTheme: 'oscilloscope',
     ...RETRO_PHYSICS,
@@ -150,12 +153,12 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
     year: 1995,
     name: 'Windows 95',
     subtitle: 'Iniciar • 640×480',
-    mechanicLabel: 'Arraste janelas • feche pop-ups',
+    mechanicLabel: 'Feche pop-ups (sem wall-jump)',
     fontFamily: '"MS Sans Serif", Tahoma, "Segoe UI", sans-serif',
     hudTheme: 'win95',
     ...MODERN_PHYSICS,
     ...FROM_1991,
-    allowWindowDrag: true,
+    allowWallJump: false,
     palette: {
       background: '#008080',
       foreground: '#000000',
@@ -218,7 +221,7 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
     year: 2013,
     name: 'Flat Design',
     subtitle: 'Menos é mais',
-    mechanicLabel: 'Dash + Coyote Time',
+    mechanicLabel: 'Dash + apaga skeuomorfismo',
     fontFamily: '"Poppins", sans-serif',
     hudTheme: 'flat',
     ...MODERN_PHYSICS,
@@ -243,7 +246,7 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
     year: 2026,
     name: 'Neon Glass',
     subtitle: 'Crônicas da Interface',
-    mechanicLabel: 'Dash Neon + Squash & Stretch',
+    mechanicLabel: 'Painéis de vidro + Dash Neon',
     fontFamily: '"Poppins", sans-serif',
     hudTheme: 'neon',
     ...MODERN_PHYSICS,

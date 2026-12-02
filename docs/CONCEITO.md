@@ -43,7 +43,7 @@ Em muitos jogos, mudar de época é uma troca de cenário. Em *Eras*, **trocar d
 Cada era foi pensada a partir de uma pergunta: *o que era possível, e o que era impossível, para quem usava um computador naquele momento?* A resposta vira mecânica.
 
 ### 1958 — O ponto no osciloscópio
-Antes de existirem telas como conhecemos, havia um ponto de luz verde num osciloscópio. Nada de menus, nada de ícones. **O movimento é rígido, previsível, sem correção no ar**: uma vez que se pula, a trajetória está decidida. É a era da limitação pura, e é por ela que tudo começa.
+Antes de existirem telas como conhecemos, havia um ponto de luz verde num osciloscópio. Nada de menus, nada de ícones. **O movimento é rígido, previsível, sem correção no ar**: uma vez que se pula, a trajetória está decidida. Como o computador analógico do *Tennis for Two* calculava o arco da bola, o osciloscópio desenha o arco do próximo pulo antes de o viajante saltar. É a era da limitação pura, e é por ela que tudo começa.
 
 ### 1977 — O terminal
 O mundo vira texto. E no texto existe uma regra que todo programador conhece: **o que está comentado não existe para a máquina**. Paredes feitas de `// comentário` são sólidas em qualquer outra época, mas aqui o viajante passa por elas como o computador passa por uma linha ignorada.
@@ -52,13 +52,13 @@ O mundo vira texto. E no texto existe uma regra que todo programador conhece: **
 A interface gráfica nasce em preto e branco. Pela primeira vez, **objetos na tela podem ser pegos e movidos**. A janela deixa de ser algo que se olha e passa a ser algo que se usa. No jogo, ela vira literalmente uma ponte.
 
 ### 1986 — O arcade
-Os videogames de 8 bits descobrem que o jogador quer **controle**: corrigir o pulo no ar, pular mais alto segurando o botão. É a era em que o corpo do personagem começa a responder à intenção de quem joga.
+Os videogames de 8 bits descobrem que o jogador quer **controle**: corrigir o pulo no ar, pular mais alto segurando o botão. É a era em que o corpo do personagem começa a responder à intenção de quem joga. Num túnel de teto espinhoso, o pulo cheio é fatal: só passa quem aprende o toque curto, o pulinho, e corrige a queda no ar.
 
 ### 1991 — Os 16 bits
 O movimento ganha **peso e inércia**. O personagem acelera, derrapa, se agarra nas paredes e salta delas. O mundo fica mais denso, com camadas de fundo que se movem em velocidades diferentes, e o corpo fica mais físico.
 
 ### 1995 — O sistema operacional
-O computador chega às casas, e com ele chegam os **pop-ups, os erros e as janelas que se empilham**. O sistema operacional deixa de ser fundo e vira obstáculo, e também solução. Um "Erro Fatal 404" bloqueia o caminho, e a única saída é fazer o que todo usuário aprendeu a fazer: clicar no X.
+O computador chega às casas, e com ele chegam os **pop-ups, os erros e as janelas que se empilham**. O sistema operacional deixa de ser fundo e vira obstáculo, e também solução. Um "Erro Fatal 404" bloqueia o caminho, e a única saída é fazer o que todo usuário aprendeu a fazer: clicar no X. Em troca, o corpo perde o wall-jump: em 1995 quem age é o mouse.
 
 ### 1999 — O bug do milênio
 A virada do século traz a ansiedade do Y2K, a estética da chuva de código e a fantasia de **dobrar o tempo**. O viajante pode desacelerar o mundo ao redor enquanto ele mesmo continua no ritmo normal. É assim que se atravessa uma barreira de lasers.
@@ -67,10 +67,10 @@ A virada do século traz a ansiedade do Y2K, a estética da chuva de código e a
 Botões de gel, bolhas, reflexos, céu azul. A internet fica otimista e leve, e o personagem também: ganha **o pulo duplo**, a liberdade de se impulsionar no próprio ar.
 
 ### 2013 — O design plano
-Menos é mais. Sem sombras, sem texturas, sem excesso. A interface fica rápida e direta, e o movimento acompanha: **o dash**, um avanço curto e preciso, e a tolerância que perdoa o pulo dado um instante atrasado.
+Menos é mais. Sem sombras, sem texturas, sem excesso. A interface fica rápida e direta, e o movimento acompanha: **o dash**, um avanço curto e preciso, e a tolerância que perdoa o pulo dado um instante atrasado. O flat também apaga o excesso da era anterior: o botão de gel da Web 2.0 que tapa um túnel simplesmente deixa de existir.
 
 ### 2026 — O vidro neon
-O presente. Interfaces translúcidas, brilhos suaves, movimento que **estica e amassa** como se tivesse matéria. Tudo o que foi conquistado nas eras anteriores está disponível ao mesmo tempo. É a soma da história.
+O presente. Interfaces translúcidas, brilhos suaves, movimento que **estica e amassa** como se tivesse matéria. Tudo o que foi conquistado nas eras anteriores está disponível ao mesmo tempo. É a soma da história, e a profundidade volta: painéis de vidro ganham matéria e viram chão sobre o abismo, e o botão que o flat tinha apagado volta a ser sólido.
 
 ---
 
@@ -80,7 +80,7 @@ Um princípio atravessa todo o jogo: **as interfaces não substituem umas às ou
 
 Por isso as mecânicas também se somam. A partir dos 16 bits, cada era herda o que a anterior ensinou e acrescenta algo novo. Quando chega a 2026, o viajante carrega em si setenta anos de evolução, do mesmo jeito que a interface no nosso bolso carrega tudo o que veio antes dela.
 
-Mas o jogo também mostra o outro lado: **cada era tem algo que as outras não têm**. Só em 1977 o código comentado desaparece. Só em 1984 e 1995 as janelas são sólidas. Só em 1999 o tempo desacelera. O mais novo não é sempre o melhor. Às vezes, para seguir em frente, é preciso **voltar**.
+Mas o jogo também mostra o outro lado: **cada era tem algo que as outras não têm**. Só em 1977 o código comentado desaparece. Só em 1984 a janela vira ponte. Só em 1995 o pop-up se fecha. Só em 1999 o tempo desacelera. Só em 2013 o botão skeuomórfico some. O mais novo não é sempre o melhor. Às vezes, para seguir em frente, é preciso **voltar**.
 
 ---
 
@@ -100,11 +100,13 @@ O percurso foi desenhado para contar a história na ordem em que ela aconteceu.
 
 1. **O começo limitado.** O viajante aprende a se mover com as regras mais duras, em 1958, e encontra o primeiro muro que não consegue atravessar.
 2. **A descoberta.** O primeiro artefato abre 1977, e o muro, que era código comentado, simplesmente deixa de existir. É o momento em que o jogador entende o jogo.
-3. **O sistema como cenário.** Diante de um abismo, as janelas do sistema operacional viram ferramenta. O jogador usa o mouse no próprio mundo do jogo.
-4. **O corpo ganha peso.** Uma chaminé estreita só pode ser escalada com a física dos 16 bits, de parede em parede.
-5. **O tempo se dobra.** Uma sequência de lasers exige desacelerar o mundo.
-6. **A leveza moderna.** Uma torre e um túnel pedem pulo duplo e dash: as liberdades da web e do design contemporâneo.
-7. **O Núcleo.** No topo, o encontro com 2026 e a restauração da linha do tempo.
+3. **O sistema como cenário.** Diante de um abismo, a janela do Macintosh vira ferramenta. O jogador usa o mouse no próprio mundo do jogo.
+4. **O controle.** Um túnel de teto espinhoso só se atravessa com o pulinho dos 8 bits.
+5. **O corpo ganha peso.** Uma chaminé estreita só pode ser escalada com a física dos 16 bits, de parede em parede.
+6. **O erro.** No topo da chaminé, um pop-up do Windows 95 bloqueia o caminho até alguém clicar em OK.
+7. **O tempo se dobra.** Uma sequência de lasers exige desacelerar o mundo.
+8. **A leveza moderna.** Uma torre pede pulo duplo; um botão de gel da Web 2.0 tapa o túnel até o design plano apagá-lo.
+9. **O Núcleo.** Sobre o último abismo, só o vidro de 2026 sustenta o viajante até a restauração da linha do tempo.
 
 Cada obstáculo **só pode ser vencido pela era certa**, e cada artefato aparece **pouco antes** do obstáculo que ele ajuda a superar. O jogo nunca pede algo que ainda não ensinou.
 
