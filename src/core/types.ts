@@ -239,12 +239,12 @@ export enum ArtifactId {
   VALVE = 'valve',
   PATINHO_FEIO = 'patinhoFeio',
   FLOPPY = 'floppy',
-  CARTRIDGE = 'cartridge',
-  CD_ROM = 'cdRom',
   BALL_MOUSE = 'ballMouse',
-  URNA = 'urna',
+  CARTRIDGE = 'cartridge',
   LUA = 'lua',
+  URNA = 'urna',
   GPU_NEON = 'gpuNeon',
+  SMARTPHONE = 'smartphone',
   PIX = 'pix',
 }
 

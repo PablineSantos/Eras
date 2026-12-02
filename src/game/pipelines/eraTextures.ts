@@ -965,7 +965,8 @@ const PAINTERS: Record<EraTextureKind, (c: Ctx, era: EraId, p: EraPalette, w: nu
 // Artefatos (24×24, visual único)
 // ---------------------------------------------------------------------------
 
-function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
+/** Exportada também para a UI (museu): desenha o sprite 24×24 do artefato num canvas 2D. */
+export function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
   c.lineJoin = 'round';
   c.lineCap = 'round';
   const outline = (lw = 1.5): void => {
@@ -1068,34 +1069,27 @@ function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       c.fillRect(7, 20, 10, 1.5);
       return;
     }
-    case ArtifactId.CD_ROM: {
-      // CD-ROM prateado com reflexo arco-íris.
+    case ArtifactId.SMARTPHONE: {
+      // Smartphone touch: corpo preto, tela grande com ícones em grade e botão "home".
       c.beginPath();
-      circlePath(c, 12, 12, 10.5);
-      const g = c.createLinearGradient(2, 2, 22, 22);
-      g.addColorStop(0, '#E8F0FF');
-      g.addColorStop(0.3, '#FFB3E6');
-      g.addColorStop(0.5, '#B3FFF0');
-      g.addColorStop(0.7, '#FFF3B3');
-      g.addColorStop(1, '#C8D0E0');
+      roundRectPath(c, 6, 1.5, 12, 21, 2.5);
+      c.fillStyle = '#16181F';
+      c.fill();
+      outline(1.1);
+      const g = c.createLinearGradient(7.5, 4, 16.5, 18);
+      g.addColorStop(0, '#5AC8FA');
+      g.addColorStop(1, '#1E5BD8');
       c.fillStyle = g;
-      c.fill();
-      outline(1);
+      c.fillRect(7.5, 4, 9, 14);
+      const icons = ['#FF3B30', '#FFCC00', '#34C759', '#FFFFFF', '#FF9500', '#AF52DE'];
+      icons.forEach((col, i) => {
+        c.fillStyle = col;
+        c.fillRect(8.4 + (i % 3) * 2.8, 5.2 + Math.floor(i / 3) * 3, 1.8, 1.8);
+      });
       c.beginPath();
-      circlePath(c, 12, 12, 4);
-      c.fillStyle = '#D0D6E0';
-      c.fill();
-      c.strokeStyle = '#8A93A6';
-      c.lineWidth = 0.8;
-      c.stroke();
-      c.beginPath();
-      circlePath(c, 12, 12, 1.8);
-      c.fillStyle = '#0B0B12';
-      c.fill();
-      c.strokeStyle = 'rgba(255,255,255,0.85)';
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.arc(12, 12, 7.5, Math.PI * 1.1, Math.PI * 1.45);
+      circlePath(c, 12, 20, 1);
+      c.strokeStyle = '#8A8F9C';
+      c.lineWidth = 0.6;
       c.stroke();
       return;
     }
@@ -1146,27 +1140,32 @@ function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       return;
     }
     case ArtifactId.LUA: {
-      // Linguagem Lua: esfera azul-escura com uma lua pequena em órbita (estilo do símbolo, simplificado).
+      // Linguagem Lua: planeta azul com aro claro e uma lua branca em órbita (legível em fundos escuros).
       c.beginPath();
       circlePath(c, 11, 13, 8.5);
-      c.fillStyle = '#00007C';
+      c.fillStyle = '#1F3FD8';
       c.fill();
-      outline(1);
+      c.strokeStyle = '#E8EEFF';
+      c.lineWidth = 1.4;
+      c.stroke();
       c.beginPath();
-      circlePath(c, 13.5, 10.5, 2.6);
+      circlePath(c, 13.6, 10.4, 2.8);
       c.fillStyle = '#FFFFFF';
       c.fill();
+      c.setLineDash([1.6, 1.4]);
+      c.strokeStyle = '#C9D4FF';
+      c.lineWidth = 1;
       c.beginPath();
-      circlePath(c, 19.5, 4.5, 2.6);
-      c.fillStyle = '#00007C';
-      c.fill();
-      c.setLineDash([1.5, 1.5]);
-      c.strokeStyle = '#8C8CC8';
-      c.lineWidth = 0.8;
-      c.beginPath();
-      c.arc(11, 13, 11, -Math.PI * 0.55, -Math.PI * 0.05);
+      c.arc(11, 13, 11, -Math.PI * 0.6, -Math.PI * 0.02);
       c.stroke();
       c.setLineDash([]);
+      c.beginPath();
+      circlePath(c, 19.6, 4.6, 2.4);
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+      c.strokeStyle = '#1F3FD8';
+      c.lineWidth = 0.8;
+      c.stroke();
       return;
     }
     case ArtifactId.PIX: {
@@ -1230,6 +1229,11 @@ function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       c.fillRect(16, 15, 4, 1.5);
       void s;
       return;
+    }
+    default: {
+      // Todo artefato precisa de desenho: um id novo sem `case` aqui vira erro de compilação.
+      const missing: never = id;
+      void missing;
     }
   }
 }

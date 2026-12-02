@@ -1,6 +1,6 @@
 /** Tela de título (arcade/CRT): menu ↑↓ + Enter → GAME_STATE_CHANGED 'playing'. */
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
 import { ERA_CONFIGS } from '../../core/EraManager';
@@ -121,55 +121,55 @@ export default function TitleScreen() {
       <FallingYears />
       <PerspectiveGrid color={ACCENT} />
 
-      <div className="relative z-10 m-auto flex w-full max-w-2xl flex-col items-center py-4 text-center">
-        <motion.div
-          initial={{ y: -40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 160, damping: 14 }}
-        >
-          <LayeredTitle text="ERAS" size="clamp(48px, 11vw, 104px)" />
-        </motion.div>
-        <motion.div
-          className="mt-6 font-pixel text-[11px] tracking-[0.3em] text-emerald-300 sm:text-[14px]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.35 }}
-        >
-          CRÔNICAS DA INTERFACE
-        </motion.div>
-        <div className="mt-4 flex w-full max-w-md items-center gap-3 font-pixel text-[9px] text-slate-400">
-          <span>1890</span>
-          <EraStripe className="flex-1" />
-          <span>2026</span>
+      {showControls ? (
+        // "Como jogar": tela própria, sem o logo grande — painel em 2 colunas e botões sempre à vista.
+        <div className="relative z-10 m-auto flex w-full max-w-4xl flex-col items-center gap-3 py-2 text-center">
+          <HowToPlayPanel mode={mode} />
+          <div className="w-full max-w-sm">
+            <GameMenu items={items} accent={ACCENT} />
+          </div>
+          <div className="font-pixel text-[10px] text-slate-300">
+            <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
+          </div>
         </div>
+      ) : (
+        <div className="relative z-10 m-auto flex w-full max-w-2xl flex-col items-center py-4 text-center">
+          <motion.div
+            initial={{ y: -40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 160, damping: 14 }}
+          >
+            <LayeredTitle text="ERAS" size="clamp(48px, 11vw, 104px)" />
+          </motion.div>
+          <motion.div
+            className="mt-6 font-pixel text-[11px] tracking-[0.3em] text-emerald-300 sm:text-[14px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.35 }}
+          >
+            CRÔNICAS DA INTERFACE
+          </motion.div>
+          <div className="mt-4 flex w-full max-w-md items-center gap-3 font-pixel text-[9px] text-slate-400">
+            <span>1890</span>
+            <EraStripe className="flex-1" />
+            <span>2026</span>
+          </div>
 
-        <motion.div
-          className={`mt-8 w-full ${showControls ? 'max-w-xl' : 'max-w-sm'}`}
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          <AnimatePresence mode="wait">
-            {showControls && (
-              <motion.div
-                key="controls"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-3"
-              >
-                <HowToPlayPanel mode={mode} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-          <GameMenu items={items} accent={ACCENT} />
-        </motion.div>
+          <motion.div
+            className="mt-8 w-full max-w-sm"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <GameMenu items={items} accent={ACCENT} />
+          </motion.div>
 
-        <div className="mt-6 font-pixel text-[10px] text-slate-300">
-          <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
+          <div className="mt-6 font-pixel text-[10px] text-slate-300">
+            <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
+          </div>
+          <div className="mt-3 font-terminal text-[18px] text-slate-500">11 eras · 10 artefatos · mais de 130 anos de interfaces</div>
         </div>
-        <div className="mt-3 font-terminal text-[18px] text-slate-500">11 eras · 10 artefatos · mais de 130 anos de interfaces</div>
-      </div>
+      )}
 
       <CrtOverlay />
     </motion.div>

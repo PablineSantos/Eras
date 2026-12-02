@@ -63,9 +63,15 @@ export const REFERENCES: readonly Reference[] = [
       eraLoreId(EraId.MAC_1984),
       ArtifactId.FLOPPY,
       ArtifactId.BALL_MOUSE,
-      ArtifactId.CD_ROM,
       ArtifactId.GPU_NEON,
+      ArtifactId.SMARTPHONE,
     ],
+  },
+  {
+    id: 'master-system',
+    text: 'MASTER SYSTEM. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/Master_System. ' + ACCESSED,
+    url: 'https://pt.wikipedia.org/wiki/Master_System',
+    about: [ArtifactId.CARTRIDGE],
   },
   // --- Marcos brasileiros ------------------------------------------------
   {

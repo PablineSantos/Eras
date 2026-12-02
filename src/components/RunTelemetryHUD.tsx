@@ -118,9 +118,8 @@ export function RunTelemetryHUD() {
   const bannerTimer = useRef<number | undefined>(undefined);
 
   const showBanner = useCallback((b: Omit<Banner, 'key'>) => {
-    window.clearTimeout(bannerTimer.current);
+    // O relógio de BANNER_MS é ligado pelo efeito abaixo, só enquanto o jogo está rodando.
     setBanner({ ...b, key: ++bannerSeq.current });
-    bannerTimer.current = window.setTimeout(() => setBanner(null), BANNER_MS);
   }, []);
 
   useEffect(() => {
@@ -140,6 +139,15 @@ export function RunTelemetryHUD() {
   useEffect(() => {
     if (gameState === 'title' || gameState === 'victory') setBanner(null);
   }, [gameState]);
+
+  // Pausado (cartão de artefato, museu, menu): a dica some e o relógio dela para; ao voltar ao
+  // jogo ela reaparece com o tempo cheio — nunca fica por baixo do cartão de "novo artefato".
+  const playing = gameState === 'playing';
+  useEffect(() => {
+    window.clearTimeout(bannerTimer.current);
+    if (playing && banner) bannerTimer.current = window.setTimeout(() => setBanner(null), BANNER_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, banner?.key]);
 
   if (gameState !== 'playing' && gameState !== 'paused') return null;
 
@@ -192,7 +200,7 @@ export function RunTelemetryHUD() {
         style={{ bottom: 'max(118px, 22%)' }}
       >
         <AnimatePresence mode="wait">
-          {banner && (
+          {banner && playing && (
             <motion.div
               key={banner.key}
               role="status"

@@ -218,27 +218,28 @@ export const CHECKPOINTS: readonly PointDef[] = [
   { x: 2150, y: GROUND_Y }, // antes do abismo
   { x: 2880, y: GROUND_Y }, // após o abismo / antes do túnel de 1986
   { x: 3574, y: GROUND_Y }, // base da chaminé
-  { x: 3660, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up
+  { x: 3640, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up (afastado da Lua em 3676)
   { x: 4850, y: LASER_CORRIDOR.floorY }, // fim dos lasers / base da torre
   { x: 5470, y: 430 }, // P2 (antes do túnel do dash)
   { x: 6080, y: GLASS_GAP.floorY }, // borda do abismo de vidro
 ];
 
 /**
- * Um artefato por era, em ordem: cada um fica logo antes do obstáculo da era que libera
- * e só é alcançável com as eras já liberadas. 🇧🇷 = marco brasileiro.
+ * Um artefato por era. Regra cronológica: na era em que está, o jogador pega uma invenção daquele
+ * período (ano entre a era atual e a próxima), e ela abre a próxima era. Cada um fica logo antes
+ * do obstáculo da era que libera e só é alcançável com as eras já liberadas. 🇧🇷 = marco brasileiro.
  */
 export const ARTIFACT_PLACEMENTS: readonly ArtifactPlacement[] = [
-  { id: ArtifactId.VALVE, x: 570, y: GROUND_Y - 34 }, // depois da ponte de cartão → 1958 (bloco alto)
-  { id: ArtifactId.PATINHO_FEIO, x: 1184, y: 1955 }, // 🇧🇷 no alto, antes da muralha → 1977 (firewall)
-  { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // → 1984 (janela-ponte)
-  { id: ArtifactId.CARTRIDGE, x: 2840, y: GROUND_Y - 34 }, // depois do abismo → 1986 (túnel)
-  { id: ArtifactId.CD_ROM, x: 3350, y: GROUND_Y - 34 }, // fim do túnel → 1991 (chaminé)
-  { id: ArtifactId.BALL_MOUSE, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // topo da chaminé, encostado no pop-up → 1995
-  { id: ArtifactId.URNA, x: 3965, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 atrás do pop-up → 1999 (lasers)
-  { id: ArtifactId.LUA, x: 4990, y: TOWER.floorY - 40 }, // 🇧🇷 base da torre → 2005 (pulo duplo)
-  { id: ArtifactId.GPU_NEON, x: 5540, y: 395 }, // alto da torre → 2013 (botão skeuomórfico)
-  { id: ArtifactId.PIX, x: 6070, y: GLASS_GAP.floorY - 34 }, // 🇧🇷 borda do abismo de vidro → 2026
+  { id: ArtifactId.VALVE, x: 570, y: GROUND_Y - 34 }, // 1946, pega em 1890 → 1958 (bloco alto)
+  { id: ArtifactId.PATINHO_FEIO, x: 1184, y: 1955 }, // 🇧🇷 1972, pega em 1958 → 1977 (firewall)
+  { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // 1977, pega em 1977 → 1984 (janela-ponte)
+  { id: ArtifactId.BALL_MOUSE, x: 2840, y: GROUND_Y - 34 }, // 1984, pega em 1984 → 1986 (túnel)
+  { id: ArtifactId.CARTRIDGE, x: 3350, y: GROUND_Y - 34 }, // 1989, pega em 1986 → 1991 (chaminé)
+  { id: ArtifactId.LUA, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 1993, pega em 1991 → 1995 (pop-up)
+  { id: ArtifactId.URNA, x: 3965, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 1996, pega em 1995 → 1999 (lasers)
+  { id: ArtifactId.GPU_NEON, x: 4990, y: TOWER.floorY - 40 }, // 1999, pega em 1999 → 2005 (pulo duplo)
+  { id: ArtifactId.SMARTPHONE, x: 5540, y: 395 }, // 2007, pega em 2005 → 2013 (botão skeuomórfico)
+  { id: ArtifactId.PIX, x: 6070, y: GLASS_GAP.floorY - 34 }, // 🇧🇷 2020, pega em 2013 → 2026
 ];
 
 export const COINS: readonly PointDef[] = [
