@@ -145,7 +145,7 @@ export function useCompactHud(): boolean {
 
 /**
  * Escala da interface proporcional à tela ("porcentagem"): tudo foi desenhado para 1280×720;
- * em telas menores encolhe na mesma proporção, em telas maiores fica 1×.
+ * em telas menores encolhe e em telas maiores cresce na mesma proporção (0,42× a 1,5×).
  * Usa transform (funciona igual no Safari do iPhone, onde CSS `zoom` não era confiável).
  */
 export function computeUiScale(): number {
@@ -153,7 +153,8 @@ export function computeUiScale(): number {
   const vv = window.visualViewport;
   const w = vv?.width ?? window.innerWidth;
   const h = vv?.height ?? window.innerHeight;
-  return Math.max(0.42, Math.min(1, w / 1280, h / 720));
+  // Proporcional nos dois sentidos: encolhe em celular, cresce em monitor grande (até 1,5× em 1920×1080).
+  return Math.max(0.42, Math.min(1.5, w / 1280, h / 720));
 }
 
 export function useUiScale(): number {
