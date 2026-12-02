@@ -25,8 +25,8 @@ export const TOUCH_CONTROLS: [string, string][] = [
   ['A', 'pular (a partir de 1958)'],
   ['B', 'dash (2013+)'],
   ['BT', 'bullet time (1999)'],
-  ['Deslize ← →', 'trocar de era (← próxima, → anterior)'],
-  ['Barra de eras', 'escolher uma era específica'],
+  ['◀ ▶', 'era anterior / próxima'],
+  ['Ano na barra', 'ir direto para a era'],
   ['Toque', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
   ['⏸', 'pausar'],
   ['📖', 'museu'],
@@ -64,7 +64,7 @@ function Step({ icon: Icon, title, children, accent }: { icon: LucideIcon; title
 }
 
 export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; accent?: string }) {
-  const eraKey = mode === 'keyboard' ? 'as teclas 1…0 e -' : mode === 'touch' ? 'um deslize para o lado na tela' : 'LB / RB';
+  const eraKey = mode === 'keyboard' ? 'as teclas 1…0 e -' : mode === 'touch' ? 'os botões ◀ ▶ embaixo da tela' : 'LB / RB';
   return (
     <PixelPanel accent={accent} className="w-full">
       <div className="mb-3 font-pixel text-[11px]" style={{ color: accent }}>

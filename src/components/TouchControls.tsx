@@ -7,10 +7,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { RotateCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, RotateCw } from 'lucide-react';
+import { EraManager } from '../core/EraManager';
+import { EventBus } from '../core/EventBus';
 import { cycleEra, virtualKey, type VirtualAction } from '../core/GamepadBridge';
 import { isTouchDevice } from '../core/InputMode';
-import { useEraConfig, useGameState, useInputMode } from './eras-hud/hooks';
+import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
 import { pauseGame } from './eras-hud/PauseScreen';
 
@@ -30,9 +32,20 @@ let STICK_SIZE = 132;
 let KNOB_SIZE = 56;
 let STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
 
-/** Celular deitado tem ~300–390 px de altura: o direcional ocupa no máximo ~30% dela. */
+/**
+ * Tamanho dos controles pelo tamanho FÍSICO da tela (pontos do aparelho), não pelo layout:
+ * no iPhone a página é reduzida pelo Safari (IosViewport, ~55%), então 132 px de layout
+ * viravam ~72 pt na tela — pequeno para o polegar.
+ * Meta: direcional com ~36% da altura física (≈140 pt num iPhone deitado), entre 110 e 170 pt.
+ */
 function controlScale(): number {
-  return Math.min(1, Math.max(0.6, window.innerHeight / 440));
+  const landscape = window.matchMedia('(orientation: landscape)').matches;
+  const physW = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const physH = landscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  // Quantos pontos físicos vale 1 px de layout (1 sem redução; ~0,55 no iPhone com IosViewport).
+  const pageScale = Math.min(1, physW / window.innerWidth);
+  const targetPt = Math.min(170, Math.max(110, physH * 0.36));
+  return targetPt / 132 / pageScale;
 }
 
 function applyStickScale(k: number): void {
@@ -55,13 +68,54 @@ function dirsFor(dx: number, dy: number): Set<Dir> {
   return out;
 }
 
+/**
+ * Rede de segurança para controles "presos" (dedo solto fora do controle no iPhone):
+ * solta o controle se o dedo sair em qualquer lugar da tela, se não houver mais nenhum dedo
+ * na tela, se o jogo pausar (cartão/menu) ou se o navegador perder o foco.
+ */
+function useReleaseGuard(pointer: { current: number | null }, release: () => void): void {
+  const rel = useRef(release);
+  rel.current = release;
+  useEffect(() => {
+    const onPointerEnd = (e: PointerEvent) => {
+      if (pointer.current !== null && e.pointerId === pointer.current) rel.current();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (pointer.current !== null && e.touches.length === 0) rel.current();
+    };
+    const onLost = () => {
+      if (pointer.current !== null) rel.current();
+    };
+    const offState = EventBus.on('GAME_STATE_CHANGED', ({ state }) => {
+      if (state !== 'playing') onLost();
+    });
+    window.addEventListener('pointerup', onPointerEnd, true);
+    window.addEventListener('pointercancel', onPointerEnd, true);
+    window.addEventListener('touchend', onTouchEnd, true);
+    window.addEventListener('touchcancel', onTouchEnd, true);
+    window.addEventListener('blur', onLost);
+    document.addEventListener('visibilitychange', onLost);
+    return () => {
+      offState();
+      window.removeEventListener('pointerup', onPointerEnd, true);
+      window.removeEventListener('pointercancel', onPointerEnd, true);
+      window.removeEventListener('touchend', onTouchEnd, true);
+      window.removeEventListener('touchcancel', onTouchEnd, true);
+      window.removeEventListener('blur', onLost);
+      document.removeEventListener('visibilitychange', onLost);
+    };
+  }, [pointer]);
+}
+
 function Stick({ accent }: { accent: string }) {
   const base = useRef<HTMLDivElement>(null);
   const pointer = useRef<number | null>(null);
   const held = useRef<Set<Dir>>(new Set());
   const [knob, setKnob] = useState({ x: 0, y: 0 });
 
-  const apply = (next: Set<Dir>) => {
+  const apply = (raw: Set<Dir>) => {
+    // "Para cima" vira a seta ↑, que também é tecla de pulo: no toque só o botão A pula.
+    const next = new Set<Dir>([...raw].filter((d) => d !== 'up'));
     for (const d of held.current) if (!next.has(d)) virtualKey(d, false);
     for (const d of next) if (!held.current.has(d)) virtualKey(d, true);
     held.current = next;
@@ -80,12 +134,16 @@ function Stick({ accent }: { accent: string }) {
     apply(dirsFor(dx, dy));
   };
 
-  const end = (e: ReactPointerEvent) => {
-    if (e.pointerId !== pointer.current) return;
+  const releaseStick = () => {
     pointer.current = null;
     setKnob({ x: 0, y: 0 });
     apply(new Set());
   };
+  const end = (e: ReactPointerEvent) => {
+    if (e.pointerId !== pointer.current) return;
+    releaseStick();
+  };
+  useReleaseGuard(pointer, releaseStick);
 
   useEffect(() => () => apply(new Set()), []);
 
@@ -128,6 +186,124 @@ function Stick({ accent }: { accent: string }) {
   );
 }
 
+/**
+ * Barra de eras do toque: fica embaixo, entre o direcional e os botões de ação.
+ * ◀ ▶ trocam para a era liberada anterior/seguinte; tocar num ano vai direto para ela.
+ * (Substitui o gesto de deslizar, que não funcionava de forma confiável no iPhone.)
+ */
+/** Recorte de cantos chanfrados, igual ao da linha do tempo do PC. */
+const CARD_NOTCH =
+  'polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)';
+
+function TouchEraBar({ accent }: { accent: string }) {
+  const config = useEraConfig();
+  const unlocked = useUnlockedEras();
+  const strip = useRef<HTMLDivElement>(null);
+  // Era sugerida pela dica do obstáculo: o cartão dela pisca até o jogador trocar (ou 15 s).
+  const [hint, setHint] = useState<number | null>(null);
+  useEffect(
+    () =>
+      EventBus.on('TUTORIAL_TIP', ({ era }) => {
+        if (era !== EraManager.getCurrentEra()) setHint(era);
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (hint === null) return;
+    if (hint === config.id) {
+      setHint(null);
+      return;
+    }
+    const id = window.setTimeout(() => setHint(null), 15000);
+    return () => window.clearTimeout(id);
+  }, [hint, config.id]);
+  // Mantém visível a era sugerida (ou a atual) na faixa, que rola na horizontal se não couber.
+  useEffect(() => {
+    const target = strip.current?.querySelector(hint !== null ? '[data-hint]' : '[data-current]');
+    target?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [config.id, hint]);
+  const go = (id: number) => {
+    if (id === config.id) return;
+    EventBus.emit('PLAY_SFX', { sound: 'click' });
+    EraManager.setEra(id, 'timeline');
+  };
+  const arrow = (dir: 1 | -1) => (
+    <button
+      type="button"
+      aria-label={dir < 0 ? 'Era anterior' : 'Próxima era'}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        cycleEra(dir);
+      }}
+      className="pointer-events-auto flex h-[72px] w-[64px] shrink-0 items-center justify-center"
+      style={{ clipPath: CARD_NOTCH, background: 'rgba(14,16,25,.92)', boxShadow: `inset 0 0 0 3px ${accent}` }}
+    >
+      {dir < 0 ? <ChevronLeft size={40} color={accent} /> : <ChevronRight size={40} color={accent} />}
+    </button>
+  );
+  return (
+    <div className="mx-4 mb-1 flex min-w-0 max-w-[1100px] flex-1 items-center gap-2">
+      {arrow(-1)}
+      <div ref={strip} className="pointer-events-auto flex min-w-0 flex-1 gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+        {EraManager.getAllConfigs().map((c) => {
+          const on = c.id === config.id;
+          const open = unlocked.includes(c.id);
+          const a = ERA_ACCENTS[c.id];
+          return (
+            <button
+              key={c.id}
+              type="button"
+              data-current={on ? '' : undefined}
+              data-hint={c.id === hint ? '' : undefined}
+              disabled={!open}
+              aria-label={open ? `Ir para ${c.year}` : `${c.year} bloqueada`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                if (open) go(c.id);
+              }}
+              // Mesmo "cartucho" da linha do tempo do PC (TimelineSelector), em versão compacta:
+              // faixa colorida no topo, ano em pixel, nome da era (ou ??????), cadeado se bloqueada.
+              className={`relative flex h-[72px] w-[150px] shrink-0 flex-col justify-center px-2.5 text-left ${c.id === hint ? 'eras-hint' : ''}`}
+              style={{
+                clipPath: CARD_NOTCH,
+                background: on
+                  ? `linear-gradient(180deg, ${a}40, ${a}12)`
+                  : open
+                    ? 'rgba(14,16,25,.92)'
+                    : 'repeating-linear-gradient(135deg, rgba(10,11,17,.92) 0 6px, rgba(13,15,22,.92) 6px 12px)',
+                boxShadow: on
+                  ? `inset 0 0 0 3px ${a}, inset 0 -5px 0 ${a}66`
+                  : c.id === hint
+                    ? `inset 0 0 0 3px ${a}, 0 0 18px ${a}`
+                    : `inset 0 0 0 1px rgba(255,255,255,${open ? 0.1 : 0.05})`,
+              }}
+            >
+              <span className="absolute inset-x-0 top-0 h-[4px]" style={{ background: a, opacity: open ? 0.95 : 0.2 }} />
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="font-pixel text-[20px] leading-none"
+                  style={{ color: on ? a : open ? '#E2E8F0' : '#475569', textShadow: on ? `0 0 10px ${a}AA, 2px 2px 0 #000` : '2px 2px 0 #000' }}
+                >
+                  {c.year}
+                </span>
+                {on && <span className="ml-auto font-pixel text-[12px]" style={{ color: a }}>◀</span>}
+                {!open && <Lock size={15} className="ml-auto text-slate-600" />}
+              </span>
+              <span
+                className="mt-1.5 truncate font-terminal text-[20px] leading-none"
+                style={{ color: on ? '#F8FAFC' : open ? '#CBD5E1' : '#475569' }}
+              >
+                {open ? c.name : '??????'}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {arrow(1)}
+    </div>
+  );
+}
+
 function ActionButton({ label, action, size, accent }: { label: string; action: VirtualAction; size: number; accent: string }) {
   const pointer = useRef<number | null>(null);
   const [down, setDown] = useState(false);
@@ -138,6 +314,7 @@ function ActionButton({ label, action, size, accent }: { label: string; action: 
     virtualKey(action, false);
   };
   useEffect(() => release, []);
+  useReleaseGuard(pointer, release);
   return (
     <button
       type="button"
@@ -282,6 +459,7 @@ export default function TouchControls() {
       }}
     >
       <Stick accent={accent} />
+      <TouchEraBar accent={accent} />
       <div className="flex items-end gap-3">
         {config.allowBulletTime && <ActionButton label="BT" action="shift" size={Math.round(52 * k)} accent={accent} />}
         {config.allowDash && <ActionButton label="B" action="dash" size={Math.round(62 * k)} accent={accent} />}

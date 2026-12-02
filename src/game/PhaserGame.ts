@@ -17,6 +17,8 @@ export function createPhaserGame(parent: HTMLElement): Phaser.Game {
     transparent: false,
     backgroundColor: ERA_CONFIGS[EraManager.getCurrentEra()].palette.background,
     scale: {
+      // FIT 16:9 em todas as telas (no celular sobram faixas pretas dos lados — preferido ao EXPAND,
+      // que mostrava mais da fase mas deixava o analógico e o A por cima do cenário).
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },

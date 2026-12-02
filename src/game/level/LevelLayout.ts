@@ -311,18 +311,20 @@ export interface TutorialTipDef extends Rect {
   era: EraId;
   title: string;
   text: string;
+  /** Versão curta (celular): o cartão da era certa pisca na barra, então basta dizer o que fazer. */
+  short: string;
 }
 
 export const TUTORIAL_TIPS: readonly TutorialTipDef[] = [
-  { id: 'start', era: EraId.PUNCH_1890, x: 0, y: 1800, w: 280, h: 600, title: 'Objetivo', text: 'pegue os artefatos: cada um libera uma era nova, com regras novas. Em 1890 não há pulo — ande pela ponte de cartão.' },
-  { id: 'block', era: EraId.VECTOR_1958, x: 500, y: 1800, w: 140, h: 600, title: 'Bloco alto', text: 'em 1890 não dá para pular. Troque para 1958 ({ERA:1958}) e use {PULO}.' },
-  { id: 'firewall', era: EraId.ASCII_1977, x: 1260, y: 1800, w: 140, h: 600, title: 'Muralha de //', text: 'comentários são ignorados pelo computador. Em 1977 ({ERA:1977}) você atravessa.' },
-  { id: 'chasm', era: EraId.MAC_1984, x: 2000, y: 1800, w: 240, h: 600, title: 'Abismo', text: 'em 1984 ({ERA:1984}) arraste a janela com {MOUSE} até o meio do vão e use-a de ponte.' },
-  { id: 'tunnel', era: EraId.NES_1986, x: 2880, y: 1900, w: 80, h: 500, title: 'Espinhos no teto', text: 'em 1986 ({ERA:1986}) um toque curto em {PULO} dá um pulinho que não bate no teto.' },
-  { id: 'chimney', era: EraId.SNES_1991, x: 3380, y: 1900, w: 140, h: 500, title: 'Chaminé estreita', text: 'em 1991 ({ERA:1991}) encoste na parede e aperte {PULO} para quicar até o topo.' },
-  { id: 'popup', era: EraId.WIN95_1995, x: 3524, y: 800, w: 176, h: 200, title: 'Pop-up 404', text: 'ele tapa o caminho. Em 1995 ({ERA:1995}) feche no [X] com {MOUSE}.' },
-  { id: 'lasers', era: EraId.Y2K_1999, x: 3940, y: 800, w: 140, h: 200, title: 'Lasers rápidos', text: 'em 1999 ({ERA:1999}) {BT} liga o Bullet Time: tudo fica lento e dá para passar.' },
-  { id: 'tower', era: EraId.FLASH_2005, x: 4900, y: 800, w: 140, h: 200, title: 'Torre', text: 'em 2005 ({ERA:2005}) quique na mola e use o pulo duplo ({PULO} no ar).' },
-  { id: 'dash', era: EraId.FLAT_2013, x: 5420, y: 300, w: 140, h: 160, title: 'Túnel tapado', text: 'em 2013 ({ERA:2013}) o botão brilhante fica chapado e atravessável. Use {DASH} nos poços.' },
-  { id: 'glass', era: EraId.NEON_2026, x: 6040, y: 300, w: 80, h: 160, title: 'Abismo de vidro', text: 'em 2026 ({ERA:2026}) os painéis existem e viram chão. Ande e use {DASH} nos vãos.' },
+  { id: 'start', era: EraId.PUNCH_1890, x: 0, y: 1800, w: 280, h: 600, title: 'Objetivo', text: 'pegue os artefatos: cada um libera uma era nova, com regras novas. Em 1890 não há pulo — ande pela ponte de cartão.', short: 'pegue os artefatos para liberar eras. Em 1890 não há pulo: ande pela ponte.' },
+  { id: 'block', era: EraId.VECTOR_1958, x: 500, y: 1800, w: 140, h: 600, title: 'Bloco alto', text: 'em 1890 não dá para pular. Troque para 1958 ({ERA:1958}) e use {PULO}.', short: 'use 1958 e pule com A.' },
+  { id: 'firewall', era: EraId.ASCII_1977, x: 1260, y: 1800, w: 140, h: 600, title: 'Muralha de //', text: 'comentários são ignorados pelo computador. Em 1977 ({ERA:1977}) você atravessa.', short: 'use 1977 e atravesse o //.' },
+  { id: 'chasm', era: EraId.MAC_1984, x: 2000, y: 1800, w: 240, h: 600, title: 'Abismo', text: 'em 1984 ({ERA:1984}) arraste a janela com {MOUSE} até o meio do vão e use-a de ponte.', short: 'use 1984 e arraste a janela até o vão.' },
+  { id: 'tunnel', era: EraId.NES_1986, x: 2880, y: 1900, w: 80, h: 500, title: 'Espinhos no teto', text: 'em 1986 ({ERA:1986}) um toque curto em {PULO} dá um pulinho que não bate no teto.', short: 'use 1986: toque curto em A.' },
+  { id: 'chimney', era: EraId.SNES_1991, x: 3380, y: 1900, w: 140, h: 500, title: 'Chaminé estreita', text: 'em 1991 ({ERA:1991}) encoste na parede e aperte {PULO} para quicar até o topo.', short: 'use 1991 e pule de parede em parede.' },
+  { id: 'popup', era: EraId.WIN95_1995, x: 3524, y: 800, w: 176, h: 200, title: 'Pop-up 404', text: 'ele tapa o caminho. Em 1995 ({ERA:1995}) feche no [X] com {MOUSE}.', short: 'use 1995 e feche o pop-up no X.' },
+  { id: 'lasers', era: EraId.Y2K_1999, x: 3940, y: 800, w: 140, h: 200, title: 'Lasers rápidos', text: 'em 1999 ({ERA:1999}) {BT} liga o Bullet Time: tudo fica lento e dá para passar.', short: 'use 1999 e toque BT (câmera lenta).' },
+  { id: 'tower', era: EraId.FLASH_2005, x: 4900, y: 800, w: 140, h: 200, title: 'Torre', text: 'em 2005 ({ERA:2005}) quique na mola e use o pulo duplo ({PULO} no ar).', short: 'use 2005: mola + pulo duplo.' },
+  { id: 'dash', era: EraId.FLAT_2013, x: 5420, y: 300, w: 140, h: 160, title: 'Túnel tapado', text: 'em 2013 ({ERA:2013}) o botão brilhante fica chapado e atravessável. Use {DASH} nos poços.', short: 'use 2013 e dê dash (B).' },
+  { id: 'glass', era: EraId.NEON_2026, x: 6040, y: 300, w: 80, h: 160, title: 'Abismo de vidro', text: 'em 2026 ({ERA:2026}) os painéis existem e viram chão. Ande e use {DASH} nos vãos.', short: 'use 2026: ande nos painéis e dê dash.' },
 ];
