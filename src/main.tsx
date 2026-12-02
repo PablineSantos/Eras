@@ -16,6 +16,12 @@ if (import.meta.env.DEV) {
   });
 }
 
+// Dev no celular: Eruda mostra console/erros na própria tela (útil no iPhone, sem Mac para depurar o Safari).
+// Só carrega em telas de toque no modo dev — nunca entra no build de produção.
+if (import.meta.env.DEV && window.matchMedia('(pointer: coarse)').matches) {
+  void import('eruda').then(({ default: eruda }) => eruda.init());
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
