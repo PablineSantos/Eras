@@ -965,7 +965,8 @@ const PAINTERS: Record<EraTextureKind, (c: Ctx, era: EraId, p: EraPalette, w: nu
 // Artefatos (24×24, visual único)
 // ---------------------------------------------------------------------------
 
-function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
+/** Exportada também para a UI (museu): desenha o sprite 24×24 do artefato num canvas 2D. */
+export function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
   c.lineJoin = 'round';
   c.lineCap = 'round';
   const outline = (lw = 1.5): void => {

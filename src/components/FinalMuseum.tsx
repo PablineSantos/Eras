@@ -14,7 +14,15 @@ import { ARTIFACTS, ERA_CONFIGS } from '../core/EraManager';
 import { ARTIFACT_LORE, ERA_LORE } from '../core/HistoricalCodex';
 import { REFERENCES, referencesFor } from '../core/References';
 import { ALL_ERAS, eraLoreId, type ArtifactId, type EraConfig, type EraId } from '../core/types';
-import { ArtifactIcon, ERA_ACCENTS } from './eras-hud/shared';
+import { ERA_ACCENTS } from './eras-hud/shared';
+import { ArtifactSprite } from './ArtifactSprite';
+
+/** Capturas reais da fase em cada era (src/assets/gallery/era-<ano>.webp), com o obstáculo e o artefato. */
+const ERA_PHOTOS: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/gallery/era-*.webp', { eager: true, import: 'default' }) as Record<string, string>).map(
+    ([path, url]) => [path.match(/era-(\d+)\.webp$/)?.[1] ?? '', url],
+  ),
+);
 
 const GOLD = '#C9A227';
 const WALL = '#14110D';
@@ -133,7 +141,16 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
         <div className="pointer-events-none absolute -top-6 left-1/2 h-16 w-3/4 -translate-x-1/2 rounded-full blur-2xl" style={{ background: 'rgba(255,236,190,.12)' }} />
         <div className="relative p-[10px]" style={{ background: `linear-gradient(135deg, #8A6D1A, ${GOLD} 40%, #6B5414)`, boxShadow: '0 10px 24px rgba(0,0,0,.6)' }}>
           <div className="p-[4px]" style={{ background: '#2A2215' }}>
-            <EraScreen config={config} />
+            {ERA_PHOTOS[String(config.year)] ? (
+              <img
+                src={ERA_PHOTOS[String(config.year)]}
+                alt={`A fase em ${config.year} (${config.name})${art ? `, com o artefato ${art.name}` : ''}`}
+                className="block aspect-video w-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <EraScreen config={config} />
+            )}
           </div>
         </div>
       </div>
@@ -160,7 +177,7 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
           aria-label={`Ler a mensagem de ${art.name}`}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center" style={{ background: `${accent}1F` }}>
-            <ArtifactIcon id={artifact} size={22} style={{ color: art.brazilian ? '#FFDF00' : accent }} />
+            <ArtifactSprite id={artifact} size={32} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold text-slate-100">{art.name}</span>
@@ -205,7 +222,7 @@ function ArtifactSheet({ id, onClose }: { id: ArtifactId; onClose: () => void })
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
-          <ArtifactIcon id={id} size={32} style={{ color: accent }} />
+          <ArtifactSprite id={id} size={48} />
           <div className="min-w-0 flex-1">
             <h3 className="text-[18px] font-bold text-white">{lore.name}</h3>
             <div className="text-[13px]" style={{ color: accent }}>

@@ -9,6 +9,13 @@ if (import.meta.hot) {
   import.meta.hot.on('vite:beforeUpdate', () => window.location.reload());
 }
 
+// Dev: acesso aos singletons reais para testes/capturas automatizadas (não existe no build de produção).
+if (import.meta.env.DEV) {
+  void Promise.all([import('./core/EraManager'), import('./core/EventBus')]).then(([era, bus]) => {
+    (window as unknown as { __ERAS__: unknown }).__ERAS__ = { EraManager: era.EraManager, EventBus: bus.EventBus };
+  });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
