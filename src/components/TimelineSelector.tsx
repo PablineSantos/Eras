@@ -9,7 +9,7 @@ import { BookOpen, Lock, Pause, Play, RotateCcw } from 'lucide-react';
 import { EventBus } from '../core/EventBus';
 import { EraManager } from '../core/EraManager';
 import { EraId, eraHotkey } from '../core/types';
-import { useCompactHud, useEraConfig, useGameState, useInputMode, useUiScale, useUnlockedEras } from './eras-hud/hooks';
+import { UI_SCALE_MODE, useCompactHud, useEraConfig, useGameState, useInputMode, useUiScale, useUnlockedEras } from './eras-hud/hooks';
 import { pauseGame, togglePause } from './eras-hud/PauseScreen';
 import { ERA_ACCENTS } from './eras-hud/shared';
 
@@ -55,7 +55,10 @@ export function TimelineSelector() {
     <nav
       aria-label="Linha do tempo das eras"
       className="eras-timeline-zoom relative h-[84px] select-none bg-[#07080D]"
-      style={{ boxShadow: `0 -1px 24px ${accent}22`, width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }}
+      style={{
+        boxShadow: `0 -1px 24px ${accent}22`,
+        ...(UI_SCALE_MODE === 'zoom' ? { zoom: k } : { width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }),
+      }}
     >
       {/* Scanlines discretas */}
       <div

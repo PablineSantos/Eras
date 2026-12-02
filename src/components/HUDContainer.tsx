@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { HudTheme } from '../core/types';
-import { useCompactHud, useEraConfig, useGameState, usePlayerStats, useUiScale, useUnlockedEras } from './eras-hud/hooks';
+import { scaledLayerStyle, unscaledLayerStyle, useCompactHud, useEraConfig, useGameState, usePlayerStats, useUiScale, useUnlockedEras } from './eras-hud/hooks';
 import type { HudProps } from './eras-hud/shared';
 import PunchCardHud from './eras-hud/PunchCardHud';
 import OscilloscopeHud from './eras-hud/OscilloscopeHud';
@@ -72,12 +72,12 @@ export function HUDContainer() {
   return (
     <div
       className="eras-hud-zoom pointer-events-none absolute left-0 top-0 select-none overflow-hidden"
-      style={{ width: `${100 / k}%`, height: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }}
+      style={scaledLayerStyle(k)}
     >
       {/* Janelas: posicionadas em pixels reais do canvas (viewport.ts), então desfazem a escala. */}
       <div
         className="eras-hud-unzoom absolute left-0 top-0 z-10"
-        style={{ width: `${100 * k}%`, height: `${100 * k}%`, transform: `scale(${1 / k})`, transformOrigin: '0 0' }}
+        style={unscaledLayerStyle(k)}
       >
         <WindowLayer gameState={gameState} />
       </div>

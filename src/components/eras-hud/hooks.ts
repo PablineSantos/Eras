@@ -171,3 +171,29 @@ export function useUiScale(): number {
   }, []);
   return k;
 }
+
+/**
+ * Como aplicar a escala. 'zoom' (padrão onde o navegador suporta) desenha já no tamanho final;
+ * 'transform' desenha a camada em 1/k do tamanho e reduz — no iPhone (densidade 3×) isso cria
+ * uma camada gráfica enorme e o Safari derrubava a página por falta de memória.
+ * Teste/comparação: ?escala=transform ou ?escala=zoom na URL.
+ */
+export type UiScaleMode = 'zoom' | 'transform';
+export const UI_SCALE_MODE: UiScaleMode = (() => {
+  if (typeof window === 'undefined') return 'zoom';
+  const forced = new URLSearchParams(window.location.search).get('escala');
+  if (forced === 'zoom' || forced === 'transform') return forced;
+  return typeof CSS !== 'undefined' && CSS.supports('zoom', '0.5') ? 'zoom' : 'transform';
+})();
+
+/** Estilo da camada escalada (k) e da camada que desfaz a escala (janelas em px reais do canvas). */
+export function scaledLayerStyle(k: number): import('react').CSSProperties {
+  return UI_SCALE_MODE === 'zoom'
+    ? { width: '100%', height: '100%', zoom: k }
+    : { width: `${100 / k}%`, height: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' };
+}
+export function unscaledLayerStyle(k: number): import('react').CSSProperties {
+  return UI_SCALE_MODE === 'zoom'
+    ? { width: '100%', height: '100%', zoom: 1 / k }
+    : { width: `${100 * k}%`, height: `${100 * k}%`, transform: `scale(${1 / k})`, transformOrigin: '0 0' };
+}
