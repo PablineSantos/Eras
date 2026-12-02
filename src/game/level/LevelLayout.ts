@@ -294,7 +294,7 @@ export const SIGNS: readonly SignDef[] = [
   { x: 5010, y: 900, text: '// TORRE 2005\n// Pule na mola elástica' },
   { x: 5260, y: 600, text: '// [9] 2005: Pulo Duplo' },
   { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [0] 2013: o flat o apaga. DASH' },
-  { x: 6080, y: 340, text: '// VIDRO 2026 (linha do tempo)\n// painéis + DASH' },
+  { x: 6080, y: 340, text: '// VIDRO 2026 [-]\n// painéis + DASH' },
   { x: CORE_POS.x, y: 250, text: '// NÚCLEO 2026' },
 ];
 

@@ -12,7 +12,7 @@ import { KeyCap, PixelPanel } from './screenKit';
 export const KEYBOARD_CONTROLS: [string, string][] = [
   ['← →', 'mover'],
   ['Espaço', 'pular (a partir de 1958)'],
-  ['1 … 0', 'viajar entre eras (2026: barra de eras)'],
+  ['1 … 0, -', 'viajar entre eras (- = 2026)'],
   ['X / K / Shift', 'dash (2013+)'],
   ['Shift', 'bullet time (1999)'],
   ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
@@ -63,7 +63,7 @@ function Step({ icon: Icon, title, children, accent }: { icon: LucideIcon; title
 }
 
 export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; accent?: string }) {
-  const eraKey = mode === 'keyboard' ? 'as teclas 1 a 0' : mode === 'touch' ? 'a barra de eras' : 'LB / RB';
+  const eraKey = mode === 'keyboard' ? 'as teclas 1 a 0 e -' : mode === 'touch' ? 'a barra de eras' : 'LB / RB';
   return (
     <PixelPanel accent={accent}>
       <div className="mb-3 font-pixel text-[11px]" style={{ color: accent }}>

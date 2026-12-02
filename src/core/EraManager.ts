@@ -422,7 +422,7 @@ class EraManagerImpl {
     return [...this.collected];
   }
 
-  /** Liga as teclas 1..0 (idempotente). Chamado uma vez pelo App. Retorna função de cleanup. */
+  /** Liga as teclas 1..0 e - (idempotente). Chamado uma vez pelo App. Retorna função de cleanup. */
   bindKeyboard(target: Window = window): () => void {
     if (this.keyboardBound) return () => {};
     this.keyboardBound = true;
@@ -431,7 +431,8 @@ class EraManagerImpl {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       // Usa a tecla física: com Shift segurado e.key vira '&', '*'... (Shift+7 = '&').
-      const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1] ?? e.key;
+      const digit =
+        e.code === 'Minus' || e.code === 'NumpadSubtract' ? '-' : (/^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1] ?? e.key);
       const era = ERA_HOTKEYS[digit];
       if (era !== undefined) this.setEra(era, 'keyboard');
     };

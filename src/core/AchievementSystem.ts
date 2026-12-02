@@ -93,7 +93,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'full_museum',
     title: 'Curador do Silício',
     description: `Colete os ${ARTIFACT_COUNT} artefatos (incluindo os 4 marcos brasileiros).`,
-    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada (teclas 1 a 0, ou a linha do tempo).',
+    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada (teclas 1 a 0 e -, ou a linha do tempo).',
     referenceExplained:
       'Museus de computação guardam máquinas, manuais e disquetes porque tecnologia envelhece rápido: muito software antigo só existe hoje porque alguém guardou a mídia e um aparelho capaz de lê-la. ' +
       'Da válvula ao Pix, cada peça desta coleção — incluindo as brasileiras — mudou a forma como as pessoas usam computadores.',
@@ -187,7 +187,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'time_traveler_combo',
     title: 'Migração de Sistema em Produção',
     description: `Passe por ${MIDAIR_COMBO_ERAS} eras diferentes durante um único pulo.`,
-    hint: `Pule de um lugar alto (a mola da torre ajuda) e aperte rápido ${MIDAIR_COMBO_ERAS} teclas de era diferentes (1 a 0) antes de tocar o chão. Cuidado: em algumas eras a física muda no meio do ar.`,
+    hint: `Pule de um lugar alto (a mola da torre ajuda) e aperte rápido ${MIDAIR_COMBO_ERAS} teclas de era diferentes (1 a 0 e -) antes de tocar o chão. Cuidado: em algumas eras a física muda no meio do ar.`,
     referenceExplained:
       'Em TI, "migrar em produção" é trocar o sistema enquanto os clientes estão usando — como trocar o pneu com o carro andando. ' +
       'Às vezes é inevitável (bancos e lojas on-line não podem parar), e por isso as equipes ensaiam muito e preparam um plano de volta. Você trocou de sistema quatro vezes sem tocar o chão.',
@@ -292,7 +292,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_2026_glass_walk',
     title: 'Caminhando no Vidro Espacial (2026)',
     description: 'Atravesse o abismo dos painéis de vidro de 2026 sem cair.',
-    hint: 'Fique em 2026 (clique em 2026 na linha do tempo): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash para cruzar cada vão.',
+    hint: 'Fique em 2026 (tecla -): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash para cruzar cada vão.',
     referenceExplained:
       'O "glassmorphism" imita vidro fosco: painéis translúcidos que desfocam o que está atrás. Ganhou força com os óculos de realidade mista, em que janelas flutuam no ar, ' +
       'e com o "Liquid Glass" que a Apple apresentou em 2025. Desfocar o fundo em tempo real é trabalho pesado para a placa de vídeo.',
