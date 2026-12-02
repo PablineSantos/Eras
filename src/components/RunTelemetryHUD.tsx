@@ -23,6 +23,25 @@ import { AchievementSystem } from '../core/AchievementSystem';
 import type { EraId, RunStats } from '../core/types';
 import { useEraConfig, useGameState, useInputMode } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
+import { PAD, TOUCH, type InputMode } from '../core/InputMode';
+import { ALL_ERAS, eraHotkey } from '../core/types';
+
+/** Troca os tokens das dicas do tutorial pelos controles do dispositivo em uso. */
+export function formatTip(text: string, mode: InputMode): string {
+  const L = mode === 'touch' ? TOUCH : PAD;
+  const kb = mode === 'keyboard';
+  return text
+    .replace(/\{PULO\}/g, kb ? 'Espaço' : L.jump)
+    .replace(/\{DASH\}/g, kb ? 'X' : L.dash)
+    .replace(/\{BT\}/g, kb ? 'Shift' : L.bullet)
+    .replace(/\{MOUSE\}/g, mode === 'touch' ? 'o dedo' : 'o mouse')
+    .replace(/\{ERA:(\d+)\}/g, (_, year: string) => {
+      const era = ALL_ERAS.find((e) => ERA_CONFIGS[e].year === Number(year));
+      const key = era === undefined ? null : eraHotkey(era);
+      if (kb) return key ? `tecla ${key}` : 'clique na barra de eras';
+      return mode === 'touch' ? 'toque na barra de eras' : `${PAD.eras} ou barra de eras`;
+    });
+}
 
 /** mm:ss (h:mm:ss after one hour). */
 export function formatRunTime(ms: number): string {
@@ -42,7 +61,7 @@ function initialStats(): RunStats | undefined {
 interface Banner {
   key: number;
   era: EraId;
-  kind: 'era' | 'callout';
+  kind: 'era' | 'callout' | 'tip';
   title: string;
   text: string;
 }
@@ -108,8 +127,10 @@ export function RunTelemetryHUD() {
     const offCallout = EventBus.on('REFERENCE_CALLOUT', ({ era, title, explanation }) =>
       showBanner({ era, kind: 'callout', title, text: explanation }),
     );
+    const offTip = EventBus.on('TUTORIAL_TIP', ({ era, title, text }) => showBanner({ era, kind: 'tip', title, text }));
     return () => {
       offCallout();
+      offTip();
       window.clearTimeout(bannerTimer.current);
     };
   }, [showBanner]);
@@ -183,17 +204,17 @@ export function RunTelemetryHUD() {
               className="flex max-w-full items-start gap-2 px-3 py-1.5 font-terminal text-[18px] leading-[1.1] text-slate-100"
               style={{ background: 'rgba(7,8,13,.8)', boxShadow: `inset 3px 0 0 ${bannerAccent}, 0 4px 14px rgba(0,0,0,.45)` }}
             >
-              {banner.kind === 'era' ? (
+              {banner.kind !== 'callout' ? (
                 <Lightbulb size={15} className="mt-[2px] shrink-0" style={{ color: bannerAccent }} />
               ) : (
                 <BookOpen size={15} className="mt-[2px] shrink-0" style={{ color: bannerAccent }} />
               )}
               <span className="line-clamp-2">
                 <span className="mr-1.5 font-pixel text-[9px] uppercase" style={{ color: bannerAccent }}>
-                  {banner.kind === 'era' ? `Contexto rápido · ${ERA_CONFIGS[banner.era]?.year ?? ''}` : 'Referência'}
+                  {banner.kind === 'tip' ? 'Dica' : banner.kind === 'era' ? `Contexto rápido · ${ERA_CONFIGS[banner.era]?.year ?? ''}` : 'Referência'}
                 </span>
                 <span className="font-bold text-white">{banner.title}</span>
-                <span className="text-slate-300"> — {banner.text}</span>
+                <span className="text-slate-300"> — {banner.kind === 'tip' ? formatTip(banner.text, mode) : banner.text}</span>
               </span>
             </motion.div>
           )}
