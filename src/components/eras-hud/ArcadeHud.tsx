@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact, pad } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const HS_KEY = 'eras-high-score';
@@ -48,7 +49,7 @@ export default function ArcadeHud({ config, stats }: HudProps) {
   const is16 = config.hudTheme === 'arcade16';
   const score = stats.coins * 100 + stats.artifacts.length * 5000;
   const hi = useHighScore(score);
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
 
   const slots = (
     <div className="flex gap-1.5">

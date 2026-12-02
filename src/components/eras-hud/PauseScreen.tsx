@@ -5,6 +5,7 @@ import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
 import type { EraConfig } from '../../core/types';
 import { ERA_ACCENTS, controlHints } from './shared';
+import { useInputMode } from './hooks';
 import { restartGame } from './VictoryScreen';
 import { CrtOverlay, EraStripe, GameMenu, KeyCap, PixelPanel } from './screenKit';
 
@@ -88,6 +89,7 @@ const DANGER = '#F43F5E';
 const MUSEUM = '#FACC15';
 
 export default function PauseScreen({ config }: { config: EraConfig }) {
+  const inputMode = useInputMode();
   const [confirm, setConfirm] = useState(openWithConfirm);
   const accent = ERA_ACCENTS[config.id];
   const eraNumber = ALL_ERAS.indexOf(config.id) + 1;
@@ -187,7 +189,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                {controlHints(config).map((h) => (
+                {controlHints(config, inputMode).map((h) => (
                   <li key={h.keys + h.action} className="flex items-center gap-2 text-slate-300">
                     <KeyCap accent={accent}>{h.keys}</KeyCap>
                     {h.action}
@@ -203,7 +205,8 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
         </PixelPanel>
 
         <div className="mt-3 text-center font-pixel text-[9px] text-slate-400">
-          ↑↓ ESCOLHER · ENTER CONFIRMAR · ESC {confirm ? 'CANCELAR' : 'VOLTAR'}
+          ↑↓ ESCOLHER · {inputMode === 'gamepad' ? 'A' : 'ENTER'} CONFIRMAR ·{' '}
+          {inputMode === 'gamepad' ? 'START' : 'ESC'} {confirm ? 'CANCELAR' : 'VOLTAR'}
         </div>
       </motion.div>
       <CrtOverlay strength={0.7} />

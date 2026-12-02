@@ -6,7 +6,7 @@ import { Coins, Monitor, Skull } from 'lucide-react';
 import { EventBus } from '../../core/EventBus';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact } from './shared';
 import type { HudProps } from './shared';
-import { useClock } from './hooks';
+import { useClock, useInputMode } from './hooks';
 import { win95Raised, win95Sunken } from './windowSkins';
 
 const FONT = '"MS Sans Serif", Tahoma, "Segoe UI", sans-serif';
@@ -29,7 +29,7 @@ const noFocus = (e: ReactPointerEvent) => e.preventDefault();
 export default function Win95Hud({ config, stats }: HudProps) {
   const clock = useClock();
   const [menuOpen, setMenuOpen] = useState(false);
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
 
   // Fecha o menu ao clicar fora / Esc.
   useEffect(() => {

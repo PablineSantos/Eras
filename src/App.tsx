@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
 import type Phaser from 'phaser';
 import { EraManager } from './core/EraManager';
+import { bindGamepad } from './core/GamepadBridge';
 import { AchievementSystem } from './core/AchievementSystem';
 import { SoundSynthesizer } from './core/SoundSynthesizer';
 import { GAME_CONTAINER_ID } from './core/types';
 import { createPhaserGame, destroyPhaserGame } from './game/PhaserGame';
 import HUDContainer from './components/HUDContainer';
 import TimelineSelector from './components/TimelineSelector';
+import SoundUnlockNotice from './components/SoundUnlockNotice';
+import { bindInputModeTracking } from './core/InputMode';
 
 /** Monta o canvas Phaser uma única vez (seguro sob StrictMode). */
 function PhaserGame() {
@@ -37,15 +40,20 @@ export default function App() {
     // Subscribes before broadcastInitial so it catches the starting era/state.
     const stopAchievements = AchievementSystem.init();
     const unbindKeys = EraManager.bindKeyboard();
+    const unbindGamepad = bindGamepad();
+    const unbindInputMode = bindInputModeTracking();
     EraManager.broadcastInitial();
 
-    // AudioContext só pode iniciar após um gesto do usuário.
+    // AudioContext só pode iniciar após um gesto do usuário. O GamepadBridge despacha
+    // keydown, então controle e teclado passam pelo mesmo desbloqueio.
     const unlockAudio = () => void SoundSynthesizer.resume();
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
 
     return () => {
       unbindKeys();
+      unbindGamepad();
+      unbindInputMode();
       stopAchievements();
       window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
@@ -59,6 +67,7 @@ export default function App() {
         <HUDContainer />
       </div>
       <TimelineSelector />
+      <SoundUnlockNotice />
     </div>
   );
 }

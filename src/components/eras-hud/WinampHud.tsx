@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact, pad } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const LIME = '#A6FF00';
@@ -39,7 +40,7 @@ function ChromeButton({ children }: { children: ReactNode }) {
 }
 
 export default function WinampHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   const marquee = `*** ${config.year} ${config.name.toUpperCase()} — ${config.subtitle.toUpperCase()} — ${stats.sectorName.toUpperCase()} — ${hints
     .map((h) => `${h.keys} ${h.action}`)
     .join(' • ')

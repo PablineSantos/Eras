@@ -72,6 +72,8 @@ export interface EventMap {
   ERA_MECHANIC_TRIGGERED: { mechanicId: EraMechanicId; era: EraId; value?: number };
   /** Scene/HUD → RunTelemetryHUD banner: one-line caption explaining the reference on screen (PT-BR). */
   REFERENCE_CALLOUT: { era: EraId; title: string; explanation: string };
+  /** DevWarpPanel → Scene (modo de teste): teleporta o jogador e remove os artefatos das eras ≤ `era`. */
+  DEV_WARP: { x: number; y: number; era: EraId };
   /** AchievementSystem → UI: run finished (emitted after GAME_STATE_CHANGED 'victory'). */
   RUN_COMPLETED: { stats: RunStats };
 }

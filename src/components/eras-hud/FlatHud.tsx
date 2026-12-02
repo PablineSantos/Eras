@@ -1,6 +1,7 @@
 /** 2013 — Flat Design ultra-minimalista (Poppins, cores sólidas). */
 import type { ReactNode } from 'react';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 /** Long-shadow opcional (diagonal, sutil). */
@@ -19,7 +20,7 @@ function Tile({ color, label, children }: { color: string; label: string; childr
 }
 
 export default function FlatHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   return (
     <div className="absolute inset-0 font-poppins">
       <div className="absolute left-4 top-4 flex flex-wrap gap-0">

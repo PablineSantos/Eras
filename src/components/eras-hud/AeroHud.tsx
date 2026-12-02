@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Coins, MapPin, Skull } from 'lucide-react';
 import { ARTIFACT_ORDER, ArtifactIcon, controlHints, hasArtifact } from './shared';
+import { useInputMode } from './hooks';
 import type { HudProps } from './shared';
 
 const FONT = '"Trebuchet MS", "Segoe UI", sans-serif';
@@ -27,7 +28,7 @@ function Glossy({ tone, children, className = '', style }: { tone: keyof typeof 
 }
 
 export default function AeroHud({ config, stats }: HudProps) {
-  const hints = controlHints(config);
+  const hints = controlHints(config, useInputMode());
   const pill = 'flex items-center gap-1.5 px-4 py-1.5 text-[14px] font-bold text-white';
   const txt: CSSProperties = { textShadow: '0 1px 2px rgba(0,40,80,.6)' };
   return (
