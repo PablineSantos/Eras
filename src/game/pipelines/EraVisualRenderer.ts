@@ -111,6 +111,7 @@ export class EraVisualRenderer implements IEraVisualRenderer {
     cam.setBackgroundColor(palette.background);
 
     switch (era) {
+      case EraId.PUNCH_1890: this.build1890(palette); break;
       case EraId.VECTOR_1958: this.build1958(palette); break;
       case EraId.ASCII_1977: this.build1977(palette); break;
       case EraId.MAC_1984: this.build1984(); break;
@@ -309,6 +310,46 @@ export class EraVisualRenderer implements IEraVisualRenderer {
   // --------------------------------------------------------- fundos por era
 
   /** 1958: graticule de osciloscópio + linha de onda com fósforo + scanline leve. */
+  /** 1890: papel envelhecido com colunas numeradas de cartão Hollerith ao fundo, em duas camadas. */
+  private build1890(p: EraPalette): void {
+    canvasTexture(this.scene, bgKey(0, 'paper'), 128, 128, (c, w, h) => {
+      c.fillStyle = rgba(p.secondary, 0.06);
+      for (let i = 0; i < 90; i++) {
+        const x = (i * 37) % w;
+        const y = (i * 53) % h;
+        c.fillRect(x, y, 1, 1);
+      }
+    });
+    this.addLayer(bgKey(0, 'paper'), { fx: 0.05, fy: 0.05, depth: -110 });
+
+    // Cartão grande ao fundo: 12 linhas de dígitos 0–9 (como o cartão de 80 colunas) com alguns furos.
+    canvasTexture(this.scene, bgKey(0, 'card'), 320, 150, (c, w, h) => {
+      c.fillStyle = rgba(p.platform, 0.55);
+      c.beginPath();
+      c.moveTo(18, 0); c.lineTo(w - 10, 0); c.lineTo(w - 10, h - 20); c.lineTo(0, h - 20); c.lineTo(0, 18);
+      c.closePath();
+      c.fill();
+      c.font = `9px ${MONO}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      for (let row = 0; row < 10; row++) {
+        for (let col = 0; col < 26; col++) {
+          const x = 14 + col * 11.5;
+          const y = 14 + row * 11.5;
+          const punched = (col * 7 + row * 3) % 11 === 0;
+          if (punched) {
+            c.fillStyle = rgba(p.foreground, 0.3);
+            c.fillRect(x - 2, y - 4, 4, 8);
+          } else {
+            c.fillStyle = rgba(p.secondary, 0.3);
+            c.fillText(String(row), x, y);
+          }
+        }
+      }
+    });
+    this.addLayer(bgKey(0, 'card'), { fx: 0.25, fy: 0.1, depth: -90, alpha: 0.35 });
+  }
+
   private build1958(p: EraPalette): void {
     canvasTexture(this.scene, bgKey(1, 'grid'), 64, 64, (c, w, h) => {
       c.strokeStyle = rgba(p.foreground, 0.08);

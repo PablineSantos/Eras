@@ -439,6 +439,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayerContr
     const buffered = cfg.allowJumpBuffer && time - this.jumpPressedAt <= JUMP_BUFFER_MS;
     const wantsJump = jumpPressed || buffered;
     if (!wantsJump) return;
+    if (!cfg.allowJump) {
+      // Cartão perfurado: sem interação em tempo real. O "clique" seco avisa que o pulo não existe aqui.
+      if (jumpPressed) EventBus.emit('PLAY_SFX', { sound: 'error' });
+      return;
+    }
 
     const coyote =
       cfg.allowCoyoteTime && !this.jumpedSinceGround && time - this.lastGroundedAt <= COYOTE_TIME_MS;

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Cpu, Disc, Gamepad2, Lightbulb, Mouse, Save } from 'lucide-react';
+import { Bird, Cpu, Disc, Gamepad2, Lightbulb, Moon, Mouse, QrCode, Save, Vote } from 'lucide-react';
 import { PAD, TOUCH, type InputMode } from '../../core/InputMode';
 import type { LucideIcon } from 'lucide-react';
 import { ArtifactId, EraId } from '../../core/types';
@@ -12,23 +12,34 @@ export interface HudProps {
   unlocked: EraId[];
 }
 
-/** Ordem fixa dos 6 slots de artefato (cronológica: 1946, 1976, 1983, 1984, 1985, 1999). */
+/** Ordem fixa dos slots de artefato = ordem de coleta na fase (um por era, 1958 → 2026). */
 export const ARTIFACT_ORDER: readonly ArtifactId[] = [
   ArtifactId.VALVE,
+  ArtifactId.PATINHO_FEIO,
   ArtifactId.FLOPPY,
   ArtifactId.CARTRIDGE,
-  ArtifactId.BALL_MOUSE,
   ArtifactId.CD_ROM,
+  ArtifactId.BALL_MOUSE,
+  ArtifactId.URNA,
+  ArtifactId.LUA,
   ArtifactId.GPU_NEON,
+  ArtifactId.PIX,
 ];
+
+/** Total de artefatos (para contadores "n/TOTAL" nos HUDs). */
+export const ARTIFACT_TOTAL = ARTIFACT_ORDER.length;
 
 export const ARTIFACT_ICONS: Record<ArtifactId, LucideIcon> = {
   [ArtifactId.VALVE]: Lightbulb,
+  [ArtifactId.PATINHO_FEIO]: Bird,
   [ArtifactId.FLOPPY]: Save,
   [ArtifactId.BALL_MOUSE]: Mouse,
   [ArtifactId.CARTRIDGE]: Gamepad2,
   [ArtifactId.CD_ROM]: Disc,
+  [ArtifactId.URNA]: Vote,
+  [ArtifactId.LUA]: Moon,
   [ArtifactId.GPU_NEON]: Cpu,
+  [ArtifactId.PIX]: QrCode,
 };
 
 export function ArtifactIcon({
@@ -50,6 +61,7 @@ export function ArtifactIcon({
 
 /** Cor de acento legível sobre fundo escuro, por era (Timeline / telas). */
 export const ERA_ACCENTS: Record<EraId, string> = {
+  [EraId.PUNCH_1890]: '#E8D9B0',
   [EraId.VECTOR_1958]: '#00FF66',
   [EraId.ASCII_1977]: '#33FF00',
   [EraId.MAC_1984]: '#F5F5F5',
@@ -72,10 +84,9 @@ export function controlHints(config: EraConfig, mode: InputMode = 'keyboard'): C
   const isPad = mode !== 'keyboard';
   const L = mode === 'touch' ? TOUCH : PAD;
   const jump = isPad ? L.jump : 'Espaço';
-  const hints: ControlHint[] = [
-    { keys: isPad ? L.move : '← →', action: 'mover' },
-    { keys: jump, action: config.allowDoubleJump ? 'pular (2× no ar)' : 'pular' },
-  ];
+  const hints: ControlHint[] = [{ keys: isPad ? L.move : '← →', action: 'mover' }];
+  if (config.allowJump) hints.push({ keys: jump, action: config.allowDoubleJump ? 'pular (2× no ar)' : 'pular' });
+  else hints.push({ keys: jump, action: 'sem pulo nesta era' });
   if (config.allowVariableJump) hints.push({ keys: `Toque no ${jump}`, action: 'pulinho' });
   if (config.allowWallJump) hints.push({ keys: `Parede + ${jump}`, action: 'wall-jump' });
   if (config.allowDash) hints.push({ keys: isPad ? L.dash : 'X/K/Shift', action: 'dash' });

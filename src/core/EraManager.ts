@@ -17,6 +17,7 @@ import {
 } from './types';
 
 const BASE_FLAGS = {
+  allowJump: true,
   allowAirControl: false,
   allowVariableJump: false,
   allowInertia: false,
@@ -43,6 +44,30 @@ const MODERN_PHYSICS = { gravity: 1150, moveSpeed: 240, jumpVelocity: 600, accel
 const FROM_1991 = { ...BASE_FLAGS, allowAirControl: true, allowVariableJump: true, allowInertia: true, allowWallJump: true };
 
 export const ERA_CONFIGS: Record<EraId, EraConfig> = {
+  [EraId.PUNCH_1890]: {
+    id: EraId.PUNCH_1890,
+    year: 1890,
+    name: 'Cartão Perfurado',
+    subtitle: 'Tabuladora Hollerith',
+    mechanicLabel: 'Sem pulo · ponte de cartão',
+    fontFamily: '"Courier Prime", "Courier New", monospace',
+    hudTheme: 'punchcard',
+    ...RETRO_PHYSICS,
+    moveSpeed: 160,
+    ...BASE_FLAGS,
+    // Processamento em lote: entrega-se o cartão e espera-se o resultado. Não há resposta em tempo real.
+    allowJump: false,
+    palette: {
+      background: '#EFE4C8',
+      foreground: '#2B2620',
+      primary: '#2B2620',
+      secondary: '#8A7A5C',
+      accent: '#B0402C',
+      platform: '#D9C9A3',
+      hazard: '#B0402C',
+      text: '#2B2620',
+    },
+  },
   [EraId.VECTOR_1958]: {
     id: EraId.VECTOR_1958,
     year: 1958,
@@ -279,13 +304,17 @@ export const ERA_CONFIGS: Record<EraId, EraConfig> = {
 };
 
 export const ARTIFACTS: Record<ArtifactId, ArtifactDef> = {
-  [ArtifactId.VALVE]: { id: ArtifactId.VALVE, name: 'Válvula Termiônica', unlocks: [EraId.ASCII_1977] },
-  [ArtifactId.FLOPPY]: { id: ArtifactId.FLOPPY, name: 'Disquete 5¼"', unlocks: [EraId.MAC_1984, EraId.NES_1986] },
-  // Collected in chronological order (1946 → 1976 → 1983 → 1984 → 1985 → 1999); each one predates the eras it unlocks.
-  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho 8-Bit', unlocks: [EraId.SNES_1991] },
-  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.WIN95_1995, EraId.Y2K_1999] },
-  [ArtifactId.CD_ROM]: { id: ArtifactId.CD_ROM, name: 'CD-ROM', unlocks: [EraId.FLASH_2005] },
-  [ArtifactId.GPU_NEON]: { id: ArtifactId.GPU_NEON, name: 'GPU Neon', unlocks: [EraId.FLAT_2013, EraId.NEON_2026] },
+  // Um artefato por era, coletados em ordem; cada um é anterior (ou contemporâneo) à era que libera.
+  [ArtifactId.VALVE]: { id: ArtifactId.VALVE, name: 'Válvula Termiônica', unlocks: [EraId.VECTOR_1958] },
+  [ArtifactId.PATINHO_FEIO]: { id: ArtifactId.PATINHO_FEIO, name: 'Patinho Feio', unlocks: [EraId.ASCII_1977] },
+  [ArtifactId.FLOPPY]: { id: ArtifactId.FLOPPY, name: 'Disquete 5¼"', unlocks: [EraId.MAC_1984] },
+  [ArtifactId.CARTRIDGE]: { id: ArtifactId.CARTRIDGE, name: 'Cartucho 8-Bit', unlocks: [EraId.NES_1986] },
+  [ArtifactId.CD_ROM]: { id: ArtifactId.CD_ROM, name: 'CD-ROM', unlocks: [EraId.SNES_1991] },
+  [ArtifactId.BALL_MOUSE]: { id: ArtifactId.BALL_MOUSE, name: 'Mouse de Bola', unlocks: [EraId.WIN95_1995] },
+  [ArtifactId.URNA]: { id: ArtifactId.URNA, name: 'Urna Eletrônica', unlocks: [EraId.Y2K_1999] },
+  [ArtifactId.LUA]: { id: ArtifactId.LUA, name: 'Linguagem Lua', unlocks: [EraId.FLASH_2005] },
+  [ArtifactId.GPU_NEON]: { id: ArtifactId.GPU_NEON, name: 'GPU Neon', unlocks: [EraId.FLAT_2013] },
+  [ArtifactId.PIX]: { id: ArtifactId.PIX, name: 'Pix', unlocks: [EraId.NEON_2026] },
 };
 
 // ARTIFACTS is the single source of truth for the unlock map: mirror it into the museum lore.
@@ -299,9 +328,9 @@ export type EraChangeSource = 'keyboard' | 'timeline' | 'game' | 'init';
  * Apenas o EraManager escuta as teclas 1..0 — Player/Cena/HUD NÃO devem duplicar isso.
  */
 class EraManagerImpl {
-  private current: EraId = EraId.VECTOR_1958;
+  private current: EraId = EraId.PUNCH_1890;
   private previous: EraId | null = null;
-  private unlocked = new Set<EraId>([EraId.VECTOR_1958]);
+  private unlocked = new Set<EraId>([EraId.PUNCH_1890]);
   private collected = new Set<ArtifactId>();
   private keyboardBound = false;
 
@@ -420,9 +449,9 @@ class EraManagerImpl {
   }
 
   reset(): void {
-    this.current = EraId.VECTOR_1958;
+    this.current = EraId.PUNCH_1890;
     this.previous = null;
-    this.unlocked = new Set([EraId.VECTOR_1958]);
+    this.unlocked = new Set([EraId.PUNCH_1890]);
     this.collected.clear();
     this.broadcastInitial();
   }

@@ -179,7 +179,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                Você volta para 1958 e perde moedas, artefatos e checkpoints.
+                Você volta para 1890 e perde moedas, artefatos e checkpoints.
               </motion.p>
             ) : (
               <motion.ul

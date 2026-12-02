@@ -178,7 +178,7 @@ export default function TitleScreen() {
           CRÔNICAS DA INTERFACE
         </motion.div>
         <div className="mt-4 flex w-full max-w-md items-center gap-3 font-pixel text-[9px] text-slate-400">
-          <span>1958</span>
+          <span>1890</span>
           <EraStripe className="flex-1" />
           <span>2026</span>
         </div>
@@ -218,7 +218,7 @@ export default function TitleScreen() {
         <div className="mt-6 font-pixel text-[10px] text-slate-300">
           <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
         </div>
-        <div className="mt-3 font-terminal text-[18px] text-slate-500">10 eras · 6 artefatos · 70 anos de interfaces</div>
+        <div className="mt-3 font-terminal text-[18px] text-slate-500">11 eras · 10 artefatos · mais de 130 anos de interfaces</div>
       </div>
 
       <CrtOverlay />

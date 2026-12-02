@@ -2,6 +2,7 @@
  * Layout declarativo da fase (coordenadas de mundo, px, canto superior esquerdo).
  *
  * Física de referência (ERA_CONFIGS):
+ *  - cartão perfurado (1890): sem pulo, só anda (160px/s)
  *  - retro (1958–1984): v=560, g=1100 → altura ≈142px, alcance ≈183px
  *  - 1986: v=580 → pulo cheio ≈153px; toque curto (pulo variável) ≈40–100px
  *  - moderno (1991+):   v=600, g=1150 → altura ≈156px, alcance ≈250px
@@ -10,7 +11,7 @@
  *  - dash: 720px/s × 160ms ≈ 115px
  *
  * Cada obstáculo exige UMA era, na ordem histórica:
- *  1958 saltos de trajetória fixa → 1977 firewall → 1984 janela-ponte → 1986 túnel do
+ *  1890 ponte de cartão → 1958 bloco alto (primeiro pulo) → 1977 firewall → 1984 janela-ponte → 1986 túnel do
  *  pulinho → 1991 chaminé → 1995 pop-up → 1999 lasers → 2005 torre → 2013 botão
  *  skeuomórfico → 2026 painéis de vidro.
  */
@@ -58,14 +59,17 @@ export interface SignDef extends PointDef {
  * Bloco cuja solidez depende da era:
  *  - 'skeuo': botão brilhante da Web 2.0, sólido em todas as eras menos 2013 (o flat design o "achata").
  *  - 'glass': painel de vidro, só existe em 2026 (glassmorphism).
+ *  - 'punch': cartão perfurado, só existe na era do cartão (1890) — ponte sobre o poço do início.
  */
-export type EraBlockKind = 'skeuo' | 'glass';
+export type EraBlockKind = 'skeuo' | 'glass' | 'punch';
 export interface EraBlockDef extends Rect {
   kind: EraBlockKind;
 }
 
 export function isEraBlockSolid(kind: EraBlockKind, era: EraId): boolean {
-  return kind === 'skeuo' ? era !== EraId.FLAT_2013 : era === EraId.NEON_2026;
+  if (kind === 'skeuo') return era !== EraId.FLAT_2013;
+  if (kind === 'punch') return era === EraId.PUNCH_1890;
+  return era === EraId.NEON_2026;
 }
 
 export interface SectorDef {
@@ -80,7 +84,7 @@ export interface SectorDef {
 // ---------------------------------------------------------------------------
 
 export const SECTORS: readonly SectorDef[] = [
-  { id: 1, name: 'Início 1958 → 1977', maxX: 1700 },
+  { id: 1, name: 'Início 1890 → 1958 → 1977', maxX: 1700 },
   { id: 2, name: 'Abismo 1984 + Túnel 1986', maxX: 3400 },
   { id: 3, name: 'Chaminé 1991 → Pop-up 1995 → Lasers 1999', maxX: 4900 },
   { id: 4, name: 'Torre 2005 → Túnel 2013', maxX: 6040 },
@@ -108,6 +112,12 @@ export const TOWER = { x1: 4900, x2: 6040, floorY: 1000 } as const;
 export const GLASS_GAP = { x1: 6120, x2: 6660, floorY: 430 } as const;
 export const CORE_POS: PointDef = { x: 6790, y: 430 - 58 };
 
+/**
+ * Setor 1: poço de espinhos do cartão perfurado. Na era 1890 (sem pulo) a ponte de cartão é o único caminho;
+ * nas outras eras ela some — e com pulo (alcance ≈183px) o poço de 160px é saltável.
+ */
+export const PUNCH_PIT = { x1: 300, x2: 460 } as const;
+
 /** Firewall: parede de comentário do chão ao teto (atravessável só em 1977). */
 export const FIREWALL: Rect = { x: 1400, y: 0, w: 64, h: GROUND_Y };
 
@@ -117,14 +127,14 @@ export const FIREWALL: Rect = { x: 1400, y: 0, w: 64, h: GROUND_Y };
 
 export const PLATFORMS: readonly Rect[] = [
   // --- Chão principal (abismo entre CHASM_LEFT_X e CHASM_RIGHT_X) ---
-  { x: 0, y: GROUND_Y, w: CHASM_LEFT_X, h: 200 },
+  { x: 0, y: GROUND_Y, w: PUNCH_PIT.x1, h: 200 },
+  { x: PUNCH_PIT.x2, y: GROUND_Y, w: CHASM_LEFT_X - PUNCH_PIT.x2, h: 200 },
   { x: CHASM_RIGHT_X, y: GROUND_Y, w: WORLD_WIDTH - CHASM_RIGHT_X, h: 200 },
 
   // --- Setor 1: saltos básicos (todos ≤ 120px de subida, ≤ 80px de vão) ---
-  { x: 320, y: 2100, w: 128, h: 32 },
-  { x: 560, y: 2080, w: 64, h: 120 }, // bloco de 120px: exige pular
+  { x: 640, y: 2080, w: 64, h: 120 }, // bloco de 120px: exige pular → em 1890 (sem pulo) só passa quem foi para 1958
   { x: 940, y: 2090, w: 160, h: 32 }, // 110px acima do chão; decolagem segura logo após os espinhos
-  { x: 1120, y: 1990, w: 128, h: 32 }, // Válvula em cima (100px acima da anterior)
+  { x: 1120, y: 1990, w: 128, h: 32 }, // Patinho Feio em cima (100px acima da anterior)
 
   // --- Setor 2: teto do túnel de 1986 ---
   // Vai até o topo do mundo: impossível passar por cima do túnel.
@@ -154,6 +164,7 @@ export const PLATFORMS: readonly Rect[] = [
  * Painéis de 120px: andando por eles dá tempo de o dash recarregar (cooldown 350ms) antes da borda.
  */
 export const ERA_BLOCKS: readonly EraBlockDef[] = [
+  { x: PUNCH_PIT.x1, y: GROUND_Y, w: PUNCH_PIT.x2 - PUNCH_PIT.x1, h: 16, kind: 'punch' },
   { x: 5584, y: 358, w: 32, h: 72, kind: 'skeuo' },
   { x: 6220, y: GLASS_GAP.floorY, w: 120, h: 16, kind: 'glass' },
   { x: 6440, y: GLASS_GAP.floorY, w: 120, h: 16, kind: 'glass' },
@@ -167,7 +178,9 @@ export const BOUNCY: readonly Rect[] = [{ x: 5040, y: 960, w: 96, h: 16 }];
 // ---------------------------------------------------------------------------
 
 export const HAZARDS: readonly HazardDef[] = [
-  { x: 720, y: GROUND_Y - 16, w: 96, h: 16, dir: 'up' },
+  // Fundo do poço do cartão perfurado.
+  { x: PUNCH_PIT.x1, y: GROUND_Y + 184, w: PUNCH_PIT.x2 - PUNCH_PIT.x1, h: 16, dir: 'up' },
+  { x: 780, y: GROUND_Y - 16, w: 96, h: 16, dir: 'up' },
   { x: 1776, y: GROUND_Y - 16, w: 64, h: 16, dir: 'up' },
   // Túnel de 1986: o pulo cheio (≈153px) bate no teto; só o pulinho (soltar cedo) passa as duas valas.
   { x: TUNNEL_1986.x1, y: TUNNEL_1986.ceilingY, w: TUNNEL_1986.x2 - TUNNEL_1986.x1, h: 16, dir: 'down' },
@@ -209,22 +222,25 @@ export const CHECKPOINTS: readonly PointDef[] = [
 ];
 
 /**
- * Chronological order of invention: Válvula 1946, Disquete 1976, Cartucho 1983, Mouse 1984, CD-ROM 1985, GPU 1999.
- * Each sits right before the obstacle of the era it unlocks; the ones unlocking several eras
- * precede consecutive obstacles, each exclusive to one of them.
+ * Um artefato por era, em ordem: cada um fica logo antes do obstáculo da era que libera
+ * e só é alcançável com as eras já liberadas. 🇧🇷 = marco brasileiro.
  */
 export const ARTIFACT_PLACEMENTS: readonly ArtifactPlacement[] = [
-  { id: ArtifactId.VALVE, x: 1184, y: 1955 }, // → 1977 (firewall)
-  { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // → 1984 (janela-ponte) e 1986 (túnel)
-  { id: ArtifactId.CARTRIDGE, x: 3350, y: GROUND_Y - 34 }, // → 1991 (chaminé)
-  { id: ArtifactId.BALL_MOUSE, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // topo da chaminé, encostado no pop-up → 1995 (pop-up) e 1999 (lasers)
-  { id: ArtifactId.CD_ROM, x: 4990, y: TOWER.floorY - 40 }, // → 2005 (pulo duplo)
-  { id: ArtifactId.GPU_NEON, x: 5540, y: 395 }, // → 2013 (botão skeuomórfico) e 2026 (vidro)
+  { id: ArtifactId.VALVE, x: 570, y: GROUND_Y - 34 }, // depois da ponte de cartão → 1958 (bloco alto)
+  { id: ArtifactId.PATINHO_FEIO, x: 1184, y: 1955 }, // 🇧🇷 no alto, antes da muralha → 1977 (firewall)
+  { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // → 1984 (janela-ponte)
+  { id: ArtifactId.CARTRIDGE, x: 2840, y: GROUND_Y - 34 }, // depois do abismo → 1986 (túnel)
+  { id: ArtifactId.CD_ROM, x: 3350, y: GROUND_Y - 34 }, // fim do túnel → 1991 (chaminé)
+  { id: ArtifactId.BALL_MOUSE, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // topo da chaminé, encostado no pop-up → 1995
+  { id: ArtifactId.URNA, x: 3965, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 atrás do pop-up → 1999 (lasers)
+  { id: ArtifactId.LUA, x: 4990, y: TOWER.floorY - 40 }, // 🇧🇷 base da torre → 2005 (pulo duplo)
+  { id: ArtifactId.GPU_NEON, x: 5540, y: 395 }, // alto da torre → 2013 (botão skeuomórfico)
+  { id: ArtifactId.PIX, x: 6070, y: GLASS_GAP.floorY - 34 }, // 🇧🇷 borda do abismo de vidro → 2026
 ];
 
 export const COINS: readonly PointDef[] = [
   // Setor 1
-  { x: 250, y: 2160 }, { x: 384, y: 2060 }, { x: 592, y: 2040 }, { x: 768, y: 2110 },
+  { x: 250, y: 2160 }, { x: 380, y: 2160 }, { x: 672, y: 2040 }, { x: 828, y: 2110 },
   { x: 1020, y: 2050 }, { x: 1300, y: 2160 }, { x: 1560, y: 2160 },
   // Setor 2
   { x: 1700, y: 2160 }, { x: 1900, y: 2160 }, { x: 2400, y: 2110 }, { x: 2520, y: 2090 },
@@ -250,7 +266,8 @@ export interface DevWarpDef extends PointDef {
 }
 
 export const DEV_WARPS: readonly DevWarpDef[] = [
-  { era: EraId.VECTOR_1958, label: 'Início', x: SPAWN.x, y: SPAWN.y },
+  { era: EraId.PUNCH_1890, label: 'Início (ponte de cartão)', x: SPAWN.x, y: SPAWN.y },
+  { era: EraId.VECTOR_1958, label: 'Bloco alto (primeiro pulo)', x: 540, y: GROUND_Y - 30 },
   { era: EraId.ASCII_1977, label: 'Firewall de comentários', x: 1320, y: GROUND_Y - 30 },
   { era: EraId.MAC_1984, label: 'Abismo (janela-ponte)', x: 2150, y: GROUND_Y - 30 },
   { era: EraId.NES_1986, label: 'Túnel 8-bit', x: 2880, y: GROUND_Y - 30 },
@@ -264,18 +281,19 @@ export const DEV_WARPS: readonly DevWarpDef[] = [
 
 /** Placas de dica (origem embaixo/centro). */
 export const SIGNS: readonly SignDef[] = [
-  { x: 200, y: 1990, text: '// SETOR 1 — INÍCIO 1958\n// Pegue a Válvula para liberar 1977' },
-  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT\n// Aperte [2] (1977) para atravessar comentários' },
-  { x: 2080, y: 2140, text: '// ABISMO À FRENTE\n// [3] 1984: arraste a janela\n// para o meio do vão e use-a de ponte' },
+  { x: 150, y: 2110, text: '// 1890: SEM PULO\n// Ande pela ponte de cartão' },
+  { x: 560, y: 2110, text: '// [2] 1958: PULO' },
+  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT\n// Aperte [3] (1977) para atravessar comentários' },
+  { x: 2080, y: 2140, text: '// ABISMO À FRENTE\n// [4] 1984: arraste a janela\n// para o meio do vão e use-a de ponte' },
   // Placas do túnel e da chaminé ficam separadas na horizontal E na vertical (a fonte 8/16-bit é larga).
-  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [4] 1986: toque\n// curto = pulinho' },
-  { x: 3380, y: 2030, text: '// CHAMINÉ [5] 1991\n// → na parede\n// + Espaço' },
+  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [5] 1986: toque\n// curto = pulinho' },
+  { x: 3380, y: 2030, text: '// CHAMINÉ [6] 1991\n// → na parede\n// + Espaço' },
   // O corredor do pop-up (y 800..1000) não tem espaço livre: o próprio pop-up já explica o 1995
-  // ("Erro 404" + OK / "visite 1995 [6]"), então a placa dos lasers fica DEPOIS dele, curta, à esquerda do 1º laser.
-  { x: 4010, y: 990, text: '[7] 1999\nSHIFT =\nlento' },
+  // ("Erro 404" + OK / "visite 1995 [7]"), então a placa dos lasers fica DEPOIS dele, curta, à esquerda do 1º laser.
+  { x: 4030, y: 990, text: '[8] 1999\nSHIFT =\nlento' },
   { x: 5010, y: 900, text: '// TORRE 2005\n// Pule na mola elástica' },
-  { x: 5260, y: 600, text: '// [8] 2005: Pulo Duplo' },
-  { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [9] 2013: o flat o apaga. DASH' },
-  { x: 6080, y: 340, text: '// VIDRO 2026\n// [0]: painéis + DASH' },
+  { x: 5260, y: 600, text: '// [9] 2005: Pulo Duplo' },
+  { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [0] 2013: o flat o apaga. DASH' },
+  { x: 6080, y: 340, text: '// VIDRO 2026 (linha do tempo)\n// painéis + DASH' },
   { x: CORE_POS.x, y: 250, text: '// NÚCLEO 2026' },
 ];

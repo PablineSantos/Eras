@@ -79,8 +79,8 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'first_boot',
     title: 'Hello, World!',
-    description: 'Colete o seu primeiro artefato de hardware.',
-    hint: 'O primeiro artefato, a Válvula, fica no alto do Setor 1. Em 1958 o pulo é uma parábola fixa: escolha o ponto de partida antes de pular, porque no ar não dá para corrigir.',
+    description: 'Colete o seu primeiro artefato.',
+    hint: 'O primeiro artefato, a Válvula, fica logo depois da ponte de cartão do Setor 1. Em 1890 não há pulo: só ande pela ponte.',
     referenceExplained:
       'Todo programador começa fazendo o computador escrever "hello, world" ("olá, mundo") na tela. A tradição veio de Brian Kernighan, da Bell Labs, que usou o exemplo em tutoriais nos anos 1970; ' +
       'o livro "The C Programming Language" (1978), escrito com Dennis Ritchie, espalhou o costume pelo mundo. É o "primeiro sinal de vida" de qualquer sistema.',
@@ -92,11 +92,11 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'full_museum',
     title: 'Curador do Silício',
-    description: `Colete os ${ARTIFACT_COUNT} artefatos de hardware.`,
-    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada (teclas 1 a 0).',
+    description: `Colete os ${ARTIFACT_COUNT} artefatos (incluindo os 4 marcos brasileiros).`,
+    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada (teclas 1 a 0, ou a linha do tempo).',
     referenceExplained:
       'Museus de computação guardam máquinas, manuais e disquetes porque tecnologia envelhece rápido: muito software antigo só existe hoje porque alguém guardou a mídia e um aparelho capaz de lê-la. ' +
-      'Da válvula à GPU, cada peça desta coleção mudou a forma como as pessoas usam computadores.',
+      'Da válvula ao Pix, cada peça desta coleção — incluindo as brasileiras — mudou a forma como as pessoas usam computadores.',
     category: 'collection',
     rarity: 'epic',
     icon: 'Trophy',
@@ -132,7 +132,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'clean_sector',
     title: 'Uptime 99.9%',
     description: 'Atravesse um setor inteiro sem morrer.',
-    hint: 'Antes de cada obstáculo, pare e confira qual era a placa pede. O Setor 1 é o mais curto: pegue a Válvula com calma e atravesse o "//" em 1977.',
+    hint: 'Antes de cada obstáculo, pare e confira qual era a placa pede. O Setor 1 é o mais curto: atravesse a ponte de cartão, pegue a Válvula e o Patinho Feio com calma e atravesse o "//" em 1977.',
     referenceExplained:
       '"Uptime" é o tempo que um servidor fica no ar sem cair. Empresas prometem "três noves" (99,9%) de disponibilidade — o que ainda permite cerca de 8 horas e 45 minutos fora do ar por ano. ' +
       'Um setor sem nenhuma queda é o seu servidor funcionando liso.',
@@ -214,7 +214,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1958_ballistic',
     title: 'Física de Osciloscópio (1958)',
     description: 'Faça um salto longo na parábola fixa de 1958.',
-    hint: 'Fique em 1958 (tecla 1), pegue embalo correndo e pule perto da borda: em 1958 não dá para mudar o pulo no ar, então ele vai longe se você sair rápido.',
+    hint: 'Fique em 1958 (tecla 2), pegue embalo correndo e pule perto da borda: em 1958 não dá para mudar o pulo no ar, então ele vai longe se você sair rápido.',
     referenceExplained:
       'No Tennis for Two (1958) não havia programa: circuitos analógicos (amplificadores operacionais) resolviam as equações da bola em tempo real, com gravidade de verdade. ' +
       'Depois de rebatida, a bola seguia a curva calculada — exatamente como o seu pulo nesta era.',
@@ -240,7 +240,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1984_xerox',
     title: 'Subindo nas Janelas de Palo Alto (1984)',
     description: 'Fique em pé sobre uma janela da interface gráfica de 1984.',
-    hint: 'Em 1984 (tecla 3), arraste a janela pela barra de título até o meio do abismo do Setor 2 e pule em cima dela.',
+    hint: 'Em 1984 (tecla 4), arraste a janela pela barra de título até o meio do abismo do Setor 2 e pule em cima dela.',
     referenceExplained:
       'Em 1979, Steve Jobs visitou a Xerox PARC, em Palo Alto, e viu o Alto: um computador com janelas, ícones e mouse. Em troca de poder comprar ações da Apple antes da estreia na bolsa, a Xerox abriu as portas. ' +
       'As ideias reapareceram no Lisa (1983) e no Macintosh (1984).',
@@ -253,7 +253,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1995_popup_reflex',
     title: 'Reflexo Anti-Pop-up (1995)',
     description: `Feche o pop-up de 1995 em menos de ${(POPUP_REFLEX_MS / 1000).toLocaleString('pt-BR')} segundo.`,
-    hint: 'Chegue ao topo da chaminé já em 1995 (tecla 6) e com o mouse posicionado: o pop-up 404 aparece no corredor e o relógio começa a contar quando ele entra na tela.',
+    hint: 'Chegue ao topo da chaminé já em 1995 (tecla 7) e com o mouse posicionado: o pop-up 404 aparece no corredor e o relógio começa a contar quando ele entra na tela.',
     referenceExplained:
       'O Windows 95 vivia abrindo caixinhas de erro, e logo a web ganhou os anúncios pop-up, janelas que abriam sozinhas por cima do site. ' +
       'Ethan Zuckerman, que escreveu o código de um dos primeiros pop-ups (no site Tripod, no fim dos anos 1990), pediu desculpas publicamente em 2014. Fechar janelas virou reflexo de uma geração.',
@@ -266,7 +266,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1999_bullet_time',
     title: 'Escolhido da Matrix (1999)',
     description: 'Atravesse os lasers usando o Bullet Time.',
-    hint: 'No corredor dos lasers, troque para 1999 (tecla 7) e toque Shift: os lasers ficam a 40% da velocidade e a brecha entre os disparos fica larga o bastante para passar.',
+    hint: 'No corredor dos lasers, troque para 1999 (tecla 8) e toque Shift: os lasers ficam a 40% da velocidade e a brecha entre os disparos fica larga o bastante para passar.',
     referenceExplained:
       'Em Matrix (1999), Neo desvia de balas em câmera lenta enquanto a câmera gira ao redor dele. O efeito, apelidado de "bullet time", foi feito com dezenas de câmeras fotográficas enfileiradas, ' +
       'disparadas uma após a outra, e o computador preenchia os quadros intermediários.',
@@ -292,7 +292,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_2026_glass_walk',
     title: 'Caminhando no Vidro Espacial (2026)',
     description: 'Atravesse o abismo dos painéis de vidro de 2026 sem cair.',
-    hint: 'Fique em 2026 (tecla 0): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash para cruzar cada vão.',
+    hint: 'Fique em 2026 (clique em 2026 na linha do tempo): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash para cruzar cada vão.',
     referenceExplained:
       'O "glassmorphism" imita vidro fosco: painéis translúcidos que desfocam o que está atrás. Ganhou força com os óculos de realidade mista, em que janelas flutuam no ar, ' +
       'e com o "Liquid Glass" que a Apple apresentou em 2025. Desfocar o fundo em tempo real é trabalho pesado para a placa de vídeo.',
@@ -394,7 +394,7 @@ class AchievementSystemImpl implements IAchievementSystem {
   // Persistent
   private states = freshAchievementStates();
   private discoveredArtifacts = new Set<ArtifactId>();
-  private discoveredEras = new Set<EraId>([EraId.VECTOR_1958]);
+  private discoveredEras = new Set<EraId>([EraId.PUNCH_1890]);
   private inspectedLore = new Set<LoreId>();
   private bestRunMs: number | null = null;
 
@@ -542,7 +542,7 @@ class AchievementSystemImpl implements IAchievementSystem {
     }
     this.states = freshAchievementStates();
     this.discoveredArtifacts.clear();
-    this.discoveredEras = new Set([EraId.VECTOR_1958]);
+    this.discoveredEras = new Set([EraId.PUNCH_1890]);
     this.inspectedLore.clear();
     this.bestRunMs = null;
     this.pendingUnlocks = [];

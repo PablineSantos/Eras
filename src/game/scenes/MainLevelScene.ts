@@ -10,7 +10,7 @@ import {
   EraConfig,
   EraId,
   EraMechanicId,
-  ERA_HOTKEYS,
+  eraHotkey,
   GameState,
   InteractiveWindowRect,
   MAIN_SCENE_KEY,
@@ -164,8 +164,8 @@ const MECHANIC_CALLOUTS: Record<EraMechanicId, { title: string; explanation: str
 
 /** Ano + tecla de uma era, ex.: "1977 [2]". */
 function eraLabel(era: EraId): string {
-  const key = Object.keys(ERA_HOTKEYS).find((k) => ERA_HOTKEYS[k] === era) ?? '?';
-  return `${ERA_CONFIGS[era].year} [${key}]`;
+  const key = eraHotkey(era);
+  return key ? `${ERA_CONFIGS[era].year} [${key}]` : `${ERA_CONFIGS[era].year} (linha do tempo)`;
 }
 
 function hexToNumber(hex: string): number {
@@ -448,7 +448,7 @@ export class MainLevelScene extends Phaser.Scene {
     const popupDef = WINDOW_DEFS.find((d) => d.kind === 'popup');
     this.popupBlockBg = this.add.rectangle(0, 0, 10, 10, 0xff0000).setOrigin(0, 0);
     this.popupBlockText = this.add
-      .text(0, 0, 'ERRO 404\n— visite 1995 [6]', { fontSize: '20px', align: 'center', wordWrap: { width: 220 } })
+      .text(0, 0, 'ERRO 404\n— visite 1995 [7]', { fontSize: '20px', align: 'center', wordWrap: { width: 220 } })
       .setOrigin(0.5, 0.5);
     this.popupBlock = this.add.container(0, 0, [this.popupBlockBg, this.popupBlockText]).setDepth(DEPTH_ENTITY + 2);
     this.popupBlock.setVisible(false);
@@ -588,7 +588,14 @@ export class MainLevelScene extends Phaser.Scene {
       g.lineStyle(1, hexToNumber(pal.foreground), 0.22).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
       return;
     }
-    if (b.def.kind === 'skeuo') {
+    if (b.def.kind === 'punch') {
+      // Cartão perfurado: papel bege, canto cortado, colunas de furos retangulares.
+      g.fillStyle(hexToNumber(pal.platform), 1).fillRect(x, y, w, h);
+      g.fillStyle(hexToNumber(pal.foreground), 1);
+      for (let hx = x + 10, i = 0; hx < x + w - 6; hx += 9, i++) g.fillRect(hx, y + (i % 3) * 4 + 2, 3, 5);
+      g.lineStyle(1, hexToNumber(pal.foreground), 0.7).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      g.fillStyle(hexToNumber(pal.background), 1).fillTriangle(x, y, x + 8, y, x, y + 8);
+    } else if (b.def.kind === 'skeuo') {
       // Botão de gel da Web 2.0: corpo arredondado, sombra embaixo e reflexo em cima.
       g.fillStyle(hexToNumber(pal.primary), 1).fillRoundedRect(x, y, w, h, 8);
       g.fillStyle(0x000000, 0.22).fillRoundedRect(x, y + h * 0.55, w, h * 0.45, { tl: 0, tr: 0, bl: 8, br: 8 });
