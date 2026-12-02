@@ -32,9 +32,20 @@ let STICK_SIZE = 132;
 let KNOB_SIZE = 56;
 let STICK_RADIUS = (STICK_SIZE - KNOB_SIZE) / 2;
 
-/** Celular deitado tem ~300–390 px de altura: o direcional ocupa no máximo ~30% dela. */
+/**
+ * Tamanho dos controles pelo tamanho FÍSICO da tela (pontos do aparelho), não pelo layout:
+ * no iPhone a página é reduzida pelo Safari (IosViewport, ~55%), então 132 px de layout
+ * viravam ~72 pt na tela — pequeno para o polegar.
+ * Meta: direcional com ~36% da altura física (≈140 pt num iPhone deitado), entre 110 e 170 pt.
+ */
 function controlScale(): number {
-  return Math.min(1, Math.max(0.6, window.innerHeight / 440));
+  const landscape = window.matchMedia('(orientation: landscape)').matches;
+  const physW = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const physH = landscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  // Quantos pontos físicos vale 1 px de layout (1 sem redução; ~0,55 no iPhone com IosViewport).
+  const pageScale = Math.min(1, physW / window.innerWidth);
+  const targetPt = Math.min(170, Math.max(110, physH * 0.36));
+  return targetPt / 132 / pageScale;
 }
 
 function applyStickScale(k: number): void {
