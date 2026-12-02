@@ -1,11 +1,16 @@
 import type {
+  Achievement,
   ArtifactId,
+  ArtifactLore,
   BurstKind,
   EraConfig,
   EraId,
+  EraMechanicId,
   GameState,
   InteractiveWindowRect,
+  LoreId,
   PlayerStats,
+  RunStats,
   SoundEffect,
 } from './types';
 
@@ -31,8 +36,12 @@ export interface EventMap {
   PLAY_SFX: { sound: SoundEffect };
   /** Player → cena: bullet time ligado/desligado. */
   BULLET_TIME_CHANGED: { active: boolean };
-  /** Cena → React/EraManager: artefato coletado. */
-  ARTIFACT_COLLECTED: { artifact: ArtifactId; unlocks: EraId[] };
+  /**
+   * EraManager.collectArtifact → React/AchievementSystem/Sound: artefato coletado.
+   * `artifact`/`unlocks` are the original fields (kept for existing consumers);
+   * `artifactId` === `artifact`, `lore` comes from HistoricalCodex, `currentEra` is the era at pickup time.
+   */
+  ARTIFACT_COLLECTED: { artifact: ArtifactId; unlocks: EraId[]; artifactId: ArtifactId; lore: ArtifactLore; currentEra: EraId };
   /** EraManager → React: tentou viajar para uma era ainda bloqueada. */
   ERA_LOCKED: { era: EraId; artifact: ArtifactId | null };
   /** EraManager → React: conjunto de eras desbloqueadas mudou. */
@@ -43,6 +52,28 @@ export interface EventMap {
   GAME_RESTART: Record<string, never>;
   /** Qualquer → cena/renderer: partículas. */
   SPAWN_BURST: { x: number; y: number; kind: BurstKind };
+
+  // --- Rewards, history & telemetry -------------------------------------------------
+  /** AchievementSystem → UI (AchievementToast) / Sound. */
+  ACHIEVEMENT_UNLOCKED: { achievement: Achievement; currentEra: EraId };
+  /** MuseumModal → AchievementSystem: the player opened a lore entry (artifact or era). */
+  ARTIFACT_INSPECTED: { loreId: LoreId };
+  /** Any (HUD button, [M] key, pause/victory menus) → MuseumModal opens on that tab; Sound plays. */
+  CODEX_OPENED: { tab: 'codex' | 'achievements' };
+  /** MuseumModal → any: museum closed. */
+  CODEX_CLOSED: Record<string, never>;
+  /** AchievementSystem → UI: run telemetry changed (single writer of RunStats). */
+  STATS_UPDATED: { stats: RunStats };
+  /** Scene → AchievementSystem/UI: player died. `deathTip` explains the era mechanic that killed them (PT-BR). */
+  PLAYER_DIED: { era: EraId; sector: number; cause?: string; deathTip?: string };
+  /** Scene → AchievementSystem: player entered a new sector (1-based) for the first time this run. */
+  SECTOR_REACHED: { sectorIndex: number; sectorDeathsBeforeReset: number };
+  /** Scene → AchievementSystem: an era-specific mechanic was used. See EraMechanicId for `value`. */
+  ERA_MECHANIC_TRIGGERED: { mechanicId: EraMechanicId; era: EraId; value?: number };
+  /** Scene/HUD → RunTelemetryHUD banner: one-line caption explaining the reference on screen (PT-BR). */
+  REFERENCE_CALLOUT: { era: EraId; title: string; explanation: string };
+  /** AchievementSystem → UI: run finished (emitted after GAME_STATE_CHANGED 'victory'). */
+  RUN_COMPLETED: { stats: RunStats };
 }
 
 export type EventName = keyof EventMap;

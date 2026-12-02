@@ -21,7 +21,11 @@ import { WindowLayer } from './eras-hud/WindowLayer';
 import { ArtifactToasts } from './eras-hud/ArtifactToasts';
 import TitleScreen from './eras-hud/TitleScreen';
 import VictoryScreen from './eras-hud/VictoryScreen';
-import PauseScreen, { togglePause } from './eras-hud/PauseScreen';
+import PauseScreen, { togglePause, useOverlayPause } from './eras-hud/PauseScreen';
+import RunTelemetryHUD from './RunTelemetryHUD';
+import ArtifactUnlockCard from './ArtifactUnlockCard';
+import MuseumModal from './MuseumModal';
+import AchievementToast from './AchievementToast';
 
 const HUDS: Record<HudTheme, ComponentType<HudProps>> = {
   oscilloscope: OscilloscopeHud,
@@ -41,6 +45,8 @@ export function HUDContainer() {
   const stats = usePlayerStats();
   const unlocked = useUnlockedEras();
   const gameState = useGameState();
+  // Artifact card / museum pause the game without the pause menu behind them.
+  const overlayPause = useOverlayPause();
   const Hud = HUDS[config.hudTheme];
 
   // Esc / P pausam; na pausa, Esc é tratado pela própria PauseScreen.
@@ -85,11 +91,26 @@ export function HUDContainer() {
         <ArtifactToasts />
       </div>
 
+      {/* Run telemetry + "contexto rápido" banner, above the era HUD */}
+      <div className="absolute inset-0 z-[35]">
+        <RunTelemetryHUD />
+      </div>
+      <div className="absolute inset-0 z-40">
+        <ArtifactUnlockCard />
+      </div>
+
       <AnimatePresence>
         {gameState === 'title' && <TitleScreen key="title" />}
-        {gameState === 'paused' && <PauseScreen key="paused" config={config} />}
+        {gameState === 'paused' && !overlayPause && <PauseScreen key="paused" config={config} />}
         {gameState === 'victory' && <VictoryScreen key="victory" stats={stats} />}
       </AnimatePresence>
+
+      {/* Museum (z-70) sits over pause/victory; achievement toasts go above it so
+          unlocks earned inside the museum (reading lore) are still visible. */}
+      <MuseumModal />
+      <div className="absolute inset-0 z-[75]">
+        <AchievementToast />
+      </div>
     </div>
   );
 }

@@ -277,6 +277,176 @@ export type SoundEffect =
   | 'victory';
 
 // ---------------------------------------------------------------------------
+// Historical lore, achievements & run telemetry
+// ---------------------------------------------------------------------------
+//
+// Every lore entry bridges 3 points so a layperson gets the joke instantly:
+//   1. real world (what it was / who made it / how people used it),
+//   2. the problem or revolution of the time,
+//   3. how the game turns that literally into an obstacle or power.
+// All player-facing strings are PT-BR.
+
+/** Hardware artifact lore (src/core/HistoricalCodex.ts → ARTIFACT_LORE). */
+export interface ArtifactLore {
+  id: ArtifactId;
+  name: string;
+  /** Friendly nickname, e.g. "O Ícone de Salvar original". */
+  popularNickname: string;
+  /** Real-world year the artifact was invented / popularized. */
+  year: number;
+  /** Eras this artifact unlocks in the game (mirrors ARTIFACTS[id].unlocks). */
+  unlockedEras: EraId[];
+  /** Plain-language explanation of how it worked in real life and who made it. */
+  realWorldReference: string;
+  /** Famous trivia everyone recognizes. */
+  culturalFootnote: string;
+  /** "In real life it did X → so in the game you get power Y". */
+  gameplayTranslation: string;
+  /** Short punchline for the unlock card. */
+  impactQuote: string;
+  /** Teaser shown while still undiscovered ("???" silhouette). */
+  discoveryHint: string;
+}
+
+/** Era lore (src/core/HistoricalCodex.ts → ERA_LORE). */
+export interface EraLore {
+  era: EraId;
+  year: number;
+  title: string;
+  /** One-line summary of the reference. */
+  subtitle: string;
+  paradigm: string;
+  /** What was going on in computers that year. */
+  realWorldReference: string;
+  /** How a regular person interacted with the screen back then. */
+  everydayExperience: string;
+  /** Why physics and obstacles of this era behave like this in the game. */
+  mechanicExplanation: string;
+  /** One-line on-screen caption explaining the reference during play. */
+  quickTipToast: string;
+  /** Teaser shown while the era is still locked. */
+  discoveryHint: string;
+}
+
+/** Stable lore id used by ARTIFACT_INSPECTED / RunStats.inspectedLoreIds. */
+export type LoreId = ArtifactId | `era-${number}`;
+
+/** ex.: eraLoreId(EraId.ASCII_1977) === 'era-1977' (the year, not the enum value). */
+export function eraLoreId(era: EraId): `era-${number}` {
+  const years: Record<EraId, number> = {
+    [EraId.VECTOR_1958]: 1958,
+    [EraId.ASCII_1977]: 1977,
+    [EraId.MAC_1984]: 1984,
+    [EraId.NES_1986]: 1986,
+    [EraId.SNES_1991]: 1991,
+    [EraId.WIN95_1995]: 1995,
+    [EraId.Y2K_1999]: 1999,
+    [EraId.FLASH_2005]: 2005,
+    [EraId.FLAT_2013]: 2013,
+    [EraId.NEON_2026]: 2026,
+  };
+  return `era-${years[era]}`;
+}
+
+export type AchievementCategory = 'collection' | 'hardcore' | 'history' | 'mastery';
+export type AchievementRarity = 'common' | 'rare' | 'epic';
+
+/**
+ * lucide-react icon names allowed in Achievement.icon (UI maps them; unknown → Trophy).
+ */
+export type AchievementIcon =
+  | 'Power'
+  | 'Trophy'
+  | 'BookOpen'
+  | 'ShieldCheck'
+  | 'Skull'
+  | 'Zap'
+  | 'Activity'
+  | 'Code'
+  | 'AppWindow'
+  | 'SquareX'
+  | 'Timer'
+  | 'Layers'
+  | 'Gem'
+  | 'Shuffle'
+  | 'History';
+
+export interface Achievement {
+  id: string;
+  title: string;
+  /** What to do in the game. */
+  description: string;
+  /** How to pull it off + the era trick, for players who haven't figured it out. */
+  hint: string;
+  /** Real history behind the joke/mechanic, revealed with the achievement. */
+  referenceExplained: string;
+  category: AchievementCategory;
+  rarity: AchievementRarity;
+  icon: AchievementIcon;
+  unlocked: boolean;
+  unlockedAt?: number;
+  progress: number;
+  maxProgress: number;
+}
+
+/**
+ * Era mechanics reported by the scene (ERA_MECHANIC_TRIGGERED.mechanicId).
+ * `value` meaning per id:
+ *  - 'ballistic_long_jump'   (1958) horizontal distance of the jump in px
+ *  - 'comment_wall_passed'   (1977) —
+ *  - 'gui_window_stand'      (1984) —
+ *  - 'popup_closed'          (1995) reaction time in ms (popup visible on camera → closed)
+ *  - 'laser_bullet_time_pass'(1999) —
+ *  - 'flat_shift_pass'       (2005 → 2013) —
+ *  - 'glass_walk_complete'   (2026) —
+ *  - 'midair_era_combo'      (any)  distinct eras visited during one airtime
+ */
+export type EraMechanicId =
+  | 'ballistic_long_jump'
+  | 'comment_wall_passed'
+  | 'gui_window_stand'
+  | 'popup_closed'
+  | 'laser_bullet_time_pass'
+  | 'flat_shift_pass'
+  | 'glass_walk_complete'
+  | 'midair_era_combo';
+
+/** Telemetry of the current run. Owned by AchievementSystem (single writer). */
+export interface RunStats {
+  deaths: number;
+  sectorDeaths: number;
+  currentSector: number;
+  elapsedMs: number;
+  artifactsCollected: ArtifactId[];
+  inspectedLoreIds: LoreId[];
+  erasVisitedInMidAir: EraId[];
+  /** Keyed by EraMechanicId (count or best value) and other ad-hoc flags. */
+  eraSpecificFlags: Record<string, number | boolean>;
+}
+
+/**
+ * Public API of src/core/AchievementSystem.ts (`export const AchievementSystem: IAchievementSystem`).
+ * Persistent across runs (localStorage): achievements, discovered artifacts/eras, inspected lore.
+ * Per run (reset on GAME_RESTART): RunStats.
+ */
+export interface IAchievementSystem {
+  /** Subscribes to the EventBus (idempotent). Returns cleanup. Called once by App. */
+  init(): () => void;
+  getAchievements(): Achievement[];
+  getRunStats(): RunStats;
+  /** Artifacts ever collected (any run). */
+  getDiscoveredArtifacts(): ArtifactId[];
+  /** Eras ever unlocked (any run). 1958 is always discovered. */
+  getDiscoveredEras(): EraId[];
+  /** Lore entries ever read in the museum. */
+  getInspectedLoreIds(): LoreId[];
+  /** React subscription: fires on any change above (achievements, stats, discovery). */
+  subscribe(listener: () => void): () => void;
+  /** Wipes persisted progress (debug / "apagar progresso"). */
+  resetProgress(): void;
+}
+
+// ---------------------------------------------------------------------------
 // Texturas procedurais (geradas por EraVisualRenderer, usadas por todos)
 // ---------------------------------------------------------------------------
 

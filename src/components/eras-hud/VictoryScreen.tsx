@@ -79,7 +79,13 @@ function StatBox({ label, value, digits, color, delay }: { label: string; value:
 export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
   const got = ARTIFACT_ORDER.filter((id) => hasArtifact(stats, id)).length;
   const rank = rankOf(got, stats.deaths);
-  const items = useMemo(() => [{ label: 'JOGAR NOVAMENTE', onSelect: restartGame }], []);
+  const items = useMemo(
+    () => [
+      { label: 'JOGAR NOVAMENTE', onSelect: restartGame },
+      { label: 'MUSEU & CONQUISTAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'achievements' }), color: '#FACC15' },
+    ],
+    [],
+  );
 
   // "Carimbo" da nota.
   useEffect(() => {

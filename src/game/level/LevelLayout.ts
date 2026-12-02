@@ -209,14 +209,15 @@ export const CHECKPOINTS: readonly PointDef[] = [
 ];
 
 /**
- * Ordem: Válvula, Disquete, Mouse, Cartucho, CD-ROM, GPU — cada um antes do obstáculo da era que libera.
- * Os que liberam duas eras ficam antes de dois obstáculos seguidos, cada um exclusivo de uma delas.
+ * Chronological order of invention: Válvula 1946, Disquete 1976, Cartucho 1983, Mouse 1984, CD-ROM 1985, GPU 1999.
+ * Each sits right before the obstacle of the era it unlocks; the ones unlocking several eras
+ * precede consecutive obstacles, each exclusive to one of them.
  */
 export const ARTIFACT_PLACEMENTS: readonly ArtifactPlacement[] = [
   { id: ArtifactId.VALVE, x: 1184, y: 1955 }, // → 1977 (firewall)
   { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // → 1984 (janela-ponte) e 1986 (túnel)
-  { id: ArtifactId.BALL_MOUSE, x: 3350, y: GROUND_Y - 34 }, // → 1991 (chaminé) e 1995 (pop-up)
-  { id: ArtifactId.CARTRIDGE, x: 3990, y: 960 }, // → 1999 (lasers)
+  { id: ArtifactId.CARTRIDGE, x: 3350, y: GROUND_Y - 34 }, // → 1991 (chaminé)
+  { id: ArtifactId.BALL_MOUSE, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // topo da chaminé, encostado no pop-up → 1995 (pop-up) e 1999 (lasers)
   { id: ArtifactId.CD_ROM, x: 4990, y: TOWER.floorY - 40 }, // → 2005 (pulo duplo)
   { id: ArtifactId.GPU_NEON, x: 5540, y: 395 }, // → 2013 (botão skeuomórfico) e 2026 (vidro)
 ];
