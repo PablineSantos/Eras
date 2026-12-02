@@ -10,6 +10,27 @@ import { ARTIFACTS, ERA_CONFIGS, EraManager } from '../core/EraManager';
 import { ALL_ERAS } from '../core/types';
 import { DEV_WARPS, type DevWarpDef } from '../game/level/LevelLayout';
 import { ERA_ACCENTS } from './eras-hud/shared';
+import { UI_SCALE_MODE, computeUiScale } from './eras-hud/hooks';
+
+/** Diagnóstico de escala (modo teste): ajuda a depurar o celular sem ferramentas de desenvolvedor. */
+function useScaleDebug(): string {
+  const [txt, setTxt] = useState('');
+  useEffect(() => {
+    const tick = () => {
+      const hud = document.querySelector('.eras-hud-zoom') as HTMLElement | null;
+      const r = hud?.getBoundingClientRect();
+      const vv = window.visualViewport;
+      setTxt(
+        `k=${computeUiScale().toFixed(2)} modo=${UI_SCALE_MODE} zoomCSS=${hud ? getComputedStyle(hud).zoom : '-'} ` +
+          `hud=${r ? Math.round(r.width) + 'x' + Math.round(r.height) : '-'} tela=${innerWidth}x${innerHeight} vv=${vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) : '-'}`,
+      );
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return txt;
+}
 import { useGameState } from './eras-hud/hooks';
 import { startGame } from './eras-hud/TitleScreen';
 
@@ -39,11 +60,14 @@ export function DevWarpPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const scaleDebug = useScaleDebug();
   if (!ENABLED) return null;
 
   if (!open) {
     return (
-      <div className="pointer-events-none absolute left-2 top-2 font-pixel text-[7px] text-slate-500/80">[F2] TESTE</div>
+      <div className="pointer-events-none absolute left-2 top-2 font-pixel text-[7px] text-slate-500/80">
+        [F2] TESTE <span className="font-mono text-[10px] text-amber-300">{scaleDebug}</span>
+      </div>
     );
   }
 
