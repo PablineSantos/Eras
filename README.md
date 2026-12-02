@@ -93,6 +93,7 @@ Ao pegar um artefato, um cartão conta a história dele. Tentar viajar para uma 
 - **Referências no jogo:** depois de usar uma mecânica, aparece a referência histórica real por trás dela.
 - **Museu (tecla `M`):** fichas de cada era e artefato — o que foi, curiosidades, como virou mecânica — e conquistas.
 - **Galeria das Eras:** ao vencer, um museu com um quadro por era (captura real da fase), o que o jogador aprendeu e o colecionável daquela era, que reabre a mensagem completa ao clicar.
+- **Conquistas e colecionáveis:** lista completa em [docs/CONQUISTAS-E-COLETAVEIS.md](docs/CONQUISTAS-E-COLETAVEIS.md).
 - **Referências:** todas as fontes em estilo ABNT, em [src/core/References.ts](src/core/References.ts) e na aba *Referências* da galeria.
 
 ---
