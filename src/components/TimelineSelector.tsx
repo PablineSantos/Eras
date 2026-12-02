@@ -120,7 +120,7 @@ export function TimelineSelector() {
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => select(cfg.id)}
                 title={`${cfg.year} — ${cfg.name}: ${cfg.mechanicLabel}${isUnlocked ? '' : ' (bloqueada)'}`}
-                className="group relative flex-1 px-2 py-[5px] text-left outline-none"
+                className="group relative min-w-0 flex-1 overflow-hidden px-2 py-[5px] text-left outline-none"
                 style={{
                   clipPath: NOTCH,
                   background: isUnlocked ? '#0E1019' : 'repeating-linear-gradient(135deg, #0A0B11 0 6px, #0D0F16 6px 12px)',

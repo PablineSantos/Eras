@@ -41,7 +41,7 @@ export const ALL_ERAS: readonly EraId[] = [
   EraId.NEON_2026,
 ];
 
-/** Tecla do teclado → era. '1' é o cartão perfurado, '0' é 2013; 2026 só pela linha do tempo. */
+/** Tecla do teclado → era. '1' é o cartão perfurado, '0' é 2013 e '-' (ao lado do 0) é 2026. */
 export const ERA_HOTKEYS: Record<string, EraId> = {
   '1': EraId.PUNCH_1890,
   '2': EraId.VECTOR_1958,
@@ -53,6 +53,7 @@ export const ERA_HOTKEYS: Record<string, EraId> = {
   '8': EraId.Y2K_1999,
   '9': EraId.FLASH_2005,
   '0': EraId.FLAT_2013,
+  '-': EraId.NEON_2026,
 };
 
 /** Tecla da era (rótulo para HUD/placas), ou null se a era não tem tecla. */

@@ -8,6 +8,7 @@ import { ERA_ACCENTS, controlHints } from './shared';
 import { useInputMode } from './hooks';
 import { restartGame } from './VictoryScreen';
 import { CrtOverlay, EraStripe, GameMenu, KeyCap, PixelPanel } from './screenKit';
+import { HowToPlayPanel } from './HowToPlay';
 
 /** Modo inicial da próxima abertura (o botão ↻ da timeline abre já pedindo confirmação). */
 let openWithConfirm = false;
@@ -91,6 +92,7 @@ const MUSEUM = '#FACC15';
 export default function PauseScreen({ config }: { config: EraConfig }) {
   const inputMode = useInputMode();
   const [confirm, setConfirm] = useState(openWithConfirm);
+  const [howTo, setHowTo] = useState(false);
   const accent = ERA_ACCENTS[config.id];
   const eraNumber = ALL_ERAS.indexOf(config.id) + 1;
 
@@ -109,25 +111,29 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
       if (e.repeat || e.key !== 'Escape') return;
       e.preventDefault();
       if (confirm) setConfirm(false);
+      else if (howTo) setHowTo(false);
       else resumeGame();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [confirm]);
+  }, [confirm, howTo]);
 
   const items = useMemo(
     () =>
-      confirm
+      howTo
+        ? [{ label: 'VOLTAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setHowTo(false); } }]
+        : confirm
         ? [
             { label: 'NÃO, VOLTAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(false); } },
             { label: 'SIM, REINICIAR', onSelect: restartGame, color: DANGER },
           ]
         : [
             { label: 'CONTINUAR', onSelect: resumeGame },
+            { label: 'COMO JOGAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setHowTo(true); }, color: '#6366F1' },
             { label: 'MUSEU & REFERÊNCIAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'codex' }), color: MUSEUM },
             { label: 'REINICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(true); }, color: DANGER },
           ],
-    [confirm],
+    [confirm, howTo],
   );
 
   return (
@@ -138,7 +144,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
     >
       <motion.div
-        className="relative w-full max-w-md"
+        className={`relative w-full ${howTo ? 'max-w-xl' : 'max-w-md'}`}
         initial={{ y: 12, scale: 0.96 }}
         animate={{ y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
@@ -148,10 +154,18 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
             className="font-pixel text-[32px] leading-none text-white sm:text-[40px]"
             style={{ textShadow: `3px 3px 0 ${confirm ? DANGER : accent}, 6px 6px 0 #000` }}
           >
-            {confirm ? 'CERTEZA?' : 'PAUSA'}
+            {confirm ? 'CERTEZA?' : howTo ? 'AJUDA' : 'PAUSA'}
           </div>
         </div>
 
+        {howTo ? (
+          <>
+            <HowToPlayPanel mode={inputMode} accent={accent} />
+            <div className="mt-4">
+              <GameMenu items={items} accent={accent} />
+            </div>
+          </>
+        ) : (
         <PixelPanel accent={confirm ? DANGER : accent}>
           {/* Cartucho da era atual */}
           <div className="flex items-center gap-3">
@@ -162,7 +176,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
               {String(eraNumber).padStart(2, '0')}
             </div>
             <div className="min-w-0 text-left">
-              <div className="font-pixel text-[9px] text-slate-400">ERA {eraNumber}/10</div>
+              <div className="font-pixel text-[9px] text-slate-400">ERA {eraNumber}/{ALL_ERAS.length}</div>
               <div className="mt-1 truncate font-terminal text-[26px] leading-none text-white">
                 {config.year} · {config.name}
               </div>
@@ -203,6 +217,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
             <GameMenu items={items} accent={accent} />
           </div>
         </PixelPanel>
+        )}
 
         <div className="mt-3 text-center font-pixel text-[9px] text-slate-400">
           {inputMode === 'touch' ? (

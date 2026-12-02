@@ -46,6 +46,7 @@ import {
   SPAWN,
   TOWER,
   TUNNEL_1986,
+  TUTORIAL_TIPS,
 } from '../level/LevelLayout';
 import {
   ArtifactIdleHandle,
@@ -225,6 +226,8 @@ export class MainLevelScene extends Phaser.Scene {
   private maxSector = 1;
   private sectorDeaths = 0;
   private calloutsShown = new Set<EraMechanicId>();
+  /** Dicas do tutorial já mostradas nesta partida (TUTORIAL_TIPS). */
+  private tipsShown = new Set<string>();
   private wasGrounded = false;
   private air: AirTrack | null = null;
   private passTrackers: PassTracker[] = [];
@@ -272,6 +275,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.maxSector = 1;
     this.sectorDeaths = 0;
     this.calloutsShown = new Set();
+    this.tipsShown = new Set();
     this.lastWindowStandAt = -Infinity;
     this.popupSeenAt = null;
     const skeuo = ERA_BLOCKS.find((b) => b.kind === 'skeuo');
@@ -746,12 +750,23 @@ export class MainLevelScene extends Phaser.Scene {
     }
     this.checkPickups(cx, cy);
     this.checkCheckpoints(cx, cy);
+    this.checkTutorialTips(cx, cy);
     if (Phaser.Math.Distance.Between(cx, cy, CORE_POS.x, CORE_POS.y) < 64) this.triggerVictory();
 
     this.statsTimer += delta;
     if (this.statsTimer >= STATS_INTERVAL_MS) {
       this.statsTimer = 0;
       this.emitStats();
+    }
+  }
+
+  /** Tutorial: 1ª chegada da partida a cada obstáculo → dica no HUD (o React adapta as teclas ao dispositivo). */
+  private checkTutorialTips(cx: number, cy: number): void {
+    for (const tip of TUTORIAL_TIPS) {
+      if (this.tipsShown.has(tip.id)) continue;
+      if (cx < tip.x || cx > tip.x + tip.w || cy < tip.y || cy > tip.y + tip.h) continue;
+      this.tipsShown.add(tip.id);
+      EventBus.emit('TUTORIAL_TIP', { id: tip.id, era: tip.era, title: tip.title, text: tip.text });
     }
   }
 

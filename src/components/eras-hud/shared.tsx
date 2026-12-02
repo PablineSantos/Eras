@@ -94,7 +94,7 @@ export function controlHints(config: EraConfig, mode: InputMode = 'keyboard'): C
   if (config.allowWindowDrag) hints.push({ keys: mode === 'touch' ? 'Toque' : 'Mouse', action: 'arrasta janelas' });
   if (config.id === EraId.WIN95_1995) hints.push({ keys: mode === 'touch' ? 'Toque' : 'Mouse', action: 'fecha pop-ups' });
   if (config.passThroughCodeComments) hints.push({ keys: '//', action: 'atravesse comentários' });
-  hints.push({ keys: isPad ? L.eras : '1…0', action: 'eras' });
+  hints.push({ keys: isPad ? L.eras : '1…0 -', action: 'eras' });
   return hints;
 }
 

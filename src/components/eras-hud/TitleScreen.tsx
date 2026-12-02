@@ -6,39 +6,8 @@ import { ALL_ERAS } from '../../core/types';
 import { ERA_CONFIGS } from '../../core/EraManager';
 import { ERA_ACCENTS } from './shared';
 import { useInputMode } from './hooks';
-import { Blink, CrtOverlay, EraStripe, GameMenu, KeyCap, LayeredTitle, PerspectiveGrid, PixelPanel } from './screenKit';
-
-const CONTROLS: [string, string][] = [
-  ['← →', 'mover'],
-  ['Espaço', 'pular'],
-  ['1 … 0', 'viajar entre eras'],
-  ['X / K / Shift', 'dash (2013+)'],
-  ['Shift', 'bullet time (1999)'],
-  ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
-  ['Esc / P', 'pausar'],
-];
-
-const TOUCH_CONTROLS: [string, string][] = [
-  ['Direcional', 'mover (8 direções)'],
-  ['A', 'pular'],
-  ['B', 'dash (2013+)'],
-  ['BT', 'bullet time (1999)'],
-  ['Barra de eras', 'viajar entre eras'],
-  ['Toque', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
-  ['⏸', 'pausar'],
-  ['📖', 'museu'],
-];
-
-const PAD_CONTROLS: [string, string][] = [
-  ['Analógico / D-pad', 'mover'],
-  ['A', 'pular / confirmar'],
-  ['LB / RB', 'viajar entre eras'],
-  ['B / X / RT', 'dash (2013+)'],
-  ['LT', 'bullet time (1999)'],
-  ['Mouse', 'arrastar janelas (1984) / fechar pop-ups (1995)'],
-  ['START', 'pausar'],
-  ['SELECT', 'museu'],
-];
+import { Blink, CrtOverlay, EraStripe, GameMenu, LayeredTitle, PerspectiveGrid } from './screenKit';
+import { HowToPlayPanel } from './HowToPlay';
 
 const ACCENT = '#10B981';
 
@@ -117,32 +86,23 @@ export default function TitleScreen() {
   const mode = useInputMode();
   const isPad = mode === 'gamepad';
   const isTouch = mode === 'touch';
-  const [showControls, setShowControls] = useState(false);
+  /** 'start': "Como jogar" antes de começar (com COMEÇAR); 'help': só leitura (com VOLTAR). */
+  const [howTo, setHowTo] = useState<null | 'start' | 'help'>(null);
+  const showControls = howTo !== null;
 
-  const items = useMemo(
-    () =>
-      showControls
-        ? [
-            {
-              label: 'VOLTAR',
-              onSelect: () => {
-                EventBus.emit('PLAY_SFX', { sound: 'click' });
-                setShowControls(false);
-              },
-            },
-          ]
-        : [
-            { label: 'INICIAR JORNADA', onSelect: startGame },
-            {
-              label: 'CONTROLES',
-              onSelect: () => {
-                EventBus.emit('PLAY_SFX', { sound: 'click' });
-                setShowControls(true);
-              },
-            },
-          ],
-    [showControls],
-  );
+  const items = useMemo(() => {
+    const open = (m: 'start' | 'help') => () => {
+      EventBus.emit('PLAY_SFX', { sound: 'click' });
+      setHowTo(m);
+    };
+    const back = { label: 'VOLTAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setHowTo(null); } };
+    if (howTo === 'start') return [{ label: 'COMEÇAR', onSelect: startGame }, back];
+    if (howTo === 'help') return [back];
+    return [
+      { label: 'INICIAR JORNADA', onSelect: open('start') },
+      { label: 'COMO JOGAR', onSelect: open('help') },
+    ];
+  }, [howTo]);
 
   return (
     <motion.div
@@ -198,17 +158,7 @@ export default function TitleScreen() {
                 exit={{ opacity: 0 }}
                 className="mb-3"
               >
-                <PixelPanel accent="#6366F1">
-                  <div className="mb-3 font-pixel text-[11px] text-indigo-200">CONTROLES</div>
-                  <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 text-left font-terminal text-[19px] leading-tight sm:grid-cols-2">
-                    {(isTouch ? TOUCH_CONTROLS : isPad ? PAD_CONTROLS : CONTROLS).map(([k, a]) => (
-                      <li key={k} className="flex items-center gap-3 text-slate-300">
-                        <KeyCap>{k}</KeyCap>
-                        {a}
-                      </li>
-                    ))}
-                  </ul>
-                </PixelPanel>
+                <HowToPlayPanel mode={mode} />
               </motion.div>
             )}
           </AnimatePresence>
