@@ -183,6 +183,10 @@ export const UI_SCALE_MODE: UiScaleMode = (() => {
   if (typeof window === 'undefined') return 'zoom';
   const forced = new URLSearchParams(window.location.search).get('escala');
   if (forced === 'zoom' || forced === 'transform') return forced;
+  // iPhone/iPad: o Safari aceita `zoom`, mas em vez de reduzir o conteúdo ele aumenta a caixa
+  // (medido no aparelho: zoom 0,43 → camada de 1979px numa tela de 852px, texto no tamanho cheio).
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) return 'transform';
   return typeof CSS !== 'undefined' && CSS.supports('zoom', '0.5') ? 'zoom' : 'transform';
 })();
 
