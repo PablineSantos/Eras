@@ -65,8 +65,20 @@ export function DevWarpPanel() {
 
   if (!open) {
     return (
-      <div className="pointer-events-none absolute left-2 top-2 font-pixel text-[7px] text-slate-500/80">
-        [F2] TESTE <span className="font-mono text-[10px] text-amber-300">{scaleDebug}</span>
+      <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-2">
+        {/* Celular não tem F2: o rótulo é um botão que abre o mesmo painel. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Abrir painel de teste (fases)"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => setOpen(true)}
+          className="pointer-events-auto px-2 py-1 font-pixel text-[9px] text-slate-300 outline-none"
+          style={{ background: 'rgba(7,8,13,.7)', boxShadow: 'inset 0 0 0 1px #FACC1599' }}
+        >
+          [F2] TESTE · FASES
+        </button>
+        <span className="font-mono text-[10px] text-amber-300">{scaleDebug}</span>
       </div>
     );
   }
@@ -81,7 +93,17 @@ export function DevWarpPanel() {
     >
       <div className="mb-1.5 flex items-center justify-between font-pixel text-[8px] text-[#FACC15]">
         <span>MODO TESTE · FASES</span>
-        <span className="text-slate-500">[F2]</span>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Fechar painel de teste"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => setOpen(false)}
+          className="px-2 py-1 text-slate-300 outline-none"
+          style={{ boxShadow: 'inset 0 0 0 1px #FACC1566' }}
+        >
+          ✕ [F2]
+        </button>
       </div>
       {disabled && <div className="mb-1 font-terminal text-[15px] text-slate-400">Reinicie a partida para usar.</div>}
       <div className="flex flex-col gap-1">
@@ -92,7 +114,10 @@ export function DevWarpPanel() {
             tabIndex={-1}
             disabled={disabled}
             onPointerDown={(e) => e.preventDefault()}
-            onClick={() => warpTo(w)}
+            onClick={() => {
+              warpTo(w);
+              setOpen(false); // libera a tela (no celular o painel cobre a fase)
+            }}
             className="flex items-center gap-2 px-2 py-1 text-left outline-none hover:bg-white/10 disabled:opacity-40"
             style={{ boxShadow: `inset 0 0 0 1px ${ERA_ACCENTS[w.era]}66` }}
           >
