@@ -193,6 +193,9 @@ export const HAZARDS: readonly HazardDef[] = [
   { x: TOWER.x2 - 16, y: 480, w: 16, h: TOWER.floorY - 480, dir: 'left' },
   // Face esquerda da câmara do núcleo: impede contornar o abismo de vidro com wall-jump por baixo.
   { x: GLASS_GAP.x2 - 16, y: GLASS_GAP.floorY + 16, w: 16, h: GROUND_Y - GLASS_GAP.floorY - 16, dir: 'left' },
+  // Abismo de vidro fechado por espinhos: face direita da borda e o fundo. Cair ali volta ao checkpoint da borda.
+  { x: GLASS_GAP.x1, y: GLASS_GAP.floorY + 16, w: 16, h: GROUND_Y - GLASS_GAP.floorY - 32, dir: 'right' },
+  { x: GLASS_GAP.x1 + 16, y: GROUND_Y - 16, w: GLASS_GAP.x2 - GLASS_GAP.x1 - 32, h: 16, dir: 'up' },
 ];
 
 /** Lasers verticais (piso→teto do corredor). Desligado 0.14s: passar exige ≥0.15s a 240px/s. Com Bullet Time (0.4x) → 0.35s. */
