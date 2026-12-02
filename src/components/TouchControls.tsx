@@ -68,6 +68,45 @@ function dirsFor(dx: number, dy: number): Set<Dir> {
   return out;
 }
 
+/**
+ * Rede de segurança para controles "presos" (dedo solto fora do controle no iPhone):
+ * solta o controle se o dedo sair em qualquer lugar da tela, se não houver mais nenhum dedo
+ * na tela, se o jogo pausar (cartão/menu) ou se o navegador perder o foco.
+ */
+function useReleaseGuard(pointer: { current: number | null }, release: () => void): void {
+  const rel = useRef(release);
+  rel.current = release;
+  useEffect(() => {
+    const onPointerEnd = (e: PointerEvent) => {
+      if (pointer.current !== null && e.pointerId === pointer.current) rel.current();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (pointer.current !== null && e.touches.length === 0) rel.current();
+    };
+    const onLost = () => {
+      if (pointer.current !== null) rel.current();
+    };
+    const offState = EventBus.on('GAME_STATE_CHANGED', ({ state }) => {
+      if (state !== 'playing') onLost();
+    });
+    window.addEventListener('pointerup', onPointerEnd, true);
+    window.addEventListener('pointercancel', onPointerEnd, true);
+    window.addEventListener('touchend', onTouchEnd, true);
+    window.addEventListener('touchcancel', onTouchEnd, true);
+    window.addEventListener('blur', onLost);
+    document.addEventListener('visibilitychange', onLost);
+    return () => {
+      offState();
+      window.removeEventListener('pointerup', onPointerEnd, true);
+      window.removeEventListener('pointercancel', onPointerEnd, true);
+      window.removeEventListener('touchend', onTouchEnd, true);
+      window.removeEventListener('touchcancel', onTouchEnd, true);
+      window.removeEventListener('blur', onLost);
+      document.removeEventListener('visibilitychange', onLost);
+    };
+  }, [pointer]);
+}
+
 function Stick({ accent }: { accent: string }) {
   const base = useRef<HTMLDivElement>(null);
   const pointer = useRef<number | null>(null);
@@ -95,12 +134,16 @@ function Stick({ accent }: { accent: string }) {
     apply(dirsFor(dx, dy));
   };
 
-  const end = (e: ReactPointerEvent) => {
-    if (e.pointerId !== pointer.current) return;
+  const releaseStick = () => {
     pointer.current = null;
     setKnob({ x: 0, y: 0 });
     apply(new Set());
   };
+  const end = (e: ReactPointerEvent) => {
+    if (e.pointerId !== pointer.current) return;
+    releaseStick();
+  };
+  useReleaseGuard(pointer, releaseStick);
 
   useEffect(() => () => apply(new Set()), []);
 
@@ -247,6 +290,7 @@ function ActionButton({ label, action, size, accent }: { label: string; action: 
     virtualKey(action, false);
   };
   useEffect(() => release, []);
+  useReleaseGuard(pointer, release);
   return (
     <button
       type="button"
