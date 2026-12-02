@@ -1,3 +1,4 @@
+import { bindNativeViewportScale } from './core/IosViewport';
 import { useEffect, useRef } from 'react';
 import type Phaser from 'phaser';
 import { EraManager } from './core/EraManager';
@@ -48,6 +49,8 @@ export default function App() {
     const unbindKeys = EraManager.bindKeyboard();
     const unbindGamepad = bindGamepad();
     const unbindInputMode = bindInputModeTracking();
+    // iPhone/iPad: o Safari reduz a página inteira (meta viewport) — sem camadas extras de escala.
+    const unbindViewport = bindNativeViewportScale();
     EraManager.broadcastInitial();
 
     // AudioContext só pode iniciar após um gesto do usuário. O GamepadBridge despacha
@@ -60,6 +63,7 @@ export default function App() {
       unbindKeys();
       unbindGamepad();
       unbindInputMode();
+      unbindViewport();
       stopAchievements();
       window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);

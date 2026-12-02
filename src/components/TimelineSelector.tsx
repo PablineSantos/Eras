@@ -57,7 +57,7 @@ export function TimelineSelector() {
       className="eras-timeline-zoom relative h-[84px] select-none bg-[#07080D]"
       style={{
         boxShadow: `0 -1px 24px ${accent}22`,
-        ...(UI_SCALE_MODE === 'zoom' ? { zoom: k } : { width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }),
+        ...(UI_SCALE_MODE === 'nativa' ? {} : UI_SCALE_MODE === 'zoom' ? { zoom: k } : { width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' }),
       }}
     >
       {/* Scanlines discretas */}

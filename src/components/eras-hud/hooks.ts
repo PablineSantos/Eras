@@ -1,3 +1,4 @@
+import { useNativeViewportScale } from '../../core/IosViewport';
 import { useEffect, useRef, useState } from 'react';
 import { EventBus } from '../../core/EventBus';
 import { EraManager } from '../../core/EraManager';
@@ -131,11 +132,17 @@ export function useInputMode(): InputMode {
 
 /** Celular deitado: tela baixa + toque. Troca o HUD temático pela faixa compacta. */
 const COMPACT_QUERY = '(max-height: 520px) and (pointer: coarse)';
+/** Celular (tela física baixa + toque). Usa screen.*: no iPhone o viewport é virtual (720 de altura). */
+function isCompact(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia(COMPACT_QUERY).matches) return true;
+  return window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 520;
+}
 export function useCompactHud(): boolean {
-  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia(COMPACT_QUERY).matches);
+  const [compact, setCompact] = useState(isCompact);
   useEffect(() => {
     const mq = window.matchMedia(COMPACT_QUERY);
-    const on = () => setCompact(mq.matches);
+    const on = () => setCompact(isCompact());
     on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
@@ -150,6 +157,7 @@ export function useCompactHud(): boolean {
  */
 export function computeUiScale(): number {
   if (typeof window === 'undefined') return 1;
+  if (UI_SCALE_MODE === 'nativa') return 1; // o Safari já reduziu a página inteira
   const vv = window.visualViewport;
   const w = vv?.width ?? window.innerWidth;
   const h = vv?.height ?? window.innerHeight;
@@ -178,25 +186,26 @@ export function useUiScale(): number {
  * uma camada gráfica enorme e o Safari derrubava a página por falta de memória.
  * Teste/comparação: ?escala=transform ou ?escala=zoom na URL.
  */
-export type UiScaleMode = 'zoom' | 'transform';
+export type UiScaleMode = 'zoom' | 'transform' | 'nativa';
 export const UI_SCALE_MODE: UiScaleMode = (() => {
   if (typeof window === 'undefined') return 'zoom';
   const forced = new URLSearchParams(window.location.search).get('escala');
   if (forced === 'zoom' || forced === 'transform') return forced;
-  // iPhone/iPad: o Safari aceita `zoom`, mas em vez de reduzir o conteúdo ele aumenta a caixa
-  // (medido no aparelho: zoom 0,43 → camada de 1979px numa tela de 852px, texto no tamanho cheio).
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) return 'transform';
+  // iPhone/iPad: `zoom` não reduz (aumenta a caixa) e `transform` estoura a memória do Safari.
+  // Lá quem reduz é o próprio Safari via meta viewport (src/core/IosViewport.ts).
+  if (useNativeViewportScale()) return 'nativa';
   return typeof CSS !== 'undefined' && CSS.supports('zoom', '0.5') ? 'zoom' : 'transform';
 })();
 
 /** Estilo da camada escalada (k) e da camada que desfaz a escala (janelas em px reais do canvas). */
 export function scaledLayerStyle(k: number): import('react').CSSProperties {
+  if (UI_SCALE_MODE === 'nativa') return { width: '100%', height: '100%' };
   return UI_SCALE_MODE === 'zoom'
     ? { width: '100%', height: '100%', zoom: k }
     : { width: `${100 / k}%`, height: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: '0 0' };
 }
 export function unscaledLayerStyle(k: number): import('react').CSSProperties {
+  if (UI_SCALE_MODE === 'nativa') return { width: '100%', height: '100%' };
   return UI_SCALE_MODE === 'zoom'
     ? { width: '100%', height: '100%', zoom: 1 / k }
     : { width: `${100 * k}%`, height: `${100 * k}%`, transform: `scale(${1 / k})`, transformOrigin: '0 0' };
