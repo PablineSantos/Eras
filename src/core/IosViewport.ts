@@ -42,6 +42,8 @@ function apply(meta: HTMLMetaElement): void {
   }
   const virtualWidth = Math.round((w / h) * VIRTUAL_HEIGHT);
   meta.content = `width=${virtualWidth}, user-scalable=no, viewport-fit=cover`;
+  // O Safari refaz o layout depois de alguns quadros: avisa quem mede a tela (Phaser, HUD) mais de uma vez.
+  for (const ms of [50, 300, 1000]) window.setTimeout(() => window.dispatchEvent(new Event('resize')), ms);
 }
 
 /** Liga a escala nativa (idempotente). Retorna cleanup. */

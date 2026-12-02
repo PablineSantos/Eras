@@ -31,7 +31,24 @@ function PhaserGame() {
     // de resize que o Phaser escuta, e o canvas ficava pequeno. Reajusta a cada mudança.
     const observer = new ResizeObserver(() => game?.scale.refresh());
     if (containerRef.current) observer.observe(containerRef.current);
+    // iPhone: a escala da página muda via meta viewport (IosViewport) e o Safari nem sempre avisa
+    // o ResizeObserver — o canvas ficava no tamanho antigo, pequeno no meio da tela.
+    // Rede de segurança: se o canvas não encosta em nenhuma borda do container (modo FIT), reajusta.
+    const fit = () => {
+      const box = containerRef.current?.getBoundingClientRect();
+      const cv = containerRef.current?.querySelector('canvas')?.getBoundingClientRect();
+      if (!game || !box || !cv || box.width === 0) return;
+      const fillsWidth = Math.abs(cv.width - box.width) < 2;
+      const fillsHeight = Math.abs(cv.height - box.height) < 2;
+      if (!fillsWidth && !fillsHeight) game.scale.refresh();
+    };
+    const fitInterval = window.setInterval(fit, 1000);
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
     return () => {
+      window.clearInterval(fitInterval);
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', fit);
       observer.disconnect();
       cancelled = true;
       if (game) destroyPhaserGame(game);
