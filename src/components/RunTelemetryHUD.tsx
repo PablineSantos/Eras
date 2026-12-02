@@ -39,7 +39,7 @@ export function formatTip(text: string, mode: InputMode): string {
       const era = ALL_ERAS.find((e) => ERA_CONFIGS[e].year === Number(year));
       const key = era === undefined ? null : eraHotkey(era);
       if (kb) return key ? `tecla ${key}` : 'clique na barra de eras';
-      return mode === 'touch' ? 'toque na barra de eras' : `${PAD.eras} ou barra de eras`;
+      return mode === 'touch' ? 'deslize o dedo para o lado' : `${PAD.eras} ou barra de eras`;
     });
 }
 
