@@ -74,7 +74,9 @@ function Stick({ accent }: { accent: string }) {
   const held = useRef<Set<Dir>>(new Set());
   const [knob, setKnob] = useState({ x: 0, y: 0 });
 
-  const apply = (next: Set<Dir>) => {
+  const apply = (raw: Set<Dir>) => {
+    // "Para cima" vira a seta ↑, que também é tecla de pulo: no toque só o botão A pula.
+    const next = new Set<Dir>([...raw].filter((d) => d !== 'up'));
     for (const d of held.current) if (!next.has(d)) virtualKey(d, false);
     for (const d of next) if (!held.current.has(d)) virtualKey(d, true);
     held.current = next;
@@ -146,6 +148,10 @@ function Stick({ accent }: { accent: string }) {
  * ◀ ▶ trocam para a era liberada anterior/seguinte; tocar num ano vai direto para ela.
  * (Substitui o gesto de deslizar, que não funcionava de forma confiável no iPhone.)
  */
+/** Recorte de cantos chanfrados, igual ao da linha do tempo do PC. */
+const CARD_NOTCH =
+  'polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)';
+
 function TouchEraBar({ accent }: { accent: string }) {
   const config = useEraConfig();
   const unlocked = useUnlockedEras();
@@ -167,8 +173,8 @@ function TouchEraBar({ accent }: { accent: string }) {
         e.preventDefault();
         cycleEra(dir);
       }}
-      className="pointer-events-auto flex h-[64px] w-[64px] shrink-0 items-center justify-center"
-      style={{ background: 'rgba(7,8,13,.82)', boxShadow: `inset 0 0 0 3px ${accent}` }}
+      className="pointer-events-auto flex h-[72px] w-[64px] shrink-0 items-center justify-center"
+      style={{ clipPath: CARD_NOTCH, background: 'rgba(14,16,25,.92)', boxShadow: `inset 0 0 0 3px ${accent}` }}
     >
       {dir < 0 ? <ChevronLeft size={40} color={accent} /> : <ChevronRight size={40} color={accent} />}
     </button>
@@ -192,15 +198,36 @@ function TouchEraBar({ accent }: { accent: string }) {
                 e.preventDefault();
                 if (open) go(c.id);
               }}
-              className="flex h-[64px] min-w-[96px] shrink-0 items-center justify-center gap-1 font-pixel text-[20px]"
+              // Mesmo "cartucho" da linha do tempo do PC (TimelineSelector), em versão compacta:
+              // faixa colorida no topo, ano em pixel, nome da era (ou ??????), cadeado se bloqueada.
+              className="relative flex h-[72px] w-[150px] shrink-0 flex-col justify-center px-2.5 text-left"
               style={{
-                background: on ? a : 'rgba(7,8,13,.82)',
-                color: on ? '#07080D' : open ? '#E2E8F0' : '#475569',
-                boxShadow: `inset 0 0 0 2px ${open ? a : '#1E293B'}`,
+                clipPath: CARD_NOTCH,
+                background: on
+                  ? `linear-gradient(180deg, ${a}40, ${a}12)`
+                  : open
+                    ? 'rgba(14,16,25,.92)'
+                    : 'repeating-linear-gradient(135deg, rgba(10,11,17,.92) 0 6px, rgba(13,15,22,.92) 6px 12px)',
+                boxShadow: on ? `inset 0 0 0 3px ${a}, inset 0 -5px 0 ${a}66` : `inset 0 0 0 1px rgba(255,255,255,${open ? 0.1 : 0.05})`,
               }}
             >
-              {!open && <Lock size={16} />}
-              {c.year}
+              <span className="absolute inset-x-0 top-0 h-[4px]" style={{ background: a, opacity: open ? 0.95 : 0.2 }} />
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="font-pixel text-[20px] leading-none"
+                  style={{ color: on ? a : open ? '#E2E8F0' : '#475569', textShadow: on ? `0 0 10px ${a}AA, 2px 2px 0 #000` : '2px 2px 0 #000' }}
+                >
+                  {c.year}
+                </span>
+                {on && <span className="ml-auto font-pixel text-[12px]" style={{ color: a }}>◀</span>}
+                {!open && <Lock size={15} className="ml-auto text-slate-600" />}
+              </span>
+              <span
+                className="mt-1.5 truncate font-terminal text-[20px] leading-none"
+                style={{ color: on ? '#F8FAFC' : open ? '#CBD5E1' : '#475569' }}
+              >
+                {open ? c.name : '??????'}
+              </span>
             </button>
           );
         })}
