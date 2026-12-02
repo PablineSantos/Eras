@@ -8,17 +8,6 @@ import { MainLevelScene } from './scenes/MainLevelScene';
  * A cena cancela todas as suas inscrições do EventBus em SHUTDOWN/DESTROY,
  * então `destroyPhaserGame` é seguro sob StrictMode (monta/desmonta/monta).
  */
-/**
- * Celular deitado (toque + tela física baixa): a tela é bem mais larga que 16:9.
- * Em vez de faixas pretas, o jogo "expande" a largura e mostra mais da fase para os lados
- * (altura fixa em GAME_HEIGHT). No computador continua FIT 16:9, como a fase foi desenhada.
- */
-export function useWideGameView(): boolean {
-  if (typeof window === 'undefined') return false;
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  return coarse && Math.min(screen.width, screen.height) <= 520;
-}
-
 export function createPhaserGame(parent: HTMLElement): Phaser.Game {
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -28,7 +17,9 @@ export function createPhaserGame(parent: HTMLElement): Phaser.Game {
     transparent: false,
     backgroundColor: ERA_CONFIGS[EraManager.getCurrentEra()].palette.background,
     scale: {
-      mode: useWideGameView() ? Phaser.Scale.EXPAND : Phaser.Scale.FIT,
+      // FIT 16:9 em todas as telas (no celular sobram faixas pretas dos lados — preferido ao EXPAND,
+      // que mostrava mais da fase mas deixava o analógico e o A por cima do cenário).
+      mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     physics: {
