@@ -13,6 +13,10 @@ body { font-family: 'Poppins', system-ui, sans-serif; user-select: none; }
 canvas { image-rendering: pixelated; display: block; }
 
 /* Telas de título / pausa / vitória */
+/* Cartão da era sugerida pela dica (barra de eras do toque): pulsa até o jogador trocar. */
+@keyframes eras-hint { 0%, 100% { filter: brightness(1); transform: translateY(0); } 50% { filter: brightness(1.8); transform: translateY(-6px); } }
+.eras-hint { animation: eras-hint 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .eras-hint { animation: none; filter: brightness(1.5); } }
 @keyframes eras-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 .eras-blink { animation: eras-blink 1.1s steps(1) infinite; }
 @keyframes eras-cursor { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }

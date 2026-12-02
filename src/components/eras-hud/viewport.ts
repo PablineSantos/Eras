@@ -14,6 +14,9 @@ export interface CanvasBox {
   /** Posição em coordenadas de cliente (para eventos de ponteiro). */
   clientLeft: number;
   clientTop: number;
+  /** Tamanho do jogo em px de mundo (960×540 no FIT; mais largo no EXPAND do celular). */
+  gameWidth: number;
+  gameHeight: number;
 }
 
 export interface ViewportState {
@@ -57,7 +60,9 @@ function sameBox(a: CanvasBox | null, b: CanvasBox | null): boolean {
     a.width === b.width &&
     a.height === b.height &&
     a.clientLeft === b.clientLeft &&
-    a.clientTop === b.clientTop
+    a.clientTop === b.clientTop &&
+    a.gameWidth === b.gameWidth &&
+    a.gameHeight === b.gameHeight
   );
 }
 
@@ -110,6 +115,8 @@ function start(): () => void {
           height: r.height,
           clientLeft: r.left,
           clientTop: r.top,
+          gameWidth: canvas.width || GAME_WIDTH,
+          gameHeight: canvas.height || GAME_HEIGHT,
         };
       }
     }
@@ -146,7 +153,7 @@ function start(): () => void {
 
 /** px CSS por px de mundo (zoom da câmera × escala do canvas). */
 export function worldToScreenScale(v: ViewportState = state): number {
-  return v.canvas ? (v.zoom * v.canvas.width) / GAME_WIDTH : 0;
+  return v.canvas ? (v.zoom * v.canvas.width) / v.canvas.gameWidth : 0;
 }
 
 /**
@@ -157,9 +164,9 @@ export function worldToScreenScale(v: ViewportState = state): number {
  */
 export function worldToCanvas(x: number, y: number, v: ViewportState = state): { x: number; y: number } | null {
   if (!v.canvas) return null;
-  const s = v.canvas.width / GAME_WIDTH;
-  const hw = GAME_WIDTH / 2;
-  const hh = GAME_HEIGHT / 2;
+  const s = v.canvas.width / v.canvas.gameWidth;
+  const hw = v.canvas.gameWidth / 2;
+  const hh = v.canvas.gameHeight / 2;
   return {
     x: ((x - v.scrollX - hw) * v.zoom + hw) * s,
     y: ((y - v.scrollY - hh) * v.zoom + hh) * s,
@@ -169,11 +176,11 @@ export function worldToCanvas(x: number, y: number, v: ViewportState = state): {
 /** Coordenadas de cliente (evento de ponteiro) → mundo. */
 export function clientToWorld(clientX: number, clientY: number, v: ViewportState = state): { x: number; y: number } | null {
   if (!v.canvas) return null;
-  const s = v.canvas.width / GAME_WIDTH;
+  const s = v.canvas.width / v.canvas.gameWidth;
   const gx = (clientX - v.canvas.clientLeft) / s;
   const gy = (clientY - v.canvas.clientTop) / s;
-  const hw = GAME_WIDTH / 2;
-  const hh = GAME_HEIGHT / 2;
+  const hw = v.canvas.gameWidth / 2;
+  const hh = v.canvas.gameHeight / 2;
   return {
     x: (gx - hw) / v.zoom + hw + v.scrollX,
     y: (gy - hh) / v.zoom + hh + v.scrollY,
@@ -182,11 +189,13 @@ export function clientToWorld(clientX: number, clientY: number, v: ViewportState
 
 /** Região do mundo visível na câmera. */
 export function visibleWorldRect(v: ViewportState = state): { x: number; y: number; width: number; height: number } {
-  const w = GAME_WIDTH / v.zoom;
-  const h = GAME_HEIGHT / v.zoom;
+  const gw = v.canvas?.gameWidth ?? GAME_WIDTH;
+  const gh = v.canvas?.gameHeight ?? GAME_HEIGHT;
+  const w = gw / v.zoom;
+  const h = gh / v.zoom;
   return {
-    x: v.scrollX + GAME_WIDTH / 2 - w / 2,
-    y: v.scrollY + GAME_HEIGHT / 2 - h / 2,
+    x: v.scrollX + gw / 2 - w / 2,
+    y: v.scrollY + gh / 2 - h / 2,
     width: w,
     height: h,
   };

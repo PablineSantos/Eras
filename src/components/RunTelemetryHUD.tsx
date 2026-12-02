@@ -65,6 +65,8 @@ interface Banner {
   kind: 'era' | 'callout' | 'tip';
   title: string;
   text: string;
+  /** Dica curta (celular): o cartão da era certa pisca na barra de eras. */
+  short?: string;
 }
 
 /** Long enough to read one sentence calmly; callouts only fire after the player uses a mechanic. */
@@ -131,7 +133,7 @@ export function RunTelemetryHUD() {
     const offCallout = EventBus.on('REFERENCE_CALLOUT', ({ era, title, explanation }) =>
       showBanner({ era, kind: 'callout', title, text: explanation }),
     );
-    const offTip = EventBus.on('TUTORIAL_TIP', ({ era, title, text }) => showBanner({ era, kind: 'tip', title, text }));
+    const offTip = EventBus.on('TUTORIAL_TIP', ({ era, title, text, short }) => showBanner({ era, kind: 'tip', title, text, short }));
     return () => {
       offCallout();
       offTip();
@@ -237,8 +239,15 @@ export function RunTelemetryHUD() {
                 style={{ background: 'rgba(7,8,13,.78)', boxShadow: `inset 4px 0 0 ${bannerAccent}` }}
               >
                 <span className="line-clamp-2">
-                  <span className="font-bold" style={{ color: bannerAccent }}>{banner.title}</span>
-                  <span className="text-slate-300"> — {banner.kind === 'tip' ? formatTip(banner.text, mode) : banner.text}</span>
+                  {/* Mesmo rótulo do PC: diz se é dica de jogo ou referência histórica. */}
+                  <span className="mr-2 font-pixel text-[16px] uppercase" style={{ color: bannerAccent }}>
+                    {banner.kind === 'tip' ? 'Dica' : banner.kind === 'era' ? `Contexto · ${ERA_CONFIGS[banner.era]?.year ?? ''}` : 'Referência'}
+                  </span>
+                  <span className="font-bold text-white">{banner.title}</span>
+                  <span className="text-slate-300">
+                    {' — '}
+                    {banner.kind === 'tip' ? (banner.short ? formatTip(banner.short, mode) : formatTip(banner.text, mode)) : banner.text}
+                  </span>
                 </span>
               </motion.div>
             )}

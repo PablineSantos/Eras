@@ -291,6 +291,10 @@ export class MainLevelScene extends Phaser.Scene {
     this.eraRenderer = new EraVisualRenderer(this);
     this.eraRenderer.generateTextures();
     this.eraRenderer.applyEra(this.era);
+    // Modo EXPAND (celular deitado): a largura do jogo muda; camadas de fundo usam a largura da câmera.
+    const onResize = () => this.eraRenderer.applyEra(this.era);
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this);
     this.events.once(Phaser.Scenes.Events.DESTROY, this.cleanup, this);
@@ -766,7 +770,7 @@ export class MainLevelScene extends Phaser.Scene {
       if (this.tipsShown.has(tip.id)) continue;
       if (cx < tip.x || cx > tip.x + tip.w || cy < tip.y || cy > tip.y + tip.h) continue;
       this.tipsShown.add(tip.id);
-      EventBus.emit('TUTORIAL_TIP', { id: tip.id, era: tip.era, title: tip.title, text: tip.text });
+      EventBus.emit('TUTORIAL_TIP', { id: tip.id, era: tip.era, title: tip.title, text: tip.text, short: tip.short });
     }
   }
 

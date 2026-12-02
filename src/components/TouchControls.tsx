@@ -199,10 +199,29 @@ function TouchEraBar({ accent }: { accent: string }) {
   const config = useEraConfig();
   const unlocked = useUnlockedEras();
   const strip = useRef<HTMLDivElement>(null);
-  // Mantém a era atual visível na faixa (ela rola na horizontal se não couber).
+  // Era sugerida pela dica do obstáculo: o cartão dela pisca até o jogador trocar (ou 15 s).
+  const [hint, setHint] = useState<number | null>(null);
+  useEffect(
+    () =>
+      EventBus.on('TUTORIAL_TIP', ({ era }) => {
+        if (era !== EraManager.getCurrentEra()) setHint(era);
+      }),
+    [],
+  );
   useEffect(() => {
-    strip.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [config.id]);
+    if (hint === null) return;
+    if (hint === config.id) {
+      setHint(null);
+      return;
+    }
+    const id = window.setTimeout(() => setHint(null), 15000);
+    return () => window.clearTimeout(id);
+  }, [hint, config.id]);
+  // Mantém visível a era sugerida (ou a atual) na faixa, que rola na horizontal se não couber.
+  useEffect(() => {
+    const target = strip.current?.querySelector(hint !== null ? '[data-hint]' : '[data-current]');
+    target?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [config.id, hint]);
   const go = (id: number) => {
     if (id === config.id) return;
     EventBus.emit('PLAY_SFX', { sound: 'click' });
@@ -235,6 +254,7 @@ function TouchEraBar({ accent }: { accent: string }) {
               key={c.id}
               type="button"
               data-current={on ? '' : undefined}
+              data-hint={c.id === hint ? '' : undefined}
               disabled={!open}
               aria-label={open ? `Ir para ${c.year}` : `${c.year} bloqueada`}
               onPointerDown={(e) => {
@@ -243,7 +263,7 @@ function TouchEraBar({ accent }: { accent: string }) {
               }}
               // Mesmo "cartucho" da linha do tempo do PC (TimelineSelector), em versão compacta:
               // faixa colorida no topo, ano em pixel, nome da era (ou ??????), cadeado se bloqueada.
-              className="relative flex h-[72px] w-[150px] shrink-0 flex-col justify-center px-2.5 text-left"
+              className={`relative flex h-[72px] w-[150px] shrink-0 flex-col justify-center px-2.5 text-left ${c.id === hint ? 'eras-hint' : ''}`}
               style={{
                 clipPath: CARD_NOTCH,
                 background: on
@@ -251,7 +271,11 @@ function TouchEraBar({ accent }: { accent: string }) {
                   : open
                     ? 'rgba(14,16,25,.92)'
                     : 'repeating-linear-gradient(135deg, rgba(10,11,17,.92) 0 6px, rgba(13,15,22,.92) 6px 12px)',
-                boxShadow: on ? `inset 0 0 0 3px ${a}, inset 0 -5px 0 ${a}66` : `inset 0 0 0 1px rgba(255,255,255,${open ? 0.1 : 0.05})`,
+                boxShadow: on
+                  ? `inset 0 0 0 3px ${a}, inset 0 -5px 0 ${a}66`
+                  : c.id === hint
+                    ? `inset 0 0 0 3px ${a}, 0 0 18px ${a}`
+                    : `inset 0 0 0 1px rgba(255,255,255,${open ? 0.1 : 0.05})`,
               }}
             >
               <span className="absolute inset-x-0 top-0 h-[4px]" style={{ background: a, opacity: open ? 0.95 : 0.2 }} />
