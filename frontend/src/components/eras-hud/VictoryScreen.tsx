@@ -156,7 +156,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           </div>
 
           {/* Slots de artefato */}
-          <div className="mt-4 grid grid-cols-5 gap-2 md:grid-cols-10 md:gap-1.5">
+          <div className="mt-4 grid grid-cols-7 gap-1.5 md:grid-cols-[repeat(14,minmax(0,1fr))] md:gap-1">
             {ARTIFACT_ORDER.map((id, i) => {
               const on = hasArtifact(stats, id);
               return (
@@ -172,7 +172,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.9 + i * 0.08 }}
                 >
-                  <ArtifactIcon id={id} size={22} className={on ? 'text-emerald-300' : 'text-slate-700'} />
+                  <ArtifactIcon id={id} size={18} className={on ? 'text-emerald-300' : 'text-slate-700'} />
                 </motion.div>
               );
             })}

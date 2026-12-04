@@ -5,7 +5,7 @@ import { BookOpen, Trophy } from 'lucide-react';
 import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
 import { ERA_CONFIGS } from '../../core/EraManager';
-import { ERA_ACCENTS } from './shared';
+import { ARTIFACT_TOTAL, ERA_ACCENTS } from './shared';
 import { useInputMode } from './hooks';
 import { Blink, CrtOverlay, EraStripe, GameMenu, LayeredTitle, PerspectiveGrid } from './screenKit';
 import { HowToPlayPanel } from './HowToPlay';
@@ -247,7 +247,7 @@ export default function TitleScreen() {
           <div className="mt-6 font-pixel text-[10px] text-slate-300">
             <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
           </div>
-          <div className="mt-3 font-terminal text-[18px] text-slate-500">11 eras · 10 artefatos · mais de 130 anos de interfaces</div>
+          <div className="mt-3 font-terminal text-[18px] text-slate-500">11 eras · {ARTIFACT_TOTAL} artefatos · mais de 130 anos de interfaces</div>
         </div>
       )}
 

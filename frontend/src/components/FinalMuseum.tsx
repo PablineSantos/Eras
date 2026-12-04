@@ -14,7 +14,7 @@ import { ARTIFACTS, ERA_CONFIGS } from '../core/EraManager';
 import { ARTIFACT_LORE, ERA_LORE } from '../core/HistoricalCodex';
 import { REFERENCES, referencesFor } from '../core/References';
 import { ALL_ERAS, eraLoreId, type ArtifactId, type EraConfig, type EraId } from '../core/types';
-import { ERA_ACCENTS } from './eras-hud/shared';
+import { ARTIFACT_ORDER, ERA_ACCENTS } from './eras-hud/shared';
 import { ArtifactSprite } from './ArtifactSprite';
 
 /** Capturas reais da fase em cada era (src/assets/gallery/era-<ano>.webp), com o obstáculo e o artefato. */
@@ -28,13 +28,11 @@ const GOLD = '#C9A227';
 const WALL = '#14110D';
 
 /**
- * Colecionável de cada era = o artefato que o jogador pega ESTANDO nela (invenção daquele período),
- * isto é, o que libera a era seguinte. 2026 não tem: é o fim da jornada (o Núcleo).
+ * Colecionáveis de cada era = os artefatos que o jogador pega ESTANDO nela: o que libera a era seguinte
+ * e, em algumas, um marco brasileiro. 2026 não tem: é o fim da jornada (o Núcleo).
  */
-const ARTIFACT_OF_ERA = new Map<EraId, ArtifactId>(
-  Object.values(ARTIFACTS).flatMap((a) =>
-    a.unlocks.map((e) => [ALL_ERAS[ALL_ERAS.indexOf(e) - 1], a.id] as [EraId, ArtifactId]),
-  ),
+const ARTIFACTS_OF_ERA = new Map<EraId, ArtifactId[]>(
+  ALL_ERAS.map((era) => [era, ARTIFACT_ORDER.filter((id) => ARTIFACTS[id].era === era)]),
 );
 
 // ---------------------------------------------------------------------------
@@ -131,8 +129,8 @@ function EraScreen({ config }: { config: EraConfig }) {
 function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id: ArtifactId) => void }) {
   const config = ERA_CONFIGS[era];
   const lore = ERA_LORE[era];
-  const artifact = ARTIFACT_OF_ERA.get(era);
-  const art = artifact ? ARTIFACT_LORE[artifact] : null;
+  const ids = ARTIFACTS_OF_ERA.get(era) ?? [];
+  const names = ids.map((id) => ARTIFACT_LORE[id].name).join(' e ');
   const accent = ERA_ACCENTS[era];
   return (
     <motion.article
@@ -149,7 +147,7 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
             {ERA_PHOTOS[String(config.year)] ? (
               <img
                 src={ERA_PHOTOS[String(config.year)]}
-                alt={`A fase em ${config.year} (${config.name})${art ? `, com o artefato ${art.name}` : ''}`}
+                alt={`A fase em ${config.year} (${config.name})${names ? `, com ${names}` : ''}`}
                 className="block aspect-video w-full object-cover"
                 loading="lazy"
               />
@@ -173,24 +171,30 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
       </div>
 
       {/* Colecionável da era */}
-      {art && artifact ? (
-        <button
-          type="button"
-          onClick={() => onOpen(artifact)}
-          className="mt-2 flex w-full items-center gap-3 px-3 py-2 text-left outline-none transition hover:brightness-125 focus-visible:ring-2"
-          style={{ background: '#0B0D14', boxShadow: `inset 0 0 0 1px ${art.brazilian ? '#FFDF00' : accent}` }}
-          aria-label={`Ler a mensagem de ${art.name}`}
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center" style={{ background: `${accent}1F` }}>
-            <ArtifactSprite id={artifact} size={32} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold text-slate-100">{art.name}</span>
-            <span className="block text-[12px] text-slate-400">
-              {art.year} · {art.brazilian ? 'marco brasileiro · ' : ''}clique para ler
-            </span>
-          </span>
-        </button>
+      {ids.length ? (
+        ids.map((id) => {
+          const art = ARTIFACT_LORE[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onOpen(id)}
+              className="mt-2 flex w-full items-center gap-3 px-3 py-2 text-left outline-none transition hover:brightness-125 focus-visible:ring-2"
+              style={{ background: '#0B0D14', boxShadow: `inset 0 0 0 1px ${art.brazilian ? '#FFDF00' : accent}` }}
+              aria-label={`Ler a mensagem de ${art.name}`}
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center" style={{ background: `${accent}1F` }}>
+                <ArtifactSprite id={id} size={32} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-slate-100">{art.name}</span>
+                <span className="block text-[12px] text-slate-400">
+                  {art.year} · {art.brazilian ? 'marco brasileiro · ' : ''}clique para ler
+                </span>
+              </span>
+            </button>
+          );
+        })
       ) : (
         <div className="mt-2 w-full px-3 py-2 text-left text-[12px] text-slate-400" style={{ background: '#0B0D14' }}>
           Fim da jornada: aqui fica o Núcleo que restaura a linha do tempo.
@@ -207,7 +211,7 @@ function Frame({ era, index, onOpen }: { era: EraId; index: number; onOpen: (id:
 function ArtifactSheet({ id, onClose }: { id: ArtifactId; onClose: () => void }) {
   const lore = ARTIFACT_LORE[id];
   const refs = referencesFor(id);
-  const accent = lore.brazilian ? '#FFDF00' : ERA_ACCENTS[lore.unlockedEras[0]];
+  const accent = lore.brazilian ? '#FFDF00' : ERA_ACCENTS[lore.unlockedEras[0] ?? ARTIFACTS[id].era];
   return (
     <motion.div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
