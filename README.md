@@ -94,7 +94,7 @@ Ao pegar um artefato, um cartão conta a história dele. Tentar viajar para uma 
 - **Museu (tecla `M`):** fichas de cada era e artefato — o que foi, curiosidades, como virou mecânica — e conquistas.
 - **Galeria das Eras:** ao vencer, um museu com um quadro por era (captura real da fase), o que o jogador aprendeu e o colecionável daquela era, que reabre a mensagem completa ao clicar.
 - **Conquistas e colecionáveis:** lista completa em [docs/CONQUISTAS-E-COLETAVEIS.md](docs/CONQUISTAS-E-COLETAVEIS.md).
-- **Referências:** todas as fontes em estilo ABNT, em [src/core/References.ts](src/core/References.ts) e na aba *Referências* da galeria.
+- **Referências:** todas as fontes em estilo ABNT, em [src/core/References.ts](frontend/src/core/References.ts) e na aba *Referências* da galeria.
 
 ---
 
@@ -124,7 +124,7 @@ Analógico/D-pad move, `A` pula, `B`/`X`/`RT` dash, `LT` Bullet Time, `LB`/`RB` 
 
 Direcional à esquerda e botões `A` (pulo), `B` (dash) e `BT` (Bullet Time) à direita, dimensionados pelo tamanho físico da tela. Entre eles fica a **barra de eras** com `◀` `▶` e os anos — tocar num ano vai direto para a era. A faixa do topo mostra ano, moedas, artefatos, mortes e tempo, com os botões **Museu** e **Pausa**.
 
-No iPhone a página inteira é reduzida pelo próprio Safari (meta viewport, altura virtual de 720), o que evita o consumo de memória de escalas por CSS ([src/core/IosViewport.ts](src/core/IosViewport.ts)).
+No iPhone a página inteira é reduzida pelo próprio Safari (meta viewport, altura virtual de 720), o que evita o consumo de memória de escalas por CSS ([src/core/IosViewport.ts](frontend/src/core/IosViewport.ts)).
 
 ---
 
@@ -139,7 +139,7 @@ O jogo combina **Phaser 3** (mundo, física, renderização) com **React** (HUDs
                  └──────────┬───────────┘
                             │
                     ┌───────▼────────┐
-                    │    EventBus    │  (contrato em src/core/types.ts)
+                    │    EventBus    │  (contrato em frontend/src/core/types.ts)
                     └───┬────────┬───┘
                         │        │
      ┌──────────────────▼─┐    ┌─▼─────────────────────────┐
@@ -151,31 +151,45 @@ O jogo combina **Phaser 3** (mundo, física, renderização) com **React** (HUDs
 ```
 
 - **Janelas DOM viram colisores.** O React converte a posição de tela da janela em coordenadas do mundo e emite `WINDOWS_UPDATED`; a cena cria ou move um corpo físico estático no mesmo lugar.
-- **Gráficos procedurais.** As texturas de todas as eras e os sprites dos artefatos são gerados em código (`src/game/pipelines/`). As únicas imagens em arquivo são as capturas da Galeria das Eras (`src/assets/gallery/`).
+- **Gráficos procedurais.** As texturas de todas as eras e os sprites dos artefatos são gerados em código (`frontend/src/game/pipelines/`). As únicas imagens em arquivo são as capturas da Galeria das Eras (`frontend/src/assets/gallery/`).
 - **Som sintetizado.** Cada era tem seu timbre, gerado com Web Audio (`SoundSynthesizer.ts`).
 
 ### Estrutura
 
 ```
-src/
-  core/        contrato (types), EventBus, EraManager, HistoricalCodex (textos do museu),
-               References (fontes), conquistas, som, entrada (teclado/controle/toque)
-  game/        Phaser: cena, jogador, layout da fase, renderização por era
-  components/  React: HUDs por era, janelas do SO, linha do tempo, telas, museu, Galeria das Eras
-  assets/      capturas da fase usadas na Galeria das Eras
+frontend/      o jogo (Vite + React + Phaser)
+  src/
+    core/       contrato (types), EventBus, EraManager, HistoricalCodex (textos do museu),
+                References (fontes), conquistas, som, entrada (teclado/controle/toque)
+    game/       Phaser: cena, jogador, layout da fase, renderização por era
+    components/ React: HUDs por era, janelas do SO, linha do tempo, telas, museu, Galeria das Eras
+    assets/     capturas da fase usadas na Galeria das Eras
+backend/       API — repositório separado, não versionado aqui
+docs/          conceito, conquistas e colecionáveis
 ```
 
-O layout da fase inteira (plataformas, perigos, lasers, artefatos, checkpoints, placas e dicas do tutorial) está em `src/game/level/LevelLayout.ts`.
+O layout da fase inteira (plataformas, perigos, lasers, artefatos, checkpoints, placas e dicas do tutorial) está em `frontend/src/game/level/LevelLayout.ts`.
 
 ---
 
 ## Como rodar
 
 ```bash
+cd frontend
 npm install
 npm run dev        # http://localhost:5173 (também exposto na rede local para testar no celular)
 npm run build      # typecheck + build de produção em dist/
 ```
+
+Na raiz também funcionam `npm run dev`, `npm run build` e `npm run typecheck`: são atalhos que rodam dentro de `frontend/`.
+
+O backend fica num repositório próprio. Para tê-lo ao lado do jogo:
+
+```bash
+git clone https://github.com/hatusgts/backend_pi_2026_2 backend
+```
+
+A pasta `backend/` está no `.gitignore`: commits e pulls dela são feitos dentro dela, no repositório do backend.
 
 ### Modo de teste
 
