@@ -63,6 +63,9 @@ export const REFERENCES: readonly Reference[] = [
       eraLoreId(EraId.MAC_1984),
       ArtifactId.FLOPPY,
       ArtifactId.BALL_MOUSE,
+      ArtifactId.CARTRIDGE,
+      ArtifactId.CHIP_16BIT,
+      ArtifactId.CD_ROM,
       ArtifactId.GPU_NEON,
       ArtifactId.SMARTPHONE,
     ],
@@ -72,6 +75,42 @@ export const REFERENCES: readonly Reference[] = [
     text: 'MASTER SYSTEM. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/Master_System. ' + ACCESSED,
     url: 'https://pt.wikipedia.org/wiki/Master_System',
     about: [ArtifactId.CARTRIDGE],
+  },
+  {
+    id: 'mega-drive',
+    text: 'MEGA DRIVE. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/Mega_Drive. ' + ACCESSED,
+    url: 'https://pt.wikipedia.org/wiki/Mega_Drive',
+    about: [ArtifactId.CHIP_16BIT],
+  },
+  {
+    id: 'cd-rom',
+    text: 'CD-ROM. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/CD-ROM. ' + ACCESSED,
+    url: 'https://pt.wikipedia.org/wiki/CD-ROM',
+    about: [ArtifactId.CD_ROM],
+  },
+  {
+    id: 'internet-brasil',
+    text: 'INTERNET NO BRASIL. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/Internet_no_Brasil. ' + ACCESSED,
+    url: 'https://pt.wikipedia.org/wiki/Internet_no_Brasil',
+    about: [ArtifactId.MODEM],
+  },
+  {
+    id: 'modem',
+    text: 'MODEM. In: WIKIPÉDIA: a enciclopédia livre. Disponível em: https://pt.wikipedia.org/wiki/Modem. ' + ACCESSED,
+    url: 'https://pt.wikipedia.org/wiki/Modem',
+    about: [ArtifactId.MODEM],
+  },
+  {
+    id: 'dartmouth',
+    text: 'MCCARTHY, John et al. A proposal for the Dartmouth summer research project on artificial intelligence. 1955. Disponível em: http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf. ' + ACCESSED,
+    url: 'http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf',
+    about: [ArtifactId.AI],
+  },
+  {
+    id: 'openai-chatgpt',
+    text: 'OPENAI. Introducing ChatGPT. San Francisco, 30 nov. 2022. Disponível em: https://openai.com/index/chatgpt/. ' + ACCESSED,
+    url: 'https://openai.com/index/chatgpt/',
+    about: [ArtifactId.AI],
   },
   // --- Marcos brasileiros ------------------------------------------------
   {

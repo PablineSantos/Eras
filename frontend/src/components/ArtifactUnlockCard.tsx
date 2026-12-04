@@ -40,7 +40,7 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
   const reduceMotion = useReducedMotion();
   const { lore } = card;
   const eras: EraId[] = lore.unlockedEras ?? [];
-  const accent = eras.length ? ERA_ACCENTS[eras[0]] : '#10B981';
+  const accent = eras.length ? ERA_ACCENTS[eras[0]] : lore.brazilian ? '#FFDF00' : '#10B981';
 
   return (
     <motion.div
@@ -83,6 +83,12 @@ function UnlockCard({ card, onContinue, onMuseum }: { card: QueuedCard; onContin
 
         {lore.impactQuote && (
           <p className="mt-3 font-terminal text-[18px] italic leading-tight text-slate-300">“{lore.impactQuote}”</p>
+        )}
+
+        {eras.length === 0 && lore.brazilian && (
+          <div className="mt-4 pt-3 font-terminal text-[18px] leading-tight text-slate-300" style={{ borderTop: `1px dashed ${accent}44` }}>
+            Bônus: não abre era, mas conta para a nota final (S ou A).
+          </div>
         )}
 
         {eras.length > 0 && (

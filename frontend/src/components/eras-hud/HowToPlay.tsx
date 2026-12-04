@@ -78,7 +78,7 @@ export function HowToPlayPanel({ mode, accent = '#10B981', fit = false }: { mode
             Chegue ao Núcleo, no fim da fase, atravessando as eras de 1890 a 2026.
           </Step>
           <Step icon={Package} title={`ARTEFATOS (${ARTIFACT_TOTAL}, 4 BRASILEIROS)`} accent={accent}>
-            Cada artefato libera a próxima era e conta a sua história.
+            Cada invenção libera a próxima era. Os 4 marcos brasileiros são bônus: não abrem era, mas contam para a nota.
           </Step>
           <Step icon={Layers} title="ERAS = REGRAS" accent={accent}>
             Troque de era com {eraKey}. Cada obstáculo só passa em uma era — as placas dizem qual.

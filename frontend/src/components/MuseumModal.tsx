@@ -432,8 +432,9 @@ function ProgressStat({ icon: Icon, label, value, max, color }: { icon: LucideIc
 
 function entryColor(en: Entry): string {
   if (en.kind === 'era') return ERA_ACCENTS[en.era];
-  const first = ARTIFACT_LORE[en.artifact]?.unlockedEras?.[0];
-  return first ? ERA_ACCENTS[first] : '#10B981';
+  const lore = ARTIFACT_LORE[en.artifact];
+  const first = lore?.unlockedEras?.[0];
+  return first ? ERA_ACCENTS[first] : lore?.brazilian ? '#FFDF00' : '#10B981';
 }
 
 function EntryRow({
@@ -604,12 +605,18 @@ function DiscoveredDetail({ entry }: { entry: Entry }) {
         <div className="h-2" />
         <LoreBlock icon={Lightbulb} color={COLORS.tip} title="Dica prática na fase">
           <div>
-            <div className="mb-1.5 text-slate-400">Este hardware liberou na timeline:</div>
-            <div className="flex flex-wrap gap-1.5">
-              {(lore.unlockedEras ?? []).map((e) => (
-                <EraChip key={e} era={e} withMechanic />
-              ))}
-            </div>
+            {lore.unlockedEras?.length ? (
+              <>
+                <div className="mb-1.5 text-slate-400">Este hardware liberou na timeline:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {lore.unlockedEras.map((e) => (
+                    <EraChip key={e} era={e} withMechanic />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="text-slate-400">Marco brasileiro: não abre era, mas conta para a nota final (S ou A).</div>
+            )}
           </div>
           {lore.impactQuote && (
             <p className="border-l-2 pl-2 italic text-slate-300" style={{ borderColor: COLORS.tip }}>

@@ -93,10 +93,10 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'full_museum',
     title: 'Curador do Silício',
     description: `Colete os ${ARTIFACT_COUNT} artefatos (incluindo os 4 marcos brasileiros).`,
-    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada ({TROCAR_ERA}).',
+    hint: 'Cada invenção fica logo antes do obstáculo da era que ela libera; os marcos brasileiros ficam no meio dos trechos. Travou? Leia a placa mais próxima e troque para a era indicada ({TROCAR_ERA}).',
     referenceExplained:
       'Museus de computação guardam máquinas, manuais e disquetes porque tecnologia envelhece rápido: muito software antigo só existe hoje porque alguém guardou a mídia e um aparelho capaz de lê-la. ' +
-      'Da válvula ao Pix, cada peça desta coleção — incluindo as brasileiras — mudou a forma como as pessoas usam computadores.',
+      'Da válvula à IA, cada peça desta coleção — incluindo as brasileiras — mudou a forma como as pessoas usam computadores.',
     category: 'collection',
     rarity: 'epic',
     icon: 'Trophy',
@@ -132,7 +132,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'clean_sector',
     title: 'Uptime 99.9%',
     description: 'Atravesse um setor inteiro sem morrer.',
-    hint: 'Antes de cada obstáculo, pare e confira qual era a placa pede. O Setor 1 é o mais curto: atravesse a ponte de cartão, pegue a Válvula e o Patinho Feio com calma e atravesse o "//" em 1977.',
+    hint: 'Antes de cada obstáculo, pare e confira qual era a placa pede. O Setor 1 é o mais curto: atravesse a ponte de cartão, pegue a Válvula, o Patinho Feio e o Disquete com calma e atravesse o "//" em 1977.',
     referenceExplained:
       '"Uptime" é o tempo que um servidor fica no ar sem cair. Empresas prometem "três noves" (99,9%) de disponibilidade — o que ainda permite cerca de 8 horas e 45 minutos fora do ar por ano. ' +
       'Um setor sem nenhuma queda é o seu servidor funcionando liso.',

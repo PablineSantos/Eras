@@ -136,7 +136,8 @@ export const PLATFORMS: readonly Rect[] = [
   // --- Setor 1: saltos básicos (todos ≤ 120px de subida, ≤ 80px de vão) ---
   { x: 640, y: 2080, w: 64, h: 120 }, // bloco de 120px: exige pular → em 1890 (sem pulo) só passa quem foi para 1958
   { x: 940, y: 2090, w: 160, h: 32 }, // 110px acima do chão; decolagem segura logo após os espinhos
-  { x: 1120, y: 1990, w: 128, h: 32 }, // Patinho Feio em cima (100px acima da anterior)
+  { x: 1120, y: 1990, w: 128, h: 32 }, // degrau (100px acima da anterior)
+  { x: 960, y: 1880, w: 80, h: 24 }, // desvio do Patinho Feio (bônus): +110px, pulando para a esquerda a partir do degrau
 
   // --- Setor 2: teto do túnel de 1986 ---
   // Vai até o topo do mundo: impossível passar por cima do túnel.
@@ -220,46 +221,54 @@ export const CHECKPOINTS: readonly PointDef[] = [
   { x: 2150, y: GROUND_Y }, // antes do abismo
   { x: 2880, y: GROUND_Y }, // após o abismo / antes do túnel de 1986
   { x: 3574, y: GROUND_Y }, // base da chaminé
-  { x: 3640, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up (afastado da Lua em 3676)
+  { x: 3640, y: LASER_CORRIDOR.floorY }, // topo da chaminé, diante do pop-up (afastado do CD-ROM em 3676)
   { x: 4850, y: LASER_CORRIDOR.floorY }, // fim dos lasers / base da torre
   { x: 5470, y: 430 }, // P2 (antes do túnel do dash)
   { x: 6080, y: GLASS_GAP.floorY }, // borda do abismo de vidro
 ];
 
 /**
- * Um artefato por era. Regra cronológica: na era em que está, o jogador pega uma invenção daquele
- * período (ano entre a era atual e a próxima), e ela abre a próxima era. Cada um fica logo antes
- * do obstáculo da era que libera e só é alcançável com as eras já liberadas. 🇧🇷 = marco brasileiro.
+ * Regra cronológica: quem abre uma era é a invenção que causou aquela interface. O jogador a pega na era
+ * anterior (ano entre as duas), logo antes do obstáculo da era que ela libera, e só a alcança com as eras
+ * já liberadas. 🇧🇷 = marco brasileiro: bônus no meio do trecho da era em que nasceu (não abre era, mas
+ * conta para a nota S/A).
  */
 export const ARTIFACT_PLACEMENTS: readonly ArtifactPlacement[] = [
   { id: ArtifactId.VALVE, x: 570, y: GROUND_Y - 34 }, // 1946, pega em 1890 → 1958 (bloco alto)
-  { id: ArtifactId.PATINHO_FEIO, x: 1184, y: 1955 }, // 🇧🇷 1972, pega em 1958 → 1977 (firewall)
-  { id: ArtifactId.FLOPPY, x: 1610, y: GROUND_Y - 34 }, // 1977, pega em 1977 → 1984 (janela-ponte)
-  { id: ArtifactId.BALL_MOUSE, x: 2840, y: GROUND_Y - 34 }, // 1984, pega em 1984 → 1986 (túnel)
-  { id: ArtifactId.CARTRIDGE, x: 3350, y: GROUND_Y - 34 }, // 1989, pega em 1986 → 1991 (chaminé)
-  { id: ArtifactId.LUA, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 1993, pega em 1991 → 1995 (pop-up)
-  { id: ArtifactId.URNA, x: 3965, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 1996, pega em 1995 → 1999 (lasers)
+  { id: ArtifactId.PATINHO_FEIO, x: 1000, y: 1846 }, // 🇧🇷 1972, bônus em 1958 (desvio no alto)
+  { id: ArtifactId.FLOPPY, x: 1330, y: GROUND_Y - 34 }, // 1976, pega em 1958 → 1977 (firewall)
+  { id: ArtifactId.BALL_MOUSE, x: 1610, y: GROUND_Y - 34 }, // 1984, pega em 1977 → 1984 (janela-ponte)
+  { id: ArtifactId.CARTRIDGE, x: 2840, y: GROUND_Y - 34 }, // 1985, pega em 1984 → 1986 (túnel)
+  { id: ArtifactId.CHIP_16BIT, x: 3350, y: GROUND_Y - 34 }, // 1988, pega em 1986 → 1991 (chaminé)
+  { id: ArtifactId.LUA, x: 3574, y: 1640 }, // 🇧🇷 1993, bônus em 1991 (meio da chaminé, entre as moedas)
+  { id: ArtifactId.CD_ROM, x: 3676, y: LASER_CORRIDOR.floorY - 34 }, // 1993, pega em 1991 → 1995 (pop-up)
+  { id: ArtifactId.MODEM, x: 3965, y: LASER_CORRIDOR.floorY - 34 }, // 1995, pega em 1995 → 1999 (no vão entre o pop-up e os lasers)
+  { id: ArtifactId.URNA, x: 4430, y: LASER_CORRIDOR.floorY - 34 }, // 🇧🇷 1996, bônus no meio dos lasers (entre o 3º e o 4º)
   { id: ArtifactId.GPU_NEON, x: 4990, y: TOWER.floorY - 40 }, // 1999, pega em 1999 → 2005 (pulo duplo)
   { id: ArtifactId.SMARTPHONE, x: 5540, y: 395 }, // 2007, pega em 2005 → 2013 (botão skeuomórfico)
-  { id: ArtifactId.PIX, x: 6070, y: GLASS_GAP.floorY - 34 }, // 🇧🇷 2020, pega em 2013 → 2026
+  { id: ArtifactId.PIX, x: 5830, y: 395 }, // 🇧🇷 2020, bônus em 2013 (plataforma entre os poços do dash)
+  { id: ArtifactId.AI, x: 6070, y: GLASS_GAP.floorY - 34 }, // 2022, pega em 2013 → 2026
 ];
 
 export const COINS: readonly PointDef[] = [
   // Setor 1
   { x: 250, y: 2160 }, { x: 380, y: 2160 }, { x: 672, y: 2040 }, { x: 828, y: 2060 },
-  { x: 1020, y: 2050 }, { x: 1300, y: 2160 }, { x: 1560, y: 2160 },
-  // Setor 2
-  { x: 1700, y: 2160 }, { x: 1900, y: 2160 }, { x: 2400, y: 2110 }, { x: 2520, y: 2090 },
-  { x: 2640, y: 2110 }, { x: 2930, y: 2160 }, { x: 3142, y: 2160 }, { x: 3272, y: 2160 },
-  // Setor 3: chaminé e corredor
-  { x: 3574, y: 2000 }, { x: 3574, y: 1800 }, { x: 3574, y: 1600 }, { x: 3574, y: 1400 },
-  { x: 3574, y: 1200 }, { x: 4150, y: 960 }, { x: 4290, y: 960 }, { x: 4430, y: 960 },
-  { x: 4570, y: 960 }, { x: 4710, y: 960 },
-  // Setor 4: torre
-  { x: 5088, y: 820 }, { x: 5260, y: 620 }, { x: 5380, y: 520 }, { x: 5700, y: 400 },
-  { x: 5830, y: 395 }, { x: 5960, y: 400 },
-  // Setor 5
-  { x: 6280, y: 400 }, { x: 6500, y: 400 }, { x: 6700, y: 400 },
+  { x: 1020, y: 2050 },
+  // Setor 2: arco sobre os espinhos depois do firewall, trilha até o abismo
+  { x: 1700, y: 2160 }, { x: 1808, y: 2110 }, { x: 1900, y: 2160 }, { x: 1990, y: 2160 },
+  { x: 2400, y: 2110 }, { x: 2520, y: 2090 }, { x: 2640, y: 2110 },
+  // Túnel de 1986: uma moeda em cada pulinho sobre as valas, outra entre elas
+  { x: 3072, y: 2125 }, { x: 3142, y: 2160 }, { x: 3212, y: 2125 },
+  // Setor 3: chaminé em zigue-zague (segue o pulo de parede), Lua no meio
+  { x: 3600, y: 2010 }, { x: 3548, y: 1830 }, { x: 3600, y: 1460 }, { x: 3548, y: 1290 },
+  { x: 3600, y: 1130 },
+  // Lasers: uma moeda por vão (a Urna ocupa o do meio)
+  { x: 4150, y: 960 }, { x: 4290, y: 960 }, { x: 4570, y: 960 }, { x: 4710, y: 960 },
+  // Setor 4: torre (subida da mola e pulo duplo)
+  { x: 5088, y: 820 }, { x: 5088, y: 660 }, { x: 5260, y: 620 }, { x: 5380, y: 520 },
+  // Setor 5: trilha do dash sobre o abismo de vidro
+  { x: 6280, y: 400 }, { x: 6390, y: 400 }, { x: 6500, y: 400 }, { x: 6610, y: 400 },
+  { x: 6700, y: 400 },
 ];
 
 /**
@@ -318,7 +327,7 @@ export interface TutorialTipDef extends Rect {
 }
 
 export const TUTORIAL_TIPS: readonly TutorialTipDef[] = [
-  { id: 'start', era: EraId.PUNCH_1890, x: 0, y: 1800, w: 280, h: 600, title: 'Objetivo', text: 'pegue os artefatos: cada um libera uma era nova, com regras novas. Em 1890 não há pulo — ande pela ponte de cartão.', short: 'pegue os artefatos para liberar eras. Em 1890 não há pulo: ande pela ponte.' },
+  { id: 'start', era: EraId.PUNCH_1890, x: 0, y: 1800, w: 280, h: 600, title: 'Objetivo', text: 'pegue as invenções: cada uma libera uma era nova, com regras novas. Os marcos brasileiros são bônus. Em 1890 não há pulo — ande pela ponte de cartão.', short: 'pegue os artefatos para liberar eras. Em 1890 não há pulo: ande pela ponte.' },
   { id: 'block', era: EraId.VECTOR_1958, x: 500, y: 1800, w: 140, h: 600, title: 'Bloco alto', text: 'em 1890 não dá para pular. Troque para 1958 ({ERA:1958}) e use {PULO}.', short: 'use 1958 e pule com A.' },
   { id: 'firewall', era: EraId.ASCII_1977, x: 1260, y: 1800, w: 140, h: 600, title: 'Muralha de //', text: 'comentários são ignorados pelo computador. Em 1977 ({ERA:1977}) você atravessa.', short: 'use 1977 e atravesse o //.' },
   { id: 'chasm', era: EraId.MAC_1984, x: 2000, y: 1800, w: 240, h: 600, title: 'Abismo', text: 'em 1984 ({ERA:1984}) arraste a janela com {MOUSE} até o meio do vão e use-a de ponte.', short: 'use 1984 e arraste a janela até o vão.' },
