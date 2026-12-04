@@ -225,6 +225,12 @@ export function ArtifactUnlockCard() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          // Clicar fora do cartão = CONTINUAR (com a mesma carência das teclas, para não fechar sem ler).
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            if (performance.now() - shownAt.current < INPUT_GRACE_MS) return;
+            close(false);
+          }}
         >
           <div className="w-[min(420px,100%)]">
             <UnlockCard card={current} onContinue={() => close(false)} onMuseum={() => close(true)} />

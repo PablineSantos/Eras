@@ -284,13 +284,18 @@ export function RunTelemetryHUD() {
           title="Museu & Referências Históricas [M]"
           onPointerDown={(e) => e.preventDefault()}
           onClick={openMuseum}
-          className="pointer-events-auto flex items-center gap-1.5 px-2 py-1 font-pixel text-[9px] leading-none text-slate-100 outline-none transition-colors hover:text-white"
-          style={{ background: `${accent}26`, boxShadow: `inset 0 0 0 1px ${accent}99, inset 0 -2px 0 ${accent}55` }}
+          // Mesmo "pill" escuro do tempo/mortes ao lado: legível sobre qualquer era (inclusive as claras).
+          className="pointer-events-auto flex items-center gap-2 self-stretch px-2.5 font-pixel text-[9px] leading-none tracking-wider text-slate-100 outline-none transition-[filter] hover:brightness-125"
+          style={{ background: 'rgba(7,8,13,.78)', boxShadow: `inset 0 0 0 1px ${accent}66, 0 2px 8px rgba(0,0,0,.4)` }}
         >
-          <Landmark size={13} style={{ color: accent }} />
-          <span>Museu</span>
+          <Landmark size={14} style={{ color: accent }} />
+          <span>MUSEU</span>
           {mode !== 'touch' && (
-            <span className="px-1 py-[2px] text-[8px]" style={{ background: '#151826', boxShadow: `inset 0 0 0 1px ${accent}88` }}>
+            <span
+              // Press Start 2P sobra espaço embaixo do glifo: 2px de respiro no topo centralizam a letra.
+              className="flex h-[16px] min-w-[16px] items-center justify-center px-[4px] pt-[2px] text-[8px] leading-none"
+              style={{ color: accent, boxShadow: `inset 0 0 0 1px ${accent}88` }}
+            >
               {isPad ? 'SELECT' : 'M'}
             </span>
           )}
