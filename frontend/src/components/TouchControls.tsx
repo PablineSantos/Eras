@@ -239,6 +239,8 @@ function TouchEraBar({ accent }: { accent: string }) {
   // Largura dos cartões: quantos couberem INTEIROS na faixa (mín. 130 px), dividindo o espaço —
   // assim nenhum cartão fica cortado na borda.
   const [cardW, setCardW] = useState(150);
+  /** Muda a cada medida da faixa: ao aparecer (início/volta da pausa) ela só tem tamanho depois. */
+  const [sized, setSized] = useState(0);
   useEffect(() => {
     const el = strip.current;
     if (!el) return;
@@ -248,25 +250,47 @@ function TouchEraBar({ accent }: { accent: string }) {
       if (!w) return;
       const n = Math.max(1, Math.floor((w + GAP) / (130 + GAP)));
       setCardW((w - GAP * (n - 1)) / n);
+      setSized((v) => v + 1);
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // Mantém visível a era sugerida (ou a atual). Rola só a faixa (scrollIntoView rolava a página
-  // inteira no iPhone, o que fazia a tela "pular") e só o necessário, alinhado a um cartão inteiro.
+  // Sempre mostra a era mais nova já liberada (a barra "anda" conforme o jogador libera eras) e,
+  // se couber junto, a era em foco (sugerida ou atual). Rola só a faixa (scrollIntoView rolava a página
+  // inteira no iPhone, o que fazia a tela "pular") e só o necessário.
+  const scrolled = useRef(false);
+  const newest = unlocked.length ? Math.max(...unlocked) : config.id;
   useEffect(() => {
     const el = strip.current;
-    const target = el?.querySelector<HTMLElement>(activeHint !== null ? '[data-hint]' : '[data-current]');
-    if (!el || !target) return;
-    const left = target.offsetLeft - el.offsetLeft;
-    const right = left + target.offsetWidth;
+    if (!el || !el.clientWidth) return;
+    const box = el.getBoundingClientRect();
+    // Posição do cartão dentro da faixa (independe de offsetParent).
+    const span = (sel: string) => {
+      const t = el.querySelector<HTMLElement>(sel);
+      if (!t) return null;
+      const r = t.getBoundingClientRect();
+      const left = r.left - box.left + el.scrollLeft;
+      return { left, right: left + r.width };
+    };
+    const last = span(`[data-era="${newest}"]`);
+    if (!last) return;
+    const focus = span(activeHint !== null ? '[data-hint]' : '[data-current]');
+    let lo = last.left;
+    let hi = last.right;
+    if (focus && Math.max(hi, focus.right) - Math.min(lo, focus.left) <= el.clientWidth) {
+      lo = Math.min(lo, focus.left);
+      hi = Math.max(hi, focus.right);
+    }
     let next = el.scrollLeft;
-    if (left < el.scrollLeft) next = left;
-    else if (right > el.scrollLeft + el.clientWidth) next = right - el.clientWidth;
-    if (next !== el.scrollLeft) el.scrollTo({ left: next, behavior: 'smooth' });
-  }, [config.id, activeHint, cardW]);
+    if (lo < el.scrollLeft) next = lo;
+    else if (hi > el.scrollLeft + el.clientWidth) next = hi - el.clientWidth;
+    if (Math.abs(next - el.scrollLeft) < 1) return;
+    // Ao montar (a barra some na pausa e volta do início), pula direto; depois, rola suave.
+    el.scrollTo({ left: next, behavior: scrolled.current ? 'smooth' : 'auto' });
+    scrolled.current = true;
+  }, [config.id, activeHint, cardW, newest, sized]);
   const go = (id: number) => {
     if (id === config.id) return;
     EventBus.emit('PLAY_SFX', { sound: 'click' });
@@ -303,6 +327,7 @@ function TouchEraBar({ accent }: { accent: string }) {
             <button
               key={c.id}
               type="button"
+              data-era={c.id}
               data-current={on ? '' : undefined}
               data-hint={c.id === activeHint ? '' : undefined}
               disabled={!open}
