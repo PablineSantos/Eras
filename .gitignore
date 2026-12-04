@@ -50,3 +50,6 @@ desktop.ini
 *.pdf
 *.mp4
 *.bundle
+
+# Backend (repositório separado: github.com/hatusgts/backend_pi_2026_2)
+/backend/
