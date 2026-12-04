@@ -694,16 +694,25 @@ function LockedDetail({ entry }: { entry: Entry }) {
 
 function AchievementsTab({ scrollRef, accent }: { scrollRef: RefObject<HTMLDivElement>; accent: string }) {
   useAchievementVersion();
-  const [filter, setFilter] = useState<Filter>('all');
   const achievements = AchievementSystem.getAchievements();
   const stats = AchievementSystem.getRunStats();
-  const visible = filter === 'all' ? achievements : achievements.filter((a) => a.category === filter);
-  const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   return (
     <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto pr-1">
       <RunHeader stats={stats} />
+      <AchievementsGallery achievements={achievements} accent={accent} />
+    </div>
+  );
+}
 
+/** Filtros por categoria + cartões. Usado no museu e na aba "Conquistas" antes de começar. */
+export function AchievementsGallery({ achievements, accent }: { achievements: Achievement[]; accent: string }) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const visible = filter === 'all' ? achievements : achievements.filter((a) => a.category === filter);
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+
+  return (
+    <>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {FILTERS.map((f) => {
           const on = filter === f.id;
@@ -738,13 +747,13 @@ function AchievementsTab({ scrollRef, accent }: { scrollRef: RefObject<HTMLDivEl
         </span>
       </div>
 
-      <div className="mt-3 grid gap-2.5 lg:grid-cols-2">
+      <div className="mt-3 grid gap-2.5 text-left lg:grid-cols-2">
         {visible.map((a) => (
           <AchievementCard key={a.id} achievement={a} />
         ))}
         {visible.length === 0 && <p className="font-terminal text-[19px] text-slate-500">Nenhuma conquista nesta categoria.</p>}
       </div>
-    </div>
+    </>
   );
 }
 
