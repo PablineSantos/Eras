@@ -15,6 +15,8 @@ import { PixelPanel } from './screenKit';
 const CYAN = '#22D3EE';
 const GOLD = '#FACC15';
 const ROSE = '#F43F5E';
+const MODE_COLOR = { tempo: CYAN, moedas: GOLD, mortes: ROSE } as const;
+const MODE_LABEL = { tempo: 'TEMPO', moedas: 'MOEDAS', mortes: 'MORTES' } as const;
 const MEDALS = ['#FACC15', '#CBD5E1', '#D97706'];
 
 interface Outcome {
@@ -110,14 +112,9 @@ function Row({ e, me, mode, dist }: { e: RankingEntry; me: boolean; mode: Mode; 
         {e.nome}
         {me && <span className="ml-2 font-pixel text-[8px] text-cyan-300">VOCÊ</span>}
       </span>
-      <span className={`font-pixel text-[11px] ${mode === 'tempo' ? '' : 'opacity-50'}`} style={{ color: mode === 'tempo' ? (me ? CYAN : '#E2E8F0') : '#94A3B8' }}>
-        {formatRunTime(e.tempo * 1000)}
-      </span>
-      <span className={`w-12 text-right font-pixel text-[11px] ${mode === 'moedas' ? '' : 'opacity-50'}`} style={{ color: mode === 'moedas' ? GOLD : '#94A3B8' }}>
-        {e.moedas}
-      </span>
-      <span className={`w-10 text-right font-pixel text-[11px] ${mode === 'mortes' ? '' : 'opacity-50'}`} style={{ color: mode === 'mortes' ? ROSE : '#94A3B8' }}>
-        {e.mortes}
+      {/* Só o número da aba atual. */}
+      <span className="w-16 text-right font-pixel text-[11px]" style={{ color: MODE_COLOR[mode] }}>
+        {mode === 'tempo' ? formatRunTime(e.tempo * 1000) : mode === 'moedas' ? e.moedas : e.mortes}
       </span>
     </motion.li>
   );
@@ -288,9 +285,7 @@ export default function RankingPanel({ coins }: { coins: number }) {
           <div className="mt-2 flex items-center gap-3 px-3 font-pixel text-[7px] text-slate-500">
             <Trophy size={10} className="w-9" />
             <span className="flex-1 text-left">JOGADOR</span>
-            <span>TEMPO</span>
-            <span className="w-12 text-right">MOEDAS</span>
-            <span className="w-10 text-right">MORTES</span>
+            <span className="w-16 text-right">{MODE_LABEL[mode]}</span>
           </div>
           <ul
             ref={listRef}
