@@ -100,7 +100,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
 
   return (
     <motion.div
-      className="pointer-events-auto absolute inset-0 z-50 flex overflow-y-auto bg-[#05060A]/95 p-4 text-slate-100"
+      className="pointer-events-auto absolute inset-0 z-50 flex overflow-y-auto bg-[#05060A]/95 p-4 [@media(max-height:640px)]:p-2 text-slate-100"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
@@ -113,7 +113,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           FIM DE JOGO
         </motion.div>
         <motion.div
-          className="mt-4"
+          className="mt-4 [@media(max-height:640px)]:mt-1"
           initial={{ scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 12 }}
@@ -121,9 +121,9 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           <LayeredTitle text="LINHA DO TEMPO" size="clamp(16px, 3.2vw, 28px)" />
           <LayeredTitle text="RESTAURADA!" size="clamp(16px, 3.2vw, 28px)" className="mt-2" />
         </motion.div>
-        <EraStripe className="mt-3 w-full max-w-md" />
+        <EraStripe className="mt-3 w-full max-w-md [@media(max-height:640px)]:mt-1.5" />
 
-        <div className="mt-4 flex w-full flex-col gap-4 md:flex-row md:items-stretch">
+        <div className="mt-4 flex w-full flex-col gap-4 [@media(max-height:640px)]:mt-2 md:flex-row md:items-stretch">
         {/* Ranking primeiro: o tempo e a posição são o destaque do fim da partida. */}
         <div className="flex w-full md:order-2 md:flex-1">
           <RankingPanel coins={stats.coins} />
