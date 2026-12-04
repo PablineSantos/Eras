@@ -1,6 +1,7 @@
 /** Tela de título (arcade/CRT): menu ↑↓ + Enter → GAME_STATE_CHANGED 'playing'. */
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { BookOpen, Trophy } from 'lucide-react';
 import { EventBus } from '../../core/EventBus';
 import { ALL_ERAS } from '../../core/types';
 import { ERA_CONFIGS } from '../../core/EraManager';
@@ -8,8 +9,14 @@ import { ERA_ACCENTS } from './shared';
 import { useInputMode } from './hooks';
 import { Blink, CrtOverlay, EraStripe, GameMenu, LayeredTitle, PerspectiveGrid } from './screenKit';
 import { HowToPlayPanel } from './HowToPlay';
+import PlayerNamePanel from './PlayerNamePanel';
+import PlayerAchievementsBadge from './PlayerAchievementsBadge';
+import { claimDeviceProgress, getSessionPlayer } from '../../core/api';
+import { AchievementSystem } from '../../core/AchievementSystem';
 
 const ACCENT = '#10B981';
+/** Mesmo tom das abas do museu. */
+const TAB_ACCENT = '#E9D8A6';
 
 export function startGame(): void {
   EventBus.emit('PLAY_SFX', { sound: 'click' });
@@ -88,6 +95,9 @@ export default function TitleScreen() {
   const isTouch = mode === 'touch';
   /** 'start': "Como jogar" antes de começar (com COMEÇAR); 'help': só leitura (com VOLTAR). */
   const [howTo, setHowTo] = useState<null | 'start' | 'help'>(null);
+  const [startTab, setStartTab] = useState<'manual' | 'conquistas'>('manual');
+  /** Cadastro do nome (antes do "Como jogar" de início). */
+  const [askName, setAskName] = useState(false);
   const showControls = howTo !== null;
 
   const items = useMemo(() => {
@@ -99,7 +109,7 @@ export default function TitleScreen() {
     if (howTo === 'start') return [{ label: 'COMEÇAR', onSelect: startGame }, back];
     if (howTo === 'help') return [back];
     return [
-      { label: 'INICIAR JORNADA', onSelect: open('start') },
+      { label: 'INICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setAskName(true); } },
       { label: 'COMO JOGAR', onSelect: open('help') },
     ];
   }, [howTo]);
@@ -121,15 +131,81 @@ export default function TitleScreen() {
       <FallingYears />
       <PerspectiveGrid color={ACCENT} />
 
-      {showControls ? (
+      {askName ? (
+        // Clicar fora do painel fecha (volta ao menu).
+        <div
+          className="absolute inset-0 z-10 flex overflow-y-auto p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAskName(false);
+          }}
+        >
+          <div className="m-auto flex w-full flex-col items-center py-2">
+          <PlayerNamePanel
+            onBack={() => setAskName(false)}
+            onDone={(j) => {
+              // Outra pessoa neste aparelho: começa sem as conquistas de quem jogou antes.
+              if (claimDeviceProgress(j?.id ?? null)) AchievementSystem.resetProgress();
+              setAskName(false);
+              setHowTo('start');
+            }}
+          />
+          </div>
+        </div>
+      ) : showControls ? (
         // "Como jogar": tela própria, sem o logo grande — painel em 2 colunas e botões sempre à vista.
         <div className="relative z-10 m-auto flex w-full max-w-4xl flex-col items-center gap-3 py-2 text-center">
-          <HowToPlayPanel mode={mode} />
-          <div className="w-full max-w-sm">
-            <GameMenu items={items} accent={ACCENT} />
-          </div>
+          {howTo === 'start' && (
+            <div className="font-pixel text-[10px] text-cyan-300">
+              {getSessionPlayer() ? `JOGANDO COMO ${getSessionPlayer()!.nome.toUpperCase()}` : 'JOGANDO SEM RANKING'}
+            </div>
+          )}
+          {/* Antes de começar, com nome: abas "Como jogar" (manual) e "Conquistas" do jogador, como no museu. */}
+          {howTo === 'start' && getSessionPlayer() && (
+            <div className="flex w-full gap-2" role="tablist">
+              {(
+                [
+                  ['manual', 'COMO JOGAR', BookOpen],
+                  ['conquistas', 'CONQUISTAS', Trophy],
+                ] as const
+              ).map(([id, label, Icon]) => {
+                const on = startTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => {
+                      EventBus.emit('PLAY_SFX', { sound: 'click' });
+                      setStartTab(id);
+                    }}
+                    className="flex flex-1 items-center justify-center gap-2 px-2 py-2 font-pixel text-[9px] outline-none sm:flex-none sm:px-4 sm:text-[10px]"
+                    style={{
+                      color: on ? '#07080D' : '#CBD5E1',
+                      background: on ? TAB_ACCENT : 'transparent',
+                      boxShadow: on ? `0 0 18px ${TAB_ACCENT}55, inset 0 -3px 0 rgba(0,0,0,.25)` : `inset 0 0 0 2px ${TAB_ACCENT}33`,
+                    }}
+                  >
+                    <Icon size={14} />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {howTo === 'start' && getSessionPlayer() && startTab === 'conquistas' ? (
+            <PlayerAchievementsBadge player={getSessionPlayer()!} />
+          ) : (
+            <HowToPlayPanel mode={mode} />
+          )}
+          {/* Botões fixos no rodapé enquanto o texto rola (no celular o "Como jogar" passa da altura útil). */}
+          <div className="sticky -bottom-4 z-10 flex w-full flex-col items-center gap-2 bg-[#05060A] pb-4 pt-2">
+            <div className="w-full max-w-md">
+              <GameMenu items={items} accent={ACCENT} grid={items.length > 1} />
+            </div>
           <div className="font-pixel text-[10px] text-slate-300">
             <Blink>{isTouch ? 'TOQUE PARA ESCOLHER' : isPad ? 'PRESSIONE A' : 'PRESSIONE ENTER'}</Blink>
+          </div>
           </div>
         </div>
       ) : (

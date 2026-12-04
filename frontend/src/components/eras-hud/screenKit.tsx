@@ -116,13 +116,28 @@ export interface MenuItem {
   onSelect: () => void;
   /** Cor do item quando selecionado (padrão: accent do menu). */
   color?: string;
+  /** No modo grade: ocupa as 2 colunas (ex.: a ação principal). */
+  wide?: boolean;
 }
 
 /**
  * Lista vertical estilo console: ↑/↓ (ou W/S) movem o cursor, Enter confirma,
  * mouse também funciona. Space fica de fora para não vazar um pulo ao voltar ao jogo.
  */
-export function GameMenu({ items, accent, initial = 0 }: { items: MenuItem[]; accent: string; initial?: number }) {
+export function GameMenu({
+  items,
+  accent,
+  initial = 0,
+  className = '',
+  grid = false,
+}: {
+  items: MenuItem[];
+  accent: string;
+  initial?: number;
+  className?: string;
+  /** Grade de 2 colunas (telas médias+): botões de mesma altura, texto centralizado sem quebra. */
+  grid?: boolean;
+}) {
   const [index, setIndex] = useState(initial);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -153,27 +168,27 @@ export function GameMenu({ items, accent, initial = 0 }: { items: MenuItem[]; ac
   }, []);
 
   return (
-    <ul className="flex flex-col items-stretch gap-2 font-pixel text-[13px] sm:text-[15px]">
+    <ul className={`flex flex-col items-stretch gap-2 font-pixel text-[13px] sm:text-[15px] ${grid ? 'md:grid md:grid-cols-2 md:text-[10px]' : ''} ${className}`}>
       {items.map((item, i) => {
         const on = i === index;
         const c = item.color ?? accent;
         return (
-          <li key={item.label}>
+          <li key={item.label} className={grid ? `md:flex ${item.wide ? 'md:col-span-2' : ''}` : undefined}>
             <button
               type="button"
               tabIndex={-1}
               onPointerDown={(e) => e.preventDefault()}
               onMouseEnter={() => setIndex(i)}
               onClick={item.onSelect}
-              className="relative flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors"
+              className={`relative flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors ${grid ? 'md:justify-center md:gap-2 md:whitespace-nowrap md:px-3 md:text-center' : ''}`}
               style={{
                 color: on ? '#07080D' : '#CBD5E1',
                 background: on ? c : 'transparent',
                 boxShadow: on ? `0 0 24px ${c}66, inset 0 -4px 0 rgba(0,0,0,.25)` : `inset 0 0 0 2px ${c}33`,
               }}
             >
-              <span className={on ? 'eras-cursor' : 'opacity-0'}>▶</span>
-              <span className="flex-1">{item.label}</span>
+              <span className={`${on ? 'eras-cursor' : 'opacity-0'} ${grid ? 'md:hidden' : ''}`}>▶</span>
+              <span className={grid ? 'flex-1 md:flex-none' : 'flex-1'}>{item.label}</span>
             </button>
           </li>
         );
