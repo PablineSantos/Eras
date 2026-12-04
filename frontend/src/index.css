@@ -14,11 +14,13 @@ canvas { image-rendering: pixelated; display: block; }
 
 /* Telas de título / pausa / vitória */
 /* Cartão da era sugerida pela dica (barra de eras do toque): pulsa até o jogador trocar. */
-@keyframes eras-hint { 0%, 100% { filter: brightness(1); transform: translateY(0); } 50% { filter: brightness(1.8); transform: translateY(-6px); } }
-.eras-hint { animation: eras-hint 0.9s ease-in-out infinite; }
+@keyframes eras-hint { 0%, 100% { filter: brightness(1); transform: translateY(0); } 50% { filter: brightness(1.9); transform: translateY(-7px); } }
+.eras-hint { animation: eras-hint 0.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .eras-hint { animation: none; filter: brightness(1.5); } }
 @keyframes eras-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 .eras-blink { animation: eras-blink 1.1s steps(1) infinite; }
+@keyframes eras-me-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+.eras-me-row { animation: eras-me-pulse 1.6s ease-in-out infinite; }
 @keyframes eras-cursor { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 .eras-cursor { display: inline-block; animation: eras-cursor 0.6s steps(2) infinite; }
 @keyframes eras-flicker { 0%, 100% { opacity: .55; } 50% { opacity: .48; } }
@@ -27,7 +29,12 @@ canvas { image-rendering: pixelated; display: block; }
 .eras-grid-scroll { animation: eras-grid 1.2s linear infinite; }
 @keyframes eras-fall { from { transform: translateY(-10vh) rotate(0deg); } to { transform: translateY(110vh) rotate(540deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .eras-blink, .eras-cursor, .eras-crt-flicker, .eras-grid-scroll { animation: none; }
+  .eras-blink, .eras-me-row, .eras-cursor, .eras-crt-flicker, .eras-grid-scroll { animation: none; }
 }
 @keyframes eras-drop { from { transform: translateY(-15vh); } to { transform: translateY(110vh); } }
 .eras-drop { animation: eras-drop 10s linear infinite; will-change: transform; }
+
+/* Barra de rolagem fina (ranking). */
+.eras-scroll { scrollbar-width: thin; scrollbar-color: #22D3EE66 transparent; }
+.eras-scroll::-webkit-scrollbar { width: 6px; }
+.eras-scroll::-webkit-scrollbar-thumb { background: #22D3EE66; }

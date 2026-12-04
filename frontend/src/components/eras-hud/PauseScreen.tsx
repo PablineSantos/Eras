@@ -7,6 +7,9 @@ import type { EraConfig } from '../../core/types';
 import { ERA_ACCENTS, controlHints } from './shared';
 import { useInputMode } from './hooks';
 import { restartGame } from './VictoryScreen';
+import { emitWindows, resetWindows } from './windowStore';
+import { EraManager } from '../../core/EraManager';
+import { forgetPlayer, getSessionPlayer } from '../../core/api';
 import { CrtOverlay, EraStripe, GameMenu, KeyCap, PixelPanel } from './screenKit';
 import { HowToPlayPanel } from './HowToPlay';
 
@@ -88,10 +91,27 @@ export function togglePause(): void {
 const DANGER = '#F43F5E';
 /** Museum entries use the same gold across menus. */
 const MUSEUM = '#FACC15';
+const SWITCH = '#22D3EE';
+
+/** Sai do jogador atual: esquece o nome salvo, zera a jornada e volta à tela inicial (para outra pessoa entrar). */
+function switchPlayer(): void {
+  EventBus.emit('PLAY_SFX', { sound: 'click' });
+  forgetPlayer();
+  resetWindows();
+  EraManager.reset();
+  emitWindows();
+  EventBus.emit('GAME_RESTART', {});
+  EventBus.emit('GAME_STATE_CHANGED', { state: 'title' });
+}
 
 export default function PauseScreen({ config }: { config: EraConfig }) {
   const inputMode = useInputMode();
-  const [confirm, setConfirm] = useState(openWithConfirm);
+  /** 'restart' = reiniciar jornada; 'switch' = trocar de jogador. */
+  const [confirmKind, setConfirmKind] = useState<null | 'restart' | 'switch'>(openWithConfirm ? 'restart' : null);
+  const confirm = confirmKind !== null;
+  const setConfirm = (on: boolean) => setConfirmKind(on ? 'restart' : null);
+  const player = getSessionPlayer();
+  const confirmColor = confirmKind === 'switch' ? SWITCH : DANGER;
   const [howTo, setHowTo] = useState(false);
   const accent = ERA_ACCENTS[config.id];
   const eraNumber = ALL_ERAS.indexOf(config.id) + 1;
@@ -125,26 +145,32 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
         : confirm
         ? [
             { label: 'NÃO, VOLTAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(false); } },
-            { label: 'SIM, REINICIAR', onSelect: restartGame, color: DANGER },
+            confirmKind === 'switch'
+              ? { label: 'SIM, TROCAR', onSelect: switchPlayer, color: SWITCH }
+              : { label: 'SIM, REINICIAR', onSelect: restartGame, color: DANGER },
           ]
         : [
-            { label: 'CONTINUAR', onSelect: resumeGame },
+            { label: 'CONTINUAR', onSelect: resumeGame, wide: true },
             { label: 'COMO JOGAR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setHowTo(true); }, color: '#6366F1' },
-            { label: 'MUSEU & REFERÊNCIAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'codex' }), color: MUSEUM },
-            { label: 'REINICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(true); }, color: DANGER },
+            { label: player ? 'MUSEU' : 'MUSEU & REFERÊNCIAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'codex' }), color: MUSEUM },
+            { label: player ? 'REINICIAR' : 'REINICIAR JORNADA', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirm(true); }, color: DANGER },
+            ...(player
+              ? [{ label: 'TROCAR JOGADOR', onSelect: () => { EventBus.emit('PLAY_SFX', { sound: 'click' }); setConfirmKind('switch'); }, color: SWITCH }]
+              : []),
           ],
-    [confirm, howTo],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [confirmKind, howTo, player],
   );
 
   return (
     <motion.div
-      className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-[#05060A]/80 p-4 text-slate-100 backdrop-blur-[2px]"
+      className="pointer-events-auto absolute inset-0 z-50 flex overflow-y-auto overflow-x-hidden bg-[#05060A]/80 p-4 text-slate-100 backdrop-blur-[2px]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
     >
       <motion.div
-        className={`relative w-full ${howTo ? 'max-w-xl' : 'max-w-md'}`}
+        className={`relative m-auto w-full ${howTo ? 'max-w-xl' : 'max-w-lg'}`}
         initial={{ y: 12, scale: 0.96 }}
         animate={{ y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
@@ -152,7 +178,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
         <div className="mb-4 text-center">
           <div
             className="font-pixel text-[32px] leading-none text-white sm:text-[40px]"
-            style={{ textShadow: `3px 3px 0 ${confirm ? DANGER : accent}, 6px 6px 0 #000` }}
+            style={{ textShadow: `3px 3px 0 ${confirm ? confirmColor : accent}, 6px 6px 0 #000` }}
           >
             {confirm ? 'CERTEZA?' : howTo ? 'AJUDA' : 'PAUSA'}
           </div>
@@ -161,12 +187,13 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
         {howTo ? (
           <>
             <HowToPlayPanel mode={inputMode} accent={accent} />
-            <div className="mt-4">
+            {/* VOLTAR fixo no rodapé enquanto o texto rola (no celular o "Como jogar" passa da altura da tela). */}
+            <div className="sticky -bottom-4 -mx-1 mt-4 bg-[#05060A] px-1 pb-4 pt-2">
               <GameMenu items={items} accent={accent} />
             </div>
           </>
         ) : (
-        <PixelPanel accent={confirm ? DANGER : accent}>
+        <PixelPanel accent={confirm ? confirmColor : accent}>
           {/* Cartucho da era atual */}
           <div className="flex items-center gap-3">
             <div
@@ -188,12 +215,14 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
             {confirm ? (
               <motion.p
                 key="confirm"
-                className="mt-4 font-terminal text-[20px] leading-tight text-rose-200"
+                className={`mt-4 font-terminal text-[20px] leading-tight ${confirmKind === 'switch' ? 'text-cyan-200' : 'text-rose-200'}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                Você volta para 1890 e perde moedas, artefatos e checkpoints.
+                {confirmKind === 'switch'
+                  ? `Sai de ${player?.nome ?? 'este jogador'} e volta para a tela inicial. A partida atual é perdida; as já registradas continuam no ranking.`
+                  : 'Você volta para 1890 e perde moedas, artefatos e checkpoints.'}
               </motion.p>
             ) : (
               <motion.ul
@@ -214,7 +243,7 @@ export default function PauseScreen({ config }: { config: EraConfig }) {
           </AnimatePresence>
 
           <div className="mt-5">
-            <GameMenu items={items} accent={accent} />
+            <GameMenu items={items} accent={accent} grid={items.length > 3} />
           </div>
         </PixelPanel>
         )}

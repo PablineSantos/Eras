@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import FinalMuseum from '../FinalMuseum';
+import RankingPanel from './RankingPanel';
 import { EventBus } from '../../core/EventBus';
 import { ARTIFACTS, EraManager } from '../../core/EraManager';
 import { ALL_ERAS } from '../../core/types';
@@ -83,7 +84,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
   const [museum, setMuseum] = useState<null | 'gallery' | 'references'>(null);
   const items = useMemo(
     () => [
-      { label: 'VISITAR A GALERIA DAS ERAS', onSelect: () => setMuseum('gallery'), color: '#C9A227' },
+      { label: 'GALERIA DAS ERAS', onSelect: () => setMuseum('gallery'), color: '#C9A227' },
       { label: 'REFERÊNCIAS', onSelect: () => setMuseum('references'), color: '#C9A227' },
       { label: 'CONQUISTAS', onSelect: () => EventBus.emit('CODEX_OPENED', { tab: 'achievements' }), color: '#FACC15' },
       { label: 'JOGAR NOVAMENTE', onSelect: restartGame },
@@ -99,7 +100,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
 
   return (
     <motion.div
-      className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#05060A]/95 p-4 text-slate-100"
+      className="pointer-events-auto absolute inset-0 z-50 flex overflow-y-auto bg-[#05060A]/95 p-4 text-slate-100"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
@@ -107,7 +108,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
       <PixelConfetti />
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl" style={{ background: `${rank.color}22` }} />
 
-      <div className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
+      <div className="relative z-10 m-auto flex w-full max-w-xl flex-col items-center text-center md:max-w-5xl">
         <motion.div className="font-pixel text-[10px] tracking-[0.3em] text-emerald-300" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           FIM DE JOGO
         </motion.div>
@@ -117,12 +118,17 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 12 }}
         >
-          <LayeredTitle text="LINHA DO TEMPO" size="clamp(18px, 4.2vw, 34px)" />
-          <LayeredTitle text="RESTAURADA!" size="clamp(18px, 4.2vw, 34px)" className="mt-3" />
+          <LayeredTitle text="LINHA DO TEMPO" size="clamp(16px, 3.2vw, 28px)" />
+          <LayeredTitle text="RESTAURADA!" size="clamp(16px, 3.2vw, 28px)" className="mt-2" />
         </motion.div>
-        <EraStripe className="mt-6 w-full max-w-md" />
+        <EraStripe className="mt-3 w-full max-w-md" />
 
-        <PixelPanel accent={rank.color} className="mt-6 w-full">
+        <div className="mt-4 flex w-full flex-col gap-4 md:flex-row md:items-stretch">
+        {/* Ranking primeiro: o tempo e a posição são o destaque do fim da partida. */}
+        <div className="flex w-full md:order-2 md:flex-1">
+          <RankingPanel coins={stats.coins} />
+        </div>
+        <PixelPanel accent={rank.color} className="w-full md:order-1 md:flex-1">
           <div className="flex items-center gap-5">
             {/* Nota */}
             <motion.div
@@ -150,7 +156,7 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
           </div>
 
           {/* Slots de artefato */}
-          <div className="mt-5 grid grid-cols-5 gap-2">
+          <div className="mt-4 grid grid-cols-5 gap-2 md:grid-cols-10 md:gap-1.5">
             {ARTIFACT_ORDER.map((id, i) => {
               const on = hasArtifact(stats, id);
               return (
@@ -172,12 +178,13 @@ export default function VictoryScreen({ stats }: { stats: PlayerStats }) {
             })}
           </div>
 
-          <div className="mt-5">
-            <GameMenu items={items} accent={ACCENT} />
+          <div className="mt-4">
+            <GameMenu items={items} accent={ACCENT} grid />
           </div>
         </PixelPanel>
+        </div>
 
-        <div className="mt-4 font-pixel text-[10px] text-slate-300">
+        <div className="mt-3 font-pixel text-[10px] text-slate-300">
           <Blink>OBRIGADO POR JOGAR</Blink>
         </div>
       </div>
