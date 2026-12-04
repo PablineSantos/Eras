@@ -29,21 +29,51 @@ export function useNativeViewportScale(): boolean {
 const DEFAULT_CONTENT =
   'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
 
-function apply(meta: HTMLMetaElement): void {
+/** Conteúdo do meta para a tela atual (mesma conta do script inline do index.html; manter iguais). */
+function nativeContent(): { content: string; virtualWidth: number } | null {
   // Tamanho físico da tela em pontos (não muda quando trocamos o meta, ao contrário de innerWidth).
   const long = Math.max(screen.width, screen.height);
   const short = Math.min(screen.width, screen.height);
   const landscape = window.matchMedia('(orientation: landscape)').matches;
   const w = landscape ? long : short;
   const h = landscape ? short : long;
-  if (h >= VIRTUAL_HEIGHT) {
-    meta.content = DEFAULT_CONTENT; // tela grande (iPad): sem redução
+  if (h >= VIRTUAL_HEIGHT) return null; // tela grande (iPad): sem redução
+  const virtualWidth = Math.round((w / h) * VIRTUAL_HEIGHT);
+  // Sem initial/minimum/maximum-scale: travar a escala deixou o Safari preso em 1:1 (página gigante).
+  // O Safari encaixa a largura sozinho; o vigia abaixo garante que ele encaixou.
+  return { content: `width=${virtualWidth}, user-scalable=no, viewport-fit=cover`, virtualWidth };
+}
+
+let watchdog: number[] = [];
+
+function apply(meta: HTMLMetaElement): void {
+  watchdog.forEach((id) => window.clearTimeout(id));
+  watchdog = [];
+  const target = nativeContent();
+  if (!target) {
+    meta.content = DEFAULT_CONTENT;
     return;
   }
-  const virtualWidth = Math.round((w / h) * VIRTUAL_HEIGHT);
-  meta.content = `width=${virtualWidth}, user-scalable=no, viewport-fit=cover`;
+  if (meta.content !== target.content) meta.content = target.content;
   // O Safari refaz o layout depois de alguns quadros: avisa quem mede a tela (Phaser, HUD) mais de uma vez.
-  for (const ms of [50, 300, 1000]) window.setTimeout(() => window.dispatchEvent(new Event('resize')), ms);
+  for (const ms of [50, 300, 1000]) watchdog.push(window.setTimeout(() => window.dispatchEvent(new Event('resize')), ms));
+  // Vigia: às vezes (principalmente ao recarregar) o Safari aceita a largura mas NÃO reduz a página
+  // e fica em 1:1 — interface gigante e cortada. Se a área visível ficou bem menor que a largura
+  // virtual, força o Safari a reavaliar o meta (largura +1 e de volta). Até 3 tentativas.
+  let tries = 0;
+  const check = () => {
+    const vv = window.visualViewport;
+    const visible = vv?.width ?? window.innerWidth;
+    if (visible >= target.virtualWidth * 0.9 || tries >= 3) return;
+    tries++;
+    meta.content = target.content.replace(`width=${target.virtualWidth}`, `width=${target.virtualWidth + 1}`);
+    requestAnimationFrame(() => {
+      meta.content = target.content;
+      window.dispatchEvent(new Event('resize'));
+      watchdog.push(window.setTimeout(check, 400));
+    });
+  };
+  watchdog.push(window.setTimeout(check, 400));
 }
 
 /** Liga a escala nativa (idempotente). Retorna cleanup. */
@@ -56,7 +86,16 @@ export function bindNativeViewportScale(): () => void {
   const mq = window.matchMedia('(orientation: landscape)');
   mq.addEventListener('change', on);
   window.addEventListener('orientationchange', on);
+  // Voltando para a aba (o Safari pode restaurar outro zoom): confere de novo.
+  const onShow = () => {
+    if (document.visibilityState === 'visible') on();
+  };
+  document.addEventListener('visibilitychange', onShow);
+  window.addEventListener('pageshow', on);
   return () => {
+    watchdog.forEach((id) => window.clearTimeout(id));
+    document.removeEventListener('visibilitychange', onShow);
+    window.removeEventListener('pageshow', on);
     mq.removeEventListener('change', on);
     window.removeEventListener('orientationchange', on);
     meta.content = DEFAULT_CONTENT;

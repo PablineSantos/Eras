@@ -3,6 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!--
+      iPhone: define a escala ANTES do primeiro desenho. Trocar o meta depois de carregar às vezes
+      não reduz a página (fica 1:1, gigante). Mesma conta de src/core/IosViewport.ts (manter iguais).
+    -->
+    <script>
+      (function () {
+        try {
+          var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var forced = new URLSearchParams(location.search).get('escala');
+          if (forced ? forced !== 'nativa' : !ios) return;
+          var L = Math.max(screen.width, screen.height), S = Math.min(screen.width, screen.height);
+          var land = matchMedia('(orientation: landscape)').matches;
+          var w = land ? L : S, h = land ? S : L;
+          if (h >= 720) return;
+          document.querySelector('meta[name="viewport"]').content = 'width=' + Math.round((w / h) * 720) + ', user-scalable=no, viewport-fit=cover';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#07080D" />
