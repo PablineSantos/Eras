@@ -58,7 +58,7 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
     name: 'Disquete 5¼"',
     popularNickname: 'O Avô do Ícone de Salvar',
     year: 1976,
-    unlockedEras: [EraId.MAC_1984],
+    unlockedEras: [EraId.ASCII_1977],
     realWorldReference:
       'Em 1976, a Shugart Associates lançou o disquete de 5¼ polegadas: um disco magnético fininho e mole ("floppy" quer dizer molenga) dentro de uma capa de papelão. ' +
       'Pela primeira vez dava para levar programas e trabalhos para casa no bolso do casaco. Apple II e os primeiros PCs da IBM usavam esse formato, guardando entre uns 100 e 360 KB por disco.',
@@ -66,18 +66,18 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'Sejamos honestos: o ícone de "Salvar" que você vê até hoje desenha o disquete de 3½" (o de plástico duro, com a portinha de metal, que veio depois). ' +
       'Mas foi o 5¼" que inventou o hábito de "salvar no disquete". E sim: ele morria se você dobrasse, encostasse num ímã ou esquecesse no sol.',
     gameplayTranslation:
-      'Disquete = programas que você leva para onde quiser. Ele libera 1984, quando o Macintosh mostrava cada disco como um ícone na mesa ' +
-      'e as janelas viraram objetos que você agarra e arrasta — no jogo, uma janela vira ponte sobre o abismo.',
+      'Disquete = programas que você leva para casa, num computador que cabe na mesa. Ele libera 1977, o ano do Apple II, do TRS-80 e do Commodore PET: ' +
+      'o computador pessoal de linha de comando, em que você digita ordens em texto — e descobre que "//" é um comentário que a máquina ignora.',
     impactQuote: 'Não dobre. Não molhe. Não chegue perto de ímã. E, por favor, salve antes de desligar.',
     discoveryHint:
-      'Ele espera do outro lado da muralha marcada com "//". Para o computador, um comentário é invisível — só quem fala a língua de 1977 passa.',
+      'Ele espera no chão, logo antes de uma muralha marcada com "//" que nenhum pulo atravessa.',
   },
   [ArtifactId.BALL_MOUSE]: {
     id: ArtifactId.BALL_MOUSE,
     name: 'Mouse de Bola',
     popularNickname: 'O Rato da Xerox PARC e do Macintosh',
     year: 1984,
-    unlockedEras: [EraId.NES_1986],
+    unlockedEras: [EraId.MAC_1984],
     realWorldReference:
       'O primeiro mouse foi feito nos anos 1960 por Douglas Engelbart e Bill English: uma caixinha de madeira com duas rodinhas de metal. O fio parecia um rabo — daí o nome "rato". ' +
       'Nos anos 1970, a Xerox PARC trocou as rodinhas por uma bola; em 1984 o Macintosh colocou o mouse na mesa de gente comum. ' +
@@ -86,31 +86,85 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'A bola recolhia poeira, pelo de gato e migalha de biscoito. Os roletes criavam um anel de sujeira, o cursor começava a travar, ' +
       'e todo mundo aprendeu o ritual: abrir a tampinha, tirar a bola e raspar os roletes com a unha. Nos anos 2000, os mouses ópticos (de luz) aposentaram a bola.',
     gameplayTranslation:
-      'O mouse trouxe controle fino e contínuo: o cursor vai exatamente para onde a mão manda, a qualquer momento. Ele libera 1986, ' +
-      'quando os videogames também deram esse controle ao corpo do personagem — dá para corrigir o pulo no ar e escolher a altura pelo tempo do botão.',
+      'Sem mouse não há interface gráfica: é ele que faz o "apontar e clicar". Ele libera 1984, quando o Macintosh pôs pastas, ícones e lixeira numa mesa na tela ' +
+      'e as janelas viraram objetos que você agarra e arrasta — no jogo, uma janela vira ponte sobre o abismo.',
     impactQuote: 'Apontar e clicar mudou tudo. Limpar a bola, nem tanto.',
     discoveryHint:
-      'Ele espera do outro lado do abismo, na entrada de um túnel com espinhos no teto — baixo demais para um pulo cheio.',
+      'Ele espera do outro lado da muralha marcada com "//". Para o computador, um comentário é invisível — só quem fala a língua de 1977 passa.',
   },
   [ArtifactId.CARTRIDGE]: {
     id: ArtifactId.CARTRIDGE,
-    name: 'Cartucho do Master System',
+    name: 'Cartucho de 8 bits',
     popularNickname: 'Assopra que Funciona!',
-    year: 1989,
-    unlockedEras: [EraId.SNES_1991],
+    year: 1985,
+    unlockedEras: [EraId.NES_1986],
     realWorldReference:
       'Um cartucho é uma plaquinha com chips de memória ROM ("memória só de leitura") dentro de uma caixa de plástico. O jogo já está gravado no chip: ' +
-      'encaixou, ligou, jogou — sem tela de carregamento. No Brasil, a Tectoy lançou o Master System da Sega em 1989 e o fabricou aqui, ' +
-      'com jogos traduzidos e até criados para o público brasileiro.',
+      'encaixou, ligou, jogou — sem tela de carregamento. Em 1985 chegaram os consoles de 8 bits que dominaram a década: o NES, da Nintendo, nos Estados Unidos, ' +
+      'e o Master System, da Sega, no Japão. No Brasil, a Tectoy lançou o Master System em 1989 e o fabricou aqui, com jogos traduzidos e até criados para o público brasileiro.',
     culturalFootnote:
       'Todo mundo assoprava o cartucho quando o jogo não ligava. Spoiler: quase sempre o que resolvia era só tirar e encaixar de novo — ' +
       'a umidade do sopro ainda ajudava a oxidar os contatos. E o Master System fez tanto sucesso por aqui que continuou sendo vendido no Brasil por décadas.',
     gameplayTranslation:
-      'Pouco depois do Master System, a própria Tectoy trouxe o Mega Drive, de 16 bits, também em cartucho. O cartucho libera 1991, a era 16-bit: ' +
-      'inércia de verdade (você embala e demora a parar) e pulo na parede para subir a chaminé.',
+      'Os consoles de cartucho deram ao jogador controle total do personagem, com direcional e botões. O cartucho libera 1986, a era 8-bit: ' +
+      'dá para corrigir o pulo no ar e escolher a altura pelo tempo do botão — um toque curto vira um pulinho.',
     impactQuote: 'Fffffff… pronto, agora funciona. (Não funciona. Mas a gente acreditava.)',
     discoveryHint:
-      'Fica no fim do túnel de 8 bits, ao pé de uma chaminé estreita demais para subir pulando normalmente.',
+      'Ele espera do outro lado do abismo, na entrada de um túnel com espinhos no teto — baixo demais para um pulo cheio.',
+  },
+  [ArtifactId.CHIP_16BIT]: {
+    id: ArtifactId.CHIP_16BIT,
+    name: 'Chip de 16 bits',
+    popularNickname: 'O Dobro de Bits na Caixa',
+    year: 1988,
+    unlockedEras: [EraId.SNES_1991],
+    realWorldReference:
+      'Bits são quantos zeros e uns o processador trata de uma vez. Em 1988 a Sega lançou no Japão o Mega Drive, com o processador Motorola 68000, ' +
+      'e em 1990 a Nintendo lançou o Super Famicom (Super Nintendo). No Brasil, a Tectoy trouxe o Mega Drive em 1990. ' +
+      'Com chips mais potentes, cabiam mais cores na tela, sprites maiores e várias camadas de cenário.',
+    culturalFootnote:
+      'Começou a "guerra dos consoles": "16-BIT" estampado na caixa virou argumento de venda, e cada fã defendia o seu nas revistas e no recreio. ' +
+      'Nos Estados Unidos, a Sega chegou a inventar o termo "Blast Processing" para dizer que o Mega Drive era mais rápido.',
+    gameplayTranslation:
+      'Mais processamento permitiu física mais rica nos jogos. O chip libera 1991, a era 16-bit: ' +
+      'inércia de verdade (você embala e demora a parar) e pulo na parede para subir a chaminé.',
+    impactQuote: 'Se na caixa estava escrito 16-BIT, era melhor. Ponto final.',
+    discoveryHint: 'Fica no fim do túnel de 8 bits, ao pé de uma chaminé estreita demais para subir pulando normalmente.',
+  },
+  [ArtifactId.CD_ROM]: {
+    id: ArtifactId.CD_ROM,
+    name: 'CD-ROM',
+    popularNickname: 'A Enciclopédia num Disco',
+    year: 1993,
+    unlockedEras: [EraId.WIN95_1995],
+    realWorldReference:
+      'O CD-ROM foi padronizado em 1985 pela Sony e pela Philips, mas virou febre no começo dos anos 1990, com os "kits multimídia" (drive de CD, placa de som e caixinhas) para o PC. ' +
+      'Em 1993 chegaram a enciclopédia Encarta, da Microsoft, e o jogo Myst, que só cabiam em CD: cerca de 650 MB por disco, o mesmo que uns 450 disquetes.',
+    culturalFootnote:
+      'Revistas de informática vinham com CD-ROM de brinde, cheio de demos e programas. E a piada da época era o colega que usava a gaveta do drive como porta-copo.',
+    gameplayTranslation:
+      'Com som, vídeo e programas enormes, o PC virou máquina de multimídia para a família inteira — e precisava de uma interface para todo mundo. ' +
+      'O CD-ROM libera 1995, o Windows 95: botão Iniciar, janelas, cliques e pop-ups de erro que você fecha no [X].',
+    impactQuote: '650 megabytes! Quem é que vai precisar de tanto espaço?',
+    discoveryHint: 'Ele espera no alto da chaminé, encostado num pop-up de erro que ninguém consegue fechar sem clicar.',
+  },
+  [ArtifactId.MODEM]: {
+    id: ArtifactId.MODEM,
+    name: 'Modem de Internet Discada',
+    popularNickname: 'O Barulho que Conectava o Mundo',
+    year: 1995,
+    unlockedEras: [EraId.Y2K_1999],
+    realWorldReference:
+      'O modem (modulador-demodulador) transforma os dados do computador em sons que viajam pela linha de telefone. Em meados dos anos 1990 ele levou a internet para dentro das casas: ' +
+      'em 1995 a internet comercial foi liberada no Brasil e os provedores começaram a vender acesso discado. Os modems mais rápidos chegavam a 56 kbps (padrão V.90, de 1998).',
+    culturalFootnote:
+      'Enquanto você navegava, o telefone de casa ficava ocupado — e quem tirava o fone do gancho ouvia só chiado. ' +
+      'Muita gente esperava a meia-noite ou o fim de semana para conectar, quando a ligação era mais barata.',
+    gameplayTranslation:
+      'Com o mundo inteiro conectado, um erro de data podia derrubar sistemas em todo lugar ao mesmo tempo: era o medo do bug do milênio. ' +
+      'O modem libera 1999 — e o Bullet Time, que desacelera os lasers para você passar com calma.',
+    impactQuote: 'Piii… krrrr… tchhhh… CONECTADO. (A 56k, em dia bom.)',
+    discoveryHint: 'Ele espera logo depois do pop-up 404, antes de um corredor de lasers rápidos demais para atravessar no tempo normal.',
   },
   [ArtifactId.GPU_NEON]: {
     id: ArtifactId.GPU_NEON,
@@ -150,13 +204,31 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
     discoveryHint:
       'Ele brilha no alto da torre, onde só quem pula duas vezes chega — bem diante de um botão gordo e brilhante que tapa um túnel.',
   },
-  // --- Marcos brasileiros -------------------------------------------------
+  [ArtifactId.AI]: {
+    id: ArtifactId.AI,
+    name: 'Inteligência Artificial',
+    popularNickname: 'A Interface que Conversa',
+    year: 2022,
+    unlockedEras: [EraId.NEON_2026],
+    realWorldReference:
+      'A ideia de inteligência artificial é antiga (o termo nasceu em 1956, numa conferência em Dartmouth, nos EUA), mas em 2022 os modelos de linguagem chegaram ao público: ' +
+      'em novembro, o ChatGPT, da OpenAI, permitiu conversar com uma IA em linguagem comum. Em pouco tempo, assistentes assim estavam em celulares, buscadores e editores de texto.',
+    culturalFootnote:
+      'Esses modelos aprendem com enormes quantidades de texto e imagem, treinados em milhares de GPUs — a mesma peça que você pegou em 1999. ' +
+      'E erram com muita confiança: conferir a resposta virou parte do trabalho.',
+    gameplayTranslation:
+      'Quando a interface vira conversa, a tela fica em segundo plano: painéis translúcidos flutuando sobre o conteúdo. ' +
+      'A IA libera 2026, a era do vidro — painéis que só existem agora e viram chão sobre o abismo.',
+    impactQuote: 'Antes você aprendia a usar o computador. Agora ele tenta aprender com você.',
+    discoveryHint: 'Ela espera na borda do abismo de vidro, logo depois do túnel do dash.',
+  },
+  // --- Marcos brasileiros (bônus: não abrem era, mas contam para a nota S/A) ---
   [ArtifactId.PATINHO_FEIO]: {
     id: ArtifactId.PATINHO_FEIO,
     name: 'Patinho Feio',
     popularNickname: 'O Primeiro Computador Feito no Brasil',
     year: 1972,
-    unlockedEras: [EraId.ASCII_1977],
+    unlockedEras: [],
     brazilian: true,
     realWorldReference:
       'Em 1972, professores e alunos do Laboratório de Sistemas Digitais da Escola Politécnica da USP apresentaram o Patinho Feio: ' +
@@ -166,18 +238,18 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'O nome era uma brincadeira de quem o construiu: um projeto pequeno e sem glamour perto das máquinas importadas. ' +
       'A experiência formou engenheiros que depois trabalharam nos computadores nacionais seguintes, como o G-10 e os da estatal Cobra.',
     gameplayTranslation:
-      'Com o Patinho Feio, o Brasil passa a programar a própria máquina, instrução por instrução. Ele libera 1977, a era da linha de comando: ' +
-      'você "fala" com o computador em texto — e descobre que "//" é um comentário que a máquina ignora.',
+      'Marco brasileiro: não abre era, mas conta para a nota final. Na mesma época dos grandes computadores importados, ' +
+      'o Brasil já programava a própria máquina, instrução por instrução.',
     impactQuote: 'Feio para quem via de fora. Para quem construiu, era o começo da computação brasileira.',
     discoveryHint:
-      'Algo verde e amarelo espera no alto, sobre a última plataforma antes da muralha de comentários. Em 1958 não dá para corrigir o pulo no ar: mire antes de saltar.',
+      'Algo verde e amarelo espera num desvio no alto, acima do caminho, antes da muralha de comentários. Suba no degrau e pule para trás — em 1958 não dá para corrigir o pulo no ar: mire antes de saltar.',
   },
   [ArtifactId.URNA]: {
     id: ArtifactId.URNA,
     name: 'Urna Eletrônica',
     popularNickname: 'O Voto que Virou Software',
     year: 1996,
-    unlockedEras: [EraId.Y2K_1999],
+    unlockedEras: [],
     brazilian: true,
     realWorldReference:
       'Em 1996, nas eleições municipais, o Tribunal Superior Eleitoral (TSE) estreou a urna eletrônica em parte das cidades brasileiras; ' +
@@ -187,18 +259,18 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'Com o voto em papel, a apuração podia levar dias. Com a urna, o resultado de uma eleição nacional sai em poucas horas — ' +
       'e o bipe do CONFIRMA virou um dos sons mais conhecidos do país.',
     gameplayTranslation:
-      'A urna une software e segurança: um sistema que precisa funcionar certo, na hora certa, sem falhar. Ela libera 1999, o ano do medo do bug do milênio — ' +
-      'e do Bullet Time, que desacelera os lasers para você passar com calma.',
+      'Marco brasileiro: não abre era, mas conta para a nota final. A urna une software e segurança: ' +
+      'um sistema que precisa funcionar certo, na hora certa, sem falhar.',
     impactQuote: 'Digite. Confira. CONFIRMA. Um país inteiro apurado em horas.',
     discoveryHint:
-      'Ela espera logo atrás do pop-up 404, na entrada de um corredor de lasers rápidos demais para atravessar no tempo normal.',
+      'Ela espera bem no meio do corredor de lasers, num vão entre dois feixes. Desacelere o tempo e vá de vão em vão.',
   },
   [ArtifactId.LUA]: {
     id: ArtifactId.LUA,
     name: 'Linguagem Lua',
     popularNickname: 'A Linguagem Brasileira que Roda no Mundo Todo',
     year: 1993,
-    unlockedEras: [EraId.WIN95_1995],
+    unlockedEras: [],
     brazilian: true,
     realWorldReference:
       'Lua é uma linguagem de programação criada em 1993 no Tecgraf, da PUC-Rio, por Roberto Ierusalimschy, Luiz Henrique de Figueiredo e Waldemar Celes. ' +
@@ -207,17 +279,17 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'O nome é uma brincadeira: Lua veio depois de uma linguagem anterior do mesmo grupo, chamada SOL. ' +
       'Ela foi parar em World of Warcraft (2004), em que os jogadores reescreviam a própria interface do jogo com addons em Lua, no Adobe Lightroom e no Roblox.',
     gameplayTranslation:
-      'Lua nasceu para deixar programas com janelas configuráveis sem ser reescritos — a era do software de escritório no PC. ' +
-      'Ela libera 1995, o Windows 95: janelas, cliques e pop-ups de erro que você fecha no [X].',
+      'Marco brasileiro: não abre era, mas conta para a nota final. Lua nasceu para estender programas com scripts, sem reescrevê-los — ' +
+      'a mesma ideia que, anos depois, deixou jogadores refazerem a interface de jogos inteiros.',
     impactQuote: 'Feita no Rio, rodando no mundo: da interface do World of Warcraft aos jogos do Roblox.',
-    discoveryHint: 'Ela espera no alto da chaminé, encostada num pop-up de erro que ninguém consegue fechar sem clicar.',
+    discoveryHint: 'Ela flutua no meio da chaminé: quem sobe pulando de parede em parede passa por ela.',
   },
   [ArtifactId.PIX]: {
     id: ArtifactId.PIX,
     name: 'Pix',
     popularNickname: 'O Dinheiro que Virou Interface',
     year: 2020,
-    unlockedEras: [EraId.NEON_2026],
+    unlockedEras: [],
     brazilian: true,
     realWorldReference:
       'O Pix é o sistema de pagamentos instantâneos criado pelo Banco Central do Brasil e lançado em novembro de 2020. ' +
@@ -226,10 +298,9 @@ export const ARTIFACT_LORE: Record<ArtifactId, ArtifactLore> = {
       'Em pouco tempo o Pix virou verbo ("me faz um Pix") e foi do banco grande à barraca da feira. ' +
       'Outros países passaram a estudar o modelo brasileiro de pagamento instantâneo.',
     gameplayTranslation:
-      'Com o Pix, o dinheiro vira interface: um QR Code, um toque, pronto. Ele libera 2026, a era do vidro — ' +
-      'painéis translúcidos que só existem agora e viram chão sobre o abismo.',
+      'Marco brasileiro: não abre era, mas conta para a nota final. Com o Pix, o dinheiro vira interface: um QR Code, um toque, pronto.',
     impactQuote: 'Aponta a câmera, confirma, caiu. Sem fila, sem horário, sem boleto.',
-    discoveryHint: 'Ele espera na borda do abismo de vidro, logo depois do túnel do dash.',
+    discoveryHint: 'Ele espera na plataforma entre os dois poços do túnel do dash.',
   },
 };
 
@@ -291,7 +362,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em código, "//" transforma a linha em comentário: um bilhete para humanos que o computador ignora por completo (o truque vem da linguagem BCPL, de 1967, e ficou famoso no C++). ' +
       'No jogo, paredes marcadas com "//" são comentários — em 1977 o mundo as ignora e você atravessa como se não existissem.',
     quickTipToast: "1977 (linha de comando): em código, '//' vira comentário ignorado — atravesse os blocos comentados!",
-    discoveryHint: 'Um cursor pisca no escuro. O primeiro computador feito no Brasil pode acordá-lo.',
+    discoveryHint: 'Um cursor pisca no escuro. Um disco que leva programas no bolso pode acordá-lo.',
   },
   [EraId.MAC_1984]: {
     era: EraId.MAC_1984,
@@ -309,7 +380,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
     mechanicExplanation:
       'Se a tela é uma mesa, as janelas são objetos de verdade. Em 1984 uma janela vira plataforma sólida: arraste-a pela barra de título até o meio do abismo e use-a como ponte.',
     quickTipToast: '1984 (Macintosh): janelas viraram objetos na mesa — arraste a janela pelo título e faça uma ponte sobre o abismo!',
-    discoveryHint: 'Uma mesa de trabalho em preto e branco te espera. Para chegar lá, você precisa de algo para carregar programas no bolso.',
+    discoveryHint: 'Uma mesa de trabalho em preto e branco te espera. Para chegar lá, você precisa de algo para apontar e clicar.',
   },
   [EraId.NES_1986]: {
     era: EraId.NES_1986,
@@ -326,7 +397,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'O Mario trouxe dois truques que hoje parecem óbvios: dá para mudar a direção no meio do pulo (controle aéreo) ' +
       'e a altura depende de quanto tempo você segura o botão — toque curto, pulinho; segurar, pulo alto. No túnel com espinhos no teto, só o pulinho passa.',
     quickTipToast: '1986 (8-bit, estilo Mario): segurar o pulo = pulo alto; toque curto = pulinho — use o pulinho no túnel de espinhos!',
-    discoveryHint: 'Cores vibrantes e pulos controláveis. Quem aponta com precisão abre essa porta.',
+    discoveryHint: 'Cores vibrantes e pulos controláveis. Um cartucho encaixado abre essa porta.',
   },
   [EraId.SNES_1991]: {
     era: EraId.SNES_1991,
@@ -344,7 +415,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 1991 o corpo tem inércia: acelera e desacelera em vez de parar seco. E vale o pulo na parede (wall-jump), que jogos 16-bit como Mega Man X e Super Metroid popularizaram: ' +
       'encoste na parede e aperte pulo para quicar de um lado para o outro e subir a chaminé estreita.',
     quickTipToast: '1991 (16-bit): agora tem embalo e pulo na parede — quique entre as paredes para subir a chaminé!',
-    discoveryHint: 'Camadas de cenário deslizando em velocidades diferentes. Um cartucho brasileiro abre essa porta.',
+    discoveryHint: 'Camadas de cenário deslizando em velocidades diferentes. Um chip de 16 bits abre essa porta.',
   },
   [EraId.WIN95_1995]: {
     era: EraId.WIN95_1995,
@@ -361,7 +432,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 1995 quem manda é o mouse. O pop-up "Erro 404" é uma parede sólida no corredor dos lasers (em qualquer era) até ser fechado — e só aparece de verdade em 1995: ' +
       'clique no [X] ou no OK para tirá-lo da frente. Em troca, o sistema não deixa pular na parede.',
     quickTipToast: '1995 (Windows 95): o pop-up 404 tapa o caminho — {CLIQUE} no [X] para fechá-lo (aqui não tem pulo na parede)!',
-    discoveryHint: 'Um botão Iniciar e uma caixa de erro irritante. Uma linguagem nascida no Rio abre essa porta.',
+    discoveryHint: 'Um botão Iniciar e uma caixa de erro irritante. Um disco prateado cheio de multimídia abre essa porta.',
   },
   [EraId.Y2K_1999]: {
     era: EraId.Y2K_1999,
@@ -379,7 +450,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 1999 você ganha o Bullet Time: toque em Shift (liga/desliga) e os obstáculos passam a andar a 40% da velocidade. Os lasers do corredor piscam rápido demais para atravessar normalmente — ' +
       'em câmera lenta, a brecha entre um disparo e outro fica grande o bastante.',
     quickTipToast: '1999 (Matrix): toque {BT} para ligar o Bullet Time — os lasers ficam lentos e dá para passar entre os disparos!',
-    discoveryHint: 'Números verdes chovendo e um relógio prestes a virar para 2000. A máquina de votar brasileira destrava esse tempo.',
+    discoveryHint: 'Números verdes chovendo e um relógio prestes a virar para 2000. Um modem chiando na linha de telefone destrava esse tempo.',
   },
   [EraId.FLASH_2005]: {
     era: EraId.FLASH_2005,
@@ -431,7 +502,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
       'Em 2026 os painéis de vidro existem de verdade e viram chão sobre o abismo — em qualquer outra era eles somem. ' +
       'O teto baixo não deixa pular: corra e use o Dash de painel em painel.',
     quickTipToast: '2026 (vidro fosco): os painéis de vidro só existem nesta era — use-os de chão e dê Dash entre eles!',
-    discoveryHint: 'Vidro flutuando no escuro, brilhando em neon. Um pagamento instantâneo abre essa porta.',
+    discoveryHint: 'Vidro flutuando no escuro, brilhando em neon. Uma inteligência que conversa abre essa porta.',
   },
 };
 

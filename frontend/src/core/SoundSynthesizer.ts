@@ -924,6 +924,23 @@ class SoundSynthesizerImpl {
         this.noise({ start: t, dur: 0.45, gain: 0.07, attack: 0.15, filter: { type: 'bandpass', freq: 250, freqEnd: 900, q: 0.7 } });
         this.pad({ type: 'sine', freq: 6400, start: t + 0.05, dur: 0.35, gain: 0.006, attack: 0.05, decay: 0.05, sustain: 0.8, release: 0.15 });
         break;
+      case ArtifactId.CD_ROM:
+        // Gaveta fechando + motor do disco acelerando.
+        this.tick(t, 1200, 0.08, 3, 0.03);
+        this.tone({ type: 'sine', freq: 180, freqEnd: 900, start: t + 0.05, dur: 0.36, gain: 0.03 });
+        this.noise({ start: t + 0.05, dur: 0.36, gain: 0.03, attack: 0.1, filter: { type: 'bandpass', freq: 400, freqEnd: 1600, q: 1 } });
+        break;
+      case ArtifactId.MODEM:
+        // Discagem + o chiado do "aperto de mão" da internet discada.
+        [0, 0.06, 0.12].forEach((d, i) => this.tone({ type: 'sine', freq: [941, 1209, 1336][i], start: t + d, dur: 0.05, gain: 0.04 }));
+        this.tone({ type: 'sine', freq: 2100, start: t + 0.2, dur: 0.1, gain: 0.035 });
+        this.noise({ start: t + 0.3, dur: 0.14, gain: 0.05, filter: { type: 'bandpass', freq: 1800, q: 2 } });
+        break;
+      case ArtifactId.AI:
+        // Duas notas suaves, como uma resposta chegando.
+        this.tone({ type: 'sine', freq: 880, start: t + 0.05, dur: 0.2, gain: 0.04, attack: 0.02 });
+        this.tone({ type: 'sine', freq: 1320, start: t + 0.18, dur: 0.26, gain: 0.035, attack: 0.02 });
+        break;
       default:
         // Unknown artifact: generic relay clicks.
         this.tick(t + 0.02, 2600, 0.08, 2);

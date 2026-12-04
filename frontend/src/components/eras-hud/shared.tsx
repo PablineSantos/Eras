@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Bird, Cpu, Gamepad2, Lightbulb, Moon, Mouse, QrCode, Save, Smartphone, Vote } from 'lucide-react';
+import { Bird, BrainCircuit, Cpu, Disc3, Gamepad2, Lightbulb, Microchip, Moon, Mouse, QrCode, Router, Save, Smartphone, Vote } from 'lucide-react';
 import { PAD, TOUCH, type InputMode } from '../../core/InputMode';
 import type { LucideIcon } from 'lucide-react';
 import { ArtifactId, EraId } from '../../core/types';
@@ -12,18 +12,22 @@ export interface HudProps {
   unlocked: EraId[];
 }
 
-/** Ordem fixa dos slots de artefato = ordem de coleta na fase (um por era, 1958 → 2026). */
+/** Ordem fixa dos slots de artefato = ordem de coleta na fase (10 que abrem eras + 4 marcos brasileiros). */
 export const ARTIFACT_ORDER: readonly ArtifactId[] = [
   ArtifactId.VALVE,
   ArtifactId.PATINHO_FEIO,
   ArtifactId.FLOPPY,
   ArtifactId.BALL_MOUSE,
   ArtifactId.CARTRIDGE,
+  ArtifactId.CHIP_16BIT,
   ArtifactId.LUA,
+  ArtifactId.CD_ROM,
   ArtifactId.URNA,
+  ArtifactId.MODEM,
   ArtifactId.GPU_NEON,
   ArtifactId.SMARTPHONE,
   ArtifactId.PIX,
+  ArtifactId.AI,
 ];
 
 /** Total de artefatos (para contadores "n/TOTAL" nos HUDs). */
@@ -40,6 +44,10 @@ export const ARTIFACT_ICONS: Record<ArtifactId, LucideIcon> = {
   [ArtifactId.LUA]: Moon,
   [ArtifactId.GPU_NEON]: Cpu,
   [ArtifactId.PIX]: QrCode,
+  [ArtifactId.CHIP_16BIT]: Microchip,
+  [ArtifactId.CD_ROM]: Disc3,
+  [ArtifactId.MODEM]: Router,
+  [ArtifactId.AI]: BrainCircuit,
 };
 
 export function ArtifactIcon({

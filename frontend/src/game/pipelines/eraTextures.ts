@@ -1,6 +1,6 @@
 /**
  * Gerador procedural de TODAS as texturas do jogo (11 eras × 10 tipos,
- * 10 artefatos e partículas). Desenho em CanvasTexture (canvas 2D) e
+ * 14 artefatos e partículas). Desenho em CanvasTexture (canvas 2D) e
  * Graphics (partículas). Idempotente: chaves existentes são puladas.
  */
 import type Phaser from 'phaser';
@@ -1228,6 +1228,95 @@ export function drawArtifact(c: Ctx, id: ArtifactId, s: number): void {
       c.fillStyle = '#6366F1';
       c.fillRect(16, 15, 4, 1.5);
       void s;
+      return;
+    }
+    case ArtifactId.CHIP_16BIT: {
+      // Chip preto com pinos prateados dos dois lados e "16" em amarelo.
+      c.fillStyle = '#C9CED6';
+      for (let y = 6; y <= 17; y += 3.6) {
+        c.fillRect(2, y, 3.5, 1.6);
+        c.fillRect(18.5, y, 3.5, 1.6);
+      }
+      c.beginPath();
+      roundRectPath(c, 5, 3, 14, 18, 1.5);
+      c.fillStyle = '#1A1B24';
+      c.fill();
+      outline(1.2);
+      c.fillStyle = '#3A3C4A';
+      c.beginPath();
+      circlePath(c, 8, 6, 1.2);
+      c.fill();
+      c.fillStyle = '#F8D030';
+      c.font = 'bold 8px monospace';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('16', 12, 13.5);
+      return;
+    }
+    case ArtifactId.CD_ROM: {
+      // Disco prateado com brilho de arco-íris e furo central.
+      c.beginPath();
+      circlePath(c, 12, 12, 10);
+      c.fillStyle = '#D8DEE9';
+      c.fill();
+      outline(1.2);
+      c.lineWidth = 1.4;
+      ([['#7DD3FC', 8], ['#F0ABFC', 6.5], ['#FDE68A', 5]] as [string, number][]).forEach(([color, rr]) => {
+        c.strokeStyle = color;
+        c.beginPath();
+        c.arc(12, 12, rr, -2.4, -0.6);
+        c.stroke();
+      });
+      c.beginPath();
+      circlePath(c, 12, 12, 3.6);
+      c.fillStyle = '#9AA3B2';
+      c.fill();
+      c.beginPath();
+      circlePath(c, 12, 12, 1.8);
+      c.fillStyle = '#0B0B12';
+      c.fill();
+      return;
+    }
+    case ArtifactId.MODEM: {
+      // Modem externo bege com luzes no painel e o fio do telefone.
+      c.strokeStyle = '#4B5563';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(18, 10);
+      c.quadraticCurveTo(22, 6, 19, 2);
+      c.stroke();
+      c.beginPath();
+      roundRectPath(c, 2, 9, 20, 10, 2);
+      c.fillStyle = '#D9CFB0';
+      c.fill();
+      outline(1.2);
+      c.fillStyle = '#B5AA88';
+      c.fillRect(3.5, 16, 17, 1.5);
+      c.shadowBlur = 4;
+      ([['#22C55E', 5], ['#22C55E', 8], ['#F59E0B', 11], ['#EF4444', 14]] as [string, number][]).forEach(([color, x]) => {
+        c.fillStyle = color;
+        c.shadowColor = color;
+        c.fillRect(x, 12.5, 1.8, 1.8);
+      });
+      c.shadowBlur = 0;
+      return;
+    }
+    case ArtifactId.AI: {
+      // Balão de conversa violeta com um brilho de quatro pontas.
+      c.beginPath();
+      roundRectPath(c, 2, 3, 20, 14, 4);
+      c.moveTo(6, 16); c.lineTo(5, 22); c.lineTo(11, 16);
+      c.fillStyle = '#7C3AED';
+      c.shadowColor = '#A78BFA';
+      c.shadowBlur = 6;
+      c.fill();
+      c.shadowBlur = 0;
+      outline(1.2);
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.moveTo(12, 5); c.quadraticCurveTo(12.6, 9.4, 17, 10); c.quadraticCurveTo(12.6, 10.6, 12, 15);
+      c.quadraticCurveTo(11.4, 10.6, 7, 10); c.quadraticCurveTo(11.4, 9.4, 12, 5);
+      c.fill();
       return;
     }
     default: {

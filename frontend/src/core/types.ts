@@ -246,11 +246,18 @@ export enum ArtifactId {
   GPU_NEON = 'gpuNeon',
   SMARTPHONE = 'smartphone',
   PIX = 'pix',
+  CHIP_16BIT = 'chip16',
+  CD_ROM = 'cdRom',
+  MODEM = 'modem',
+  AI = 'ai',
 }
 
 export interface ArtifactDef {
   id: ArtifactId;
   name: string;
+  /** Era em que o jogador o encontra na fase. */
+  era: EraId;
+  /** Eras que ele libera. Vazio = marco brasileiro (bônus: não abre era, mas conta para a nota S/A). */
   unlocks: EraId[];
 }
 

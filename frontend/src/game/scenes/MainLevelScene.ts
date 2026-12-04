@@ -868,7 +868,7 @@ export class MainLevelScene extends Phaser.Scene {
   /** Modo de teste: some com os artefatos das eras ≤ `era` (sem card) e teleporta, com respawn ali. */
   private devWarp({ x, y, era }: EventMap['DEV_WARP']): void {
     for (const a of this.artifacts) {
-      if (a.taken || !ARTIFACTS[a.id].unlocks.some((e) => e <= era)) continue;
+      if (a.taken || ARTIFACTS[a.id].era >= era) continue;
       a.taken = true;
       a.idle.destroy();
       a.sprite.destroy();
