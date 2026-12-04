@@ -63,15 +63,16 @@ function Step({ icon: Icon, title, children, accent }: { icon: LucideIcon; title
   );
 }
 
-export function HowToPlayPanel({ mode, accent = '#10B981' }: { mode: InputMode; accent?: string }) {
+export function HowToPlayPanel({ mode, accent = '#10B981', fit = false }: { mode: InputMode; accent?: string; fit?: boolean }) {
   const eraKey = mode === 'keyboard' ? 'as teclas 1…0 e -' : mode === 'touch' ? 'os botões ◀ ▶ embaixo da tela' : 'LB / RB';
   return (
-    <PixelPanel accent={accent} className="w-full">
-      <div className="mb-3 font-pixel text-[11px]" style={{ color: accent }}>
+    <PixelPanel accent={accent} className="w-full" fit={fit}>
+      <div className="mb-3 shrink-0 font-pixel text-[11px]" style={{ color: accent }}>
         COMO JOGAR
       </div>
       {/* Telas largas: passos à esquerda, controles à direita (cabe sem rolar). */}
-      <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-[1.25fr_1fr]">
+      {/* fit: o título fica e só o conteúdo rola, dentro da moldura. */}
+      <div className={`grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-[1.25fr_1fr] ${fit ? 'eras-scroll min-h-0 overflow-y-auto overscroll-contain pr-1' : ''}`}>
         <ol className="flex flex-col gap-2.5">
           <Step icon={Target} title="OBJETIVO" accent={accent}>
             Chegue ao Núcleo, no fim da fase, atravessando as eras de 1890 a 2026.

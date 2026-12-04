@@ -88,17 +88,20 @@ export function PixelPanel({
   children,
   className = '',
   style,
+  fit = false,
 }: {
   accent: string;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /** Encolhe até a altura disponível (moldura sempre inteira); o filho cuida de rolar o conteúdo. */
+  fit?: boolean;
 }) {
   const notch = 'polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px)';
   return (
-    <div className={`relative ${className}`} style={{ clipPath: notch, background: accent, padding: 3, ...style }}>
-      <div className="h-full" style={{ clipPath: notch, background: '#07080D', padding: 3 }}>
-        <div className="h-full p-5" style={{ clipPath: notch, background: `linear-gradient(180deg, ${accent}1F, #0B0D14 40%)`, outline: `1px solid ${accent}44` }}>
+    <div className={`relative ${fit ? 'flex min-h-0 flex-col' : ''} ${className}`} style={{ clipPath: notch, background: accent, padding: 3, ...style }}>
+      <div className={fit ? 'flex min-h-0 flex-1 flex-col' : 'h-full'} style={{ clipPath: notch, background: '#07080D', padding: 3 }}>
+        <div className={fit ? 'flex min-h-0 flex-1 flex-col p-5' : 'h-full p-5'} style={{ clipPath: notch, background: `linear-gradient(180deg, ${accent}1F, #0B0D14 40%)`, outline: `1px solid ${accent}44` }}>
           {children}
         </div>
       </div>

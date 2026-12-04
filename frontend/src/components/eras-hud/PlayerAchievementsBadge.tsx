@@ -51,9 +51,9 @@ export default function PlayerAchievementsBadge({ player, accent = '#E9D8A6' }: 
   const total = achievements.length;
 
   return (
-    <motion.div className="w-full" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-      <PixelPanel accent={accent} className="w-full">
-        <div className="flex flex-wrap items-end justify-between gap-2 text-left">
+    <motion.div className="flex min-h-0 w-full flex-col" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+      <PixelPanel accent={accent} className="w-full" fit>
+        <div className="flex shrink-0 flex-wrap items-end justify-between gap-2 text-left">
           <div>
             <div className="font-pixel text-[11px] text-cyan-300 sm:text-[13px]">
               {got === 0 ? 'BOAS-VINDAS' : 'BOAS-VINDAS DE VOLTA'}, {player.nome.toUpperCase()}!
@@ -70,8 +70,8 @@ export default function PlayerAchievementsBadge({ player, accent = '#E9D8A6' }: 
             {got}/{total}
           </div>
         </div>
-        {/* Igual à aba Conquistas do museu; a lista rola dentro do painel. */}
-        <div className="eras-scroll mt-1 max-h-[max(180px,calc(100dvh-380px))] overflow-y-auto overscroll-contain pr-1">
+        {/* Igual à aba Conquistas do museu; quem rola é a área do meio da tela inicial. */}
+        <div className="eras-scroll min-h-0 overflow-y-auto overscroll-contain pr-1">
           <AchievementsGallery achievements={achievements} accent={accent} />
         </div>
       </PixelPanel>

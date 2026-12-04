@@ -153,7 +153,8 @@ export default function TitleScreen() {
         </div>
       ) : showControls ? (
         // "Como jogar": tela própria, sem o logo grande — painel em 2 colunas e botões sempre à vista.
-        <div className="relative z-10 m-auto flex w-full max-w-4xl flex-col items-center gap-3 py-2 text-center">
+        // Três faixas: topo (nome/abas), meio (painel, rola por dentro) e rodapé (botões) — cabe em telas baixas (celular deitado).
+        <div className="relative z-10 flex h-full min-h-0 w-full max-w-4xl flex-col items-center gap-2 text-center">
           {howTo === 'start' && (
             <div className="font-pixel text-[10px] text-cyan-300">
               {getSessionPlayer() ? `JOGANDO COMO ${getSessionPlayer()!.nome.toUpperCase()}` : 'JOGANDO SEM RANKING'}
@@ -193,13 +194,16 @@ export default function TitleScreen() {
               })}
             </div>
           )}
-          {howTo === 'start' && getSessionPlayer() && startTab === 'conquistas' ? (
-            <PlayerAchievementsBadge player={getSessionPlayer()!} />
-          ) : (
-            <HowToPlayPanel mode={mode} />
-          )}
-          {/* Botões fixos no rodapé enquanto o texto rola (no celular o "Como jogar" passa da altura útil). */}
-          <div className="sticky -bottom-4 z-10 flex w-full flex-col items-center gap-2 bg-[#05060A] pb-4 pt-2">
+          {/* Painel centralizado; se não couber, encolhe e rola por dentro — a moldura fica sempre inteira. */}
+          <div className="flex min-h-0 w-full flex-1 flex-col justify-center">
+            {howTo === 'start' && getSessionPlayer() && startTab === 'conquistas' ? (
+              <PlayerAchievementsBadge player={getSessionPlayer()!} />
+            ) : (
+              <HowToPlayPanel mode={mode} fit />
+            )}
+          </div>
+          {/* Rodapé sem fundo próprio (nada de faixa preta) e acima da barra de início do iPhone. */}
+          <div className="flex w-full shrink-0 flex-col items-center gap-1.5 pb-[env(safe-area-inset-bottom)]">
             <div className="w-full max-w-md">
               <GameMenu items={items} accent={ACCENT} grid={items.length > 1} />
             </div>
