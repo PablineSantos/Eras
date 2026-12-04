@@ -360,7 +360,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
     mechanicExplanation:
       'Em 1995 quem manda é o mouse. O pop-up "Erro 404" é uma parede sólida no corredor dos lasers (em qualquer era) até ser fechado — e só aparece de verdade em 1995: ' +
       'clique no [X] ou no OK para tirá-lo da frente. Em troca, o sistema não deixa pular na parede.',
-    quickTipToast: '1995 (Windows 95): o pop-up 404 tapa o caminho — clique no [X] para fechá-lo (aqui não tem pulo na parede)!',
+    quickTipToast: '1995 (Windows 95): o pop-up 404 tapa o caminho — {CLIQUE} no [X] para fechá-lo (aqui não tem pulo na parede)!',
     discoveryHint: 'Um botão Iniciar e uma caixa de erro irritante. Uma linguagem nascida no Rio abre essa porta.',
   },
   [EraId.Y2K_1999]: {
@@ -378,7 +378,7 @@ export const ERA_LORE: Record<EraId, EraLore> = {
     mechanicExplanation:
       'Em 1999 você ganha o Bullet Time: toque em Shift (liga/desliga) e os obstáculos passam a andar a 40% da velocidade. Os lasers do corredor piscam rápido demais para atravessar normalmente — ' +
       'em câmera lenta, a brecha entre um disparo e outro fica grande o bastante.',
-    quickTipToast: '1999 (Matrix): toque Shift para ligar o Bullet Time — os lasers ficam lentos e dá para passar entre os disparos!',
+    quickTipToast: '1999 (Matrix): toque {BT} para ligar o Bullet Time — os lasers ficam lentos e dá para passar entre os disparos!',
     discoveryHint: 'Números verdes chovendo e um relógio prestes a virar para 2000. A máquina de votar brasileira destrava esse tempo.',
   },
   [EraId.FLASH_2005]: {

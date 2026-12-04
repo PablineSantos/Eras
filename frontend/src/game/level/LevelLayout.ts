@@ -53,6 +53,8 @@ export interface LaserDef {
 
 export interface SignDef extends PointDef {
   text: string;
+  /** Celular: mesmos dizeres com os botões da tela (sem teclas [N]/Shift/Espaço). Ausente = igual ao `text`. */
+  touch?: string;
 }
 
 /**
@@ -286,19 +288,19 @@ export const DEV_WARPS: readonly DevWarpDef[] = [
 /** Placas de dica (origem embaixo/centro). */
 export const SIGNS: readonly SignDef[] = [
   { x: 150, y: 2110, text: '// 1890: SEM PULO\n// Ande pela ponte de cartão' },
-  { x: 560, y: 2110, text: '// [2] 1958: PULO' },
-  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT\n// Aperte [3] (1977) para atravessar comentários' },
-  { x: 2080, y: 2140, text: '// ABISMO À FRENTE\n// [4] 1984: arraste a janela\n// para o meio do vão e use-a de ponte' },
+  { x: 560, y: 2110, text: '// [2] 1958: PULO', touch: '// toque ▶ até 1958\n// PULO (A)' },
+  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT\n// Aperte [3] (1977) para atravessar comentários', touch: '// MURO "//" À FRENTE\n// toque ▶ até 1977' },
+  { x: 2080, y: 2140, text: '// ABISMO À FRENTE\n// [4] 1984: arraste a janela\n// para o meio do vão e use-a de ponte', touch: '// ABISMO À FRENTE\n// ▶ 1984: arraste a janela com o dedo\n// para o meio do vão e use-a de ponte' },
   // Placas do túnel e da chaminé ficam separadas na horizontal E na vertical (a fonte 8/16-bit é larga).
-  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [5] 1986: toque\n// curto = pulinho' },
-  { x: 3380, y: 2030, text: '// CHAMINÉ [6] 1991\n// → na parede\n// + Espaço' },
+  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [5] 1986: toque\n// curto = pulinho', touch: '// TÚNEL 8-BIT\n// ▶ 1986: A curto\n// = pulinho' },
+  { x: 3380, y: 2030, text: '// CHAMINÉ [6] 1991\n// → na parede\n// + Espaço', touch: '// CHAMINÉ ▶ 1991\n// → na parede\n// + A' },
   // O corredor do pop-up (y 800..1000) não tem espaço livre: o próprio pop-up já explica o 1995
   // ("Erro 404" + OK / "visite 1995 [7]"), então a placa dos lasers fica DEPOIS dele, curta, à esquerda do 1º laser.
-  { x: 4030, y: 990, text: '[8] 1999\nSHIFT =\nlento' },
+  { x: 4030, y: 990, text: '[8] 1999\nSHIFT =\nlento', touch: '▶ 1999\nBT =\nlento' },
   { x: 5010, y: 900, text: '// TORRE 2005\n// Pule na mola elástica' },
-  { x: 5260, y: 600, text: '// [9] 2005: Pulo Duplo' },
-  { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [0] 2013: o flat o apaga. DASH' },
-  { x: 6080, y: 340, text: '// VIDRO 2026 [-]\n// painéis + DASH' },
+  { x: 5260, y: 600, text: '// [9] 2005: Pulo Duplo', touch: '// ▶ 2005: Pulo Duplo (A no ar)' },
+  { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [0] 2013: o flat o apaga. DASH', touch: '// BOTÃO WEB 2.0 tapa o túnel\n// ▶ 2013: o flat o apaga. DASH (B)' },
+  { x: 6080, y: 340, text: '// VIDRO 2026 [-]\n// painéis + DASH', touch: '// VIDRO ▶ 2026\n// painéis + DASH (B)' },
   { x: CORE_POS.x, y: 250, text: '// NÚCLEO 2026' },
 ];
 

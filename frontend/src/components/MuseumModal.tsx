@@ -48,6 +48,7 @@ import { pauseForOverlay, resumeFromOverlay } from './eras-hud/PauseScreen';
 import { useEraConfig, useInputMode } from './eras-hud/hooks';
 import { CATEGORY_LABELS, RARITY_META, achievementIcon } from './AchievementToast';
 import { formatRunTime } from './RunTelemetryHUD';
+import { formatTip } from '../core/controlText';
 
 type Tab = 'codex' | 'achievements';
 type Filter = 'all' | AchievementCategory;
@@ -578,6 +579,7 @@ function DetailHeader({ badge, kicker, title, subtitle, color, tag }: { badge: R
 }
 
 function DiscoveredDetail({ entry }: { entry: Entry }) {
+  const inputMode = useInputMode();
   if (entry.kind === 'artifact') {
     const lore = ARTIFACT_LORE[entry.artifact];
     if (!lore) return null;
@@ -651,7 +653,7 @@ function DiscoveredDetail({ entry }: { entry: Entry }) {
       </LoreBlock>
       <div className="h-2" />
       <LoreBlock icon={Lightbulb} color={COLORS.tip} title="Dica prática na fase">
-        <p>{lore.quickTipToast}</p>
+        <p>{formatTip(lore.quickTipToast, inputMode)}</p>
       </LoreBlock>
     </div>
   );
@@ -795,6 +797,7 @@ function RunHeader({ stats }: { stats: RunStats }) {
 }
 
 function AchievementCard({ achievement: a }: { achievement: Achievement }) {
+  const inputMode = useInputMode();
   const rarity = RARITY_META[a.rarity] ?? RARITY_META.common;
   const Icon = achievementIcon(a.icon);
   const epic = a.rarity === 'epic';
@@ -859,7 +862,7 @@ function AchievementCard({ achievement: a }: { achievement: Achievement }) {
       <div className="flex gap-1.5 font-terminal text-[17px] leading-[1.15] text-amber-100/90">
         <Lightbulb size={14} className="mt-[2px] shrink-0" style={{ color: COLORS.tip }} />
         <span>
-          <span style={{ color: COLORS.tip }}>Dica:</span> {a.hint}
+          <span style={{ color: COLORS.tip }}>Dica:</span> {formatTip(a.hint, inputMode)}
         </span>
       </div>
 
