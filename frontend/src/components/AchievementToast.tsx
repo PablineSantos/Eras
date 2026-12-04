@@ -410,7 +410,7 @@ interface QueuedToast {
 }
 
 /** Long enough to read the title + one line without pausing. */
-const TOAST_MS = { common: 7000, rare: 8000, epic: 9000 } as const;
+const TOAST_MS = { common: 4000, rare: 4500, epic: 5000 } as const;
 
 export function AchievementToast() {
   const [queue, setQueue] = useState<QueuedToast[]>([]);

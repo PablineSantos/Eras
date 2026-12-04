@@ -21,6 +21,7 @@ import {
   WORLD_WIDTH,
 } from '../../core/types';
 import { EraVisualRenderer } from '../pipelines/EraVisualRenderer';
+import { getInputMode, onInputModeChange, type InputMode } from '../../core/InputMode';
 import { Player } from '../entities/Player';
 import { CommentWall } from '../entities/CommentWall';
 import {
@@ -167,6 +168,16 @@ const MECHANIC_CALLOUTS: Record<EraMechanicId, { title: string; explanation: str
 function eraLabel(era: EraId): string {
   const key = eraHotkey(era);
   return key ? `${ERA_CONFIGS[era].year} [${key}]` : `${ERA_CONFIGS[era].year} (linha do tempo)`;
+}
+
+/** Texto da placa para o aparelho em uso. */
+function signText(s: { text: string; touch?: string }, mode: InputMode): string {
+  return mode === 'touch' && s.touch ? s.touch : s.text;
+}
+
+/** Bloco do pop-up 404 fora de 1995. */
+function popupText(mode: InputMode): string {
+  return mode === 'touch' ? 'ERRO 404\n— ▶ até 1995' : 'ERRO 404\n— visite 1995 [7]';
 }
 
 function hexToNumber(hex: string): number {
@@ -444,7 +455,7 @@ export class MainLevelScene extends Phaser.Scene {
 
     // Placas
     for (const s of SIGNS) {
-      const t = this.add.text(s.x, s.y, s.text, { fontSize: '16px', align: 'center', lineSpacing: 2 });
+      const t = this.add.text(s.x, s.y, signText(s, getInputMode()), { fontSize: '16px', align: 'center', lineSpacing: 2 });
       t.setOrigin(0.5, 1).setDepth(DEPTH_OVERLAY);
       this.signs.push(t);
     }
@@ -456,7 +467,7 @@ export class MainLevelScene extends Phaser.Scene {
     const popupDef = WINDOW_DEFS.find((d) => d.kind === 'popup');
     this.popupBlockBg = this.add.rectangle(0, 0, 10, 10, 0xff0000).setOrigin(0, 0);
     this.popupBlockText = this.add
-      .text(0, 0, 'ERRO 404\n— visite 1995 [7]', { fontSize: '20px', align: 'center', wordWrap: { width: 220 } })
+      .text(0, 0, popupText(getInputMode()), { fontSize: '20px', align: 'center', wordWrap: { width: 220 } })
       .setOrigin(0.5, 0.5);
     this.popupBlock = this.add.container(0, 0, [this.popupBlockBg, this.popupBlockText]).setDepth(DEPTH_ENTITY + 2);
     this.popupBlock.setVisible(false);
@@ -496,6 +507,13 @@ export class MainLevelScene extends Phaser.Scene {
   }
 
   private subscribe(): void {
+    // Placas com os comandos do aparelho em uso (celular: botões da tela; PC: teclas).
+    this.unsubs.push(
+      onInputModeChange((mode) => {
+        SIGNS.forEach((s, i) => this.signs[i]?.setText(signText(s, mode)));
+        this.popupBlockText?.setText(popupText(mode));
+      }),
+    );
     this.listen('ERA_CHANGED', ({ era }) => {
       this.era = era;
       this.eraRenderer.applyEra(era);

@@ -85,8 +85,18 @@ function headline(pos: number, total: number): { text: string; color: string } {
   return { text: ahead > 0 ? `MAIS RÁPIDO QUE ${ahead}% DOS JOGADORES` : 'VOCÊ ESTÁ NO RANKING!', color: CYAN };
 }
 
-/** Altura da lista (≈4 linhas, para caber na tela de vitória); com mais gente ela rola, centralizada no jogador. */
-const LIST_MAX_H = 184;
+/** Máximo de linhas visíveis: cabe na tela do celular deitado, com qualquer número de jogadores. */
+const MAX_ROWS = 4;
+
+/**
+ * Janela do ranking: com poucos jogadores mostra todos; com muitos, o 1º + "···" + quem está logo à
+ * sua frente, você e quem vem logo atrás. Você sempre aparece.
+ */
+function rankWindow<T>(list: T[], meIdx: number): (T | null)[] {
+  if (list.length <= MAX_ROWS || meIdx < MAX_ROWS - 1) return list.slice(0, MAX_ROWS);
+  const end = Math.min(list.length, meIdx + 2);
+  return [list[0], null, ...list.slice(end - 3, end)];
+}
 
 function Row({ e, me, mode, dist }: { e: RankingEntry; me: boolean; mode: Mode; dist: number }) {
   const medal = e.posicao <= 3 ? MEDALS[e.posicao - 1] : null;
@@ -98,7 +108,7 @@ function Row({ e, me, mode, dist }: { e: RankingEntry; me: boolean; mode: Mode; 
       // Entra de dentro pra fora: primeiro a sua linha, depois os vizinhos.
       transition={{ delay: 0.15 + Math.min(dist, 8) * 0.05 }}
       // A sua linha "gruda" na borda ao rolar para longe dela: você nunca some da tabela.
-      className={`flex items-center gap-3 px-3 py-2 ${me ? 'eras-me-row sticky bottom-0 top-0 z-10' : ''}`}
+      className={`flex items-center gap-3 px-3 py-1.5 ${me ? 'eras-me-row' : ''}`}
       style={{
         // Fundo opaco: a linha fixa passa por cima das outras.
         background: me ? '#0E2A33' : '#0B0D14',
@@ -240,7 +250,7 @@ export default function RankingPanel({ coins }: { coins: number }) {
       {state.status === 'ok' && me && (
         <>
           <motion.div
-            className="mt-3 font-pixel text-[11px] sm:text-[13px]"
+            className="mt-3 font-pixel text-[11px] sm:text-[13px] [@media(max-height:640px)]:mt-1.5"
             style={{ color: head!.color, textShadow: `0 0 12px ${head!.color}88` }}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -253,7 +263,7 @@ export default function RankingPanel({ coins }: { coins: number }) {
                 : `${me.posicao}º EM MENOS MORTES (MELHOR: ${me.mortes})`}
           </motion.div>
 
-          <div className="mt-3 flex gap-2" role="tablist">
+          <div className="mt-3 flex gap-2 [@media(max-height:640px)]:mt-1.5" role="tablist">
             {(
               [
                 ['tempo', 'TEMPO', Timer, CYAN],
@@ -270,7 +280,7 @@ export default function RankingPanel({ coins }: { coins: number }) {
                   EventBus.emit('PLAY_SFX', { sound: 'click' });
                   setMode(id);
                 }}
-                className="flex flex-1 items-center justify-center gap-2 px-3 py-2 font-pixel text-[9px]"
+                className="flex flex-1 items-center justify-center gap-2 px-3 py-2 font-pixel text-[9px] [@media(max-height:640px)]:py-1.5"
                 style={{
                   color: mode === id ? '#07080D' : color,
                   background: mode === id ? color : 'transparent',
@@ -289,14 +299,19 @@ export default function RankingPanel({ coins }: { coins: number }) {
           </div>
           <ul
             ref={listRef}
-            className="eras-scroll relative mt-1 flex flex-col gap-1 overflow-y-auto overscroll-contain pr-1"
-            style={{ maxHeight: LIST_MAX_H }}
+            className="relative mt-1 flex flex-col gap-1"
           >
-            {list.map((r, i) => (
-              <Row key={`${mode}-${r.jogadorId}`} e={r} me={r.jogadorId === player!.id} mode={mode} dist={Math.abs(i - meIdx)} />
-            ))}
+            {rankWindow(list, meIdx).map((r, i) =>
+              r ? (
+                <Row key={`${mode}-${r.jogadorId}`} e={r} me={r.jogadorId === player!.id} mode={mode} dist={Math.abs(list.indexOf(r) - meIdx)} />
+              ) : (
+                <li key={`gap-${i}`} className="text-center font-pixel text-[9px] leading-none text-slate-600" aria-hidden>
+                  ···
+                </li>
+              ),
+            )}
           </ul>
-          <div className="mt-2 text-left font-terminal text-[16px] text-slate-500">{total > 4 ? 'Role para ver o ranking inteiro. ' : ''}Conta só a melhor partida de cada jogador.</div>
+          <div className="mt-1 text-left font-terminal text-[16px] text-slate-500 [@media(max-height:640px)]:hidden">Conta só a melhor partida de cada jogador.</div>
         </>
       )}
     </PixelPanel>

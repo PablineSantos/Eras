@@ -27,22 +27,8 @@ import { ARTIFACT_TOTAL, ERA_ACCENTS } from './eras-hud/shared';
 import { PAD, TOUCH, type InputMode } from '../core/InputMode';
 import { ALL_ERAS, eraHotkey } from '../core/types';
 
-/** Troca os tokens das dicas do tutorial pelos controles do dispositivo em uso. */
-export function formatTip(text: string, mode: InputMode): string {
-  const L = mode === 'touch' ? TOUCH : PAD;
-  const kb = mode === 'keyboard';
-  return text
-    .replace(/\{PULO\}/g, kb ? 'Espaço' : L.jump)
-    .replace(/\{DASH\}/g, kb ? 'X' : L.dash)
-    .replace(/\{BT\}/g, kb ? 'Shift' : L.bullet)
-    .replace(/\{MOUSE\}/g, mode === 'touch' ? 'o dedo' : 'o mouse')
-    .replace(/\{ERA:(\d+)\}/g, (_, year: string) => {
-      const era = ALL_ERAS.find((e) => ERA_CONFIGS[e].year === Number(year));
-      const key = era === undefined ? null : eraHotkey(era);
-      if (kb) return key ? `tecla ${key}` : 'clique na barra de eras';
-      return mode === 'touch' ? 'toque em ◀ ▶ embaixo' : `${PAD.eras} ou barra de eras`;
-    });
-}
+import { formatTip } from '../core/controlText';
+export { formatTip };
 
 /** mm:ss (h:mm:ss after one hour). */
 export function formatRunTime(ms: number): string {

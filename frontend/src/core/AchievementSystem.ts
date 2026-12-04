@@ -93,7 +93,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'full_museum',
     title: 'Curador do Silício',
     description: `Colete os ${ARTIFACT_COUNT} artefatos (incluindo os 4 marcos brasileiros).`,
-    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada (teclas 1 a 0 e -, ou a linha do tempo).',
+    hint: 'Cada artefato fica logo antes do obstáculo da era que ele libera. Travou? Leia a placa mais próxima e troque para a era indicada ({TROCAR_ERA}).',
     referenceExplained:
       'Museus de computação guardam máquinas, manuais e disquetes porque tecnologia envelhece rápido: muito software antigo só existe hoje porque alguém guardou a mídia e um aparelho capaz de lê-la. ' +
       'Da válvula ao Pix, cada peça desta coleção — incluindo as brasileiras — mudou a forma como as pessoas usam computadores.',
@@ -106,7 +106,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'historian_rtfm',
     title: 'RTFM: Leu o Manual Inteiro',
     description: `Leia todas as ${ALL_LORE_IDS.length} fichas do museu (artefatos e eras).`,
-    hint: 'Abra o museu (tecla M ou o botão do HUD) e clique em cada ficha de artefato e de era. Fichas ainda bloqueadas abrem depois que você as descobre jogando.',
+    hint: 'Abra o museu ({MUSEU}) e {CLIQUE} em cada ficha de artefato e de era. Fichas ainda bloqueadas abrem depois que você as descobre jogando.',
     referenceExplained:
       'Nos anos 1980 e 1990, quem fazia uma pergunta básica em fóruns de informática costumava ouvir "RTFM" — "Read The F*** Manual", algo como "leia o bendito manual". ' +
       'Era grosseiro, mas tinha um fundo de verdade: os computadores vinham com manuais grossos que explicavam quase tudo. Aqui, o manual é o museu — e você leu tudo.',
@@ -119,7 +119,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'museum_first_visit',
     title: 'Visita Guiada',
     description: 'Leia a sua primeira ficha no museu.',
-    hint: 'Abra o museu (tecla M ou o botão do HUD) e clique em qualquer artefato ou era já descoberto.',
+    hint: 'Abra o museu ({MUSEU}) e {CLIQUE} em qualquer artefato ou era já descoberto.',
     referenceExplained:
       'Cada mecânica deste jogo é uma piada com uma interface de verdade. As fichas do museu explicam o que era cada coisa, quem inventou e por que ela vira um obstáculo ou um poder na fase.',
     category: 'collection',
@@ -187,7 +187,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'time_traveler_combo',
     title: 'Migração de Sistema em Produção',
     description: `Passe por ${MIDAIR_COMBO_ERAS} eras diferentes durante um único pulo.`,
-    hint: `Pule de um lugar alto (a mola da torre ajuda) e aperte rápido ${MIDAIR_COMBO_ERAS} teclas de era diferentes (1 a 0 e -) antes de tocar o chão. Cuidado: em algumas eras a física muda no meio do ar.`,
+    hint: `Pule de um lugar alto (a mola da torre ajuda) e troque rápido por ${MIDAIR_COMBO_ERAS} eras diferentes ({TROCAR_ERA}) antes de tocar o chão. Cuidado: em algumas eras a física muda no meio do ar.`,
     referenceExplained:
       'Em TI, "migrar em produção" é trocar o sistema enquanto os clientes estão usando — como trocar o pneu com o carro andando. ' +
       'Às vezes é inevitável (bancos e lojas on-line não podem parar), e por isso as equipes ensaiam muito e preparam um plano de volta. Você trocou de sistema quatro vezes sem tocar o chão.',
@@ -214,7 +214,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1958_ballistic',
     title: 'Física de Osciloscópio (1958)',
     description: 'Faça um salto longo na parábola fixa de 1958.',
-    hint: 'Fique em 1958 (tecla 2), pegue embalo correndo e pule perto da borda: em 1958 não dá para mudar o pulo no ar, então ele vai longe se você sair rápido.',
+    hint: 'Fique em 1958 ({ERA:1958}), pegue embalo correndo e pule perto da borda: em 1958 não dá para mudar o pulo no ar, então ele vai longe se você sair rápido.',
     referenceExplained:
       'No Tennis for Two (1958) não havia programa: circuitos analógicos (amplificadores operacionais) resolviam as equações da bola em tempo real, com gravidade de verdade. ' +
       'Depois de rebatida, a bola seguia a curva calculada — exatamente como o seu pulo nesta era.',
@@ -227,7 +227,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1977_comment',
     title: 'Isto é Só um Comentário // (1977)',
     description: 'Atravesse uma parede de comentário "//" em 1977.',
-    hint: 'Depois de pegar a Válvula, aperte 2 (1977) e ande direto para a muralha marcada com "//": o computador ignora comentários, e você também.',
+    hint: 'Depois de pegar a Válvula, troque para 1977 ({ERA:1977}) e ande direto para a muralha marcada com "//": o computador ignora comentários, e você também.',
     referenceExplained:
       'Programadores deixam bilhetes no código para outras pessoas: os comentários. Em várias linguagens, tudo depois de "//" na linha é ignorado pelo computador. ' +
       'O truque veio da linguagem BCPL (1967) e ficou famoso no C++. Para a máquina, aquela parede nunca existiu.',
@@ -240,7 +240,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1984_xerox',
     title: 'Subindo nas Janelas de Palo Alto (1984)',
     description: 'Fique em pé sobre uma janela da interface gráfica de 1984.',
-    hint: 'Em 1984 (tecla 4), arraste a janela pela barra de título até o meio do abismo do Setor 2 e pule em cima dela.',
+    hint: 'Em 1984 ({ERA:1984}), arraste a janela com {MOUSE} pela barra de título até o meio do abismo do Setor 2 e pule em cima dela.',
     referenceExplained:
       'Em 1979, Steve Jobs visitou a Xerox PARC, em Palo Alto, e viu o Alto: um computador com janelas, ícones e mouse. Em troca de poder comprar ações da Apple antes da estreia na bolsa, a Xerox abriu as portas. ' +
       'As ideias reapareceram no Lisa (1983) e no Macintosh (1984).',
@@ -253,7 +253,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1995_popup_reflex',
     title: 'Reflexo Anti-Pop-up (1995)',
     description: `Feche o pop-up de 1995 em menos de ${(POPUP_REFLEX_MS / 1000).toLocaleString('pt-BR')} segundo.`,
-    hint: 'Chegue ao topo da chaminé já em 1995 (tecla 7) e com o mouse posicionado: o pop-up 404 aparece no corredor e o relógio começa a contar quando ele entra na tela.',
+    hint: 'Chegue ao topo da chaminé já em 1995 ({ERA:1995}) e com {MOUSE} pronto: o pop-up 404 aparece no corredor e o relógio começa a contar quando ele entra na tela.',
     referenceExplained:
       'O Windows 95 vivia abrindo caixinhas de erro, e logo a web ganhou os anúncios pop-up, janelas que abriam sozinhas por cima do site. ' +
       'Ethan Zuckerman, que escreveu o código de um dos primeiros pop-ups (no site Tripod, no fim dos anos 1990), pediu desculpas publicamente em 2014. Fechar janelas virou reflexo de uma geração.',
@@ -266,7 +266,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_1999_bullet_time',
     title: 'Escolhido da Matrix (1999)',
     description: 'Atravesse os lasers usando o Bullet Time.',
-    hint: 'No corredor dos lasers, troque para 1999 (tecla 8) e toque Shift: os lasers ficam a 40% da velocidade e a brecha entre os disparos fica larga o bastante para passar.',
+    hint: 'No corredor dos lasers, troque para 1999 ({ERA:1999}) e toque {BT}: os lasers ficam a 40% da velocidade e a brecha entre os disparos fica larga o bastante para passar.',
     referenceExplained:
       'Em Matrix (1999), Neo desvia de balas em câmera lenta enquanto a câmera gira ao redor dele. O efeito, apelidado de "bullet time", foi feito com dezenas de câmeras fotográficas enfileiradas, ' +
       'disparadas uma após a outra, e o computador preenchia os quadros intermediários.',
@@ -279,7 +279,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_2005_2013_flat_shift',
     title: 'Onde Foi Parar o Relevo? (2005 → 2013)',
     description: 'Achate o botão brilhante da Web 2.0 trocando para 2013 e passe através dele.',
-    hint: 'No topo da torre, um botão gordo e brilhante tapa o túnel. Ele é sólido em quase todas as eras; aperte 9 (2013) e ele vira um desenho chapado — atravesse com o Dash.',
+    hint: 'No topo da torre, um botão gordo e brilhante tapa o túnel. Ele é sólido em quase todas as eras; troque para 2013 ({ERA:2013}) e ele vira um desenho chapado — atravesse com o Dash ({DASH}).',
     referenceExplained:
       'Em 2013, o iOS 7 trocou o couro, a madeira e os botões brilhantes do iPhone por cores lisas e ícones simples. A Microsoft já seguia esse caminho com o estilo Metro. ' +
       'Da noite para o dia, as interfaces perderam o "volume" — e muita gente demorou para descobrir o que ainda era botão.',
@@ -292,7 +292,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'era_2026_glass_walk',
     title: 'Caminhando no Vidro Espacial (2026)',
     description: 'Atravesse o abismo dos painéis de vidro de 2026 sem cair.',
-    hint: 'Fique em 2026 (tecla -): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash para cruzar cada vão.',
+    hint: 'Fique em 2026 ({ERA:2026}): os painéis de vidro só existem nesta era. O teto é baixo demais para pular, então ande sobre cada painel e use o Dash ({DASH}) para cruzar cada vão.',
     referenceExplained:
       'O "glassmorphism" imita vidro fosco: painéis translúcidos que desfocam o que está atrás. Ganhou força com os óculos de realidade mista, em que janelas flutuam no ar, ' +
       'e com o "Liquid Glass" que a Apple apresentou em 2025. Desfocar o fundo em tempo real é trabalho pesado para a placa de vídeo.',
