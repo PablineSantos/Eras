@@ -5,7 +5,7 @@
  *
  * Também: aviso "gire o celular" em retrato e tela cheia + trava horizontal no 1º toque.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Lock, RotateCw } from 'lucide-react';
 import { EraManager } from '../core/EraManager';
@@ -195,33 +195,78 @@ function Stick({ accent }: { accent: string }) {
 const CARD_NOTCH =
   'polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)';
 
+/**
+ * Destaque da barra de eras: a era recém-liberada (artefato coletado) ou a sugerida pela dica do
+ * obstáculo. Só aparece se a era já estiver liberada e some apenas quando o jogador troca para ela.
+ */
+let hintEra: number | null = null;
+let knownUnlocked: number[] = EraManager.getUnlocked();
+const hintListeners = new Set<() => void>();
+function setHintEra(era: number | null): void {
+  if (hintEra === era) return;
+  hintEra = era;
+  hintListeners.forEach((l) => l());
+}
+const getHint = (): number | null => hintEra;
+function subscribeHint(l: () => void): () => void {
+  hintListeners.add(l);
+  return () => hintListeners.delete(l);
+}
+EventBus.on('ERAS_UNLOCKED', ({ unlocked }) => {
+  const fresh = unlocked.filter((e) => !knownUnlocked.includes(e));
+  knownUnlocked = [...unlocked];
+  if (fresh.length) setHintEra(fresh[fresh.length - 1]);
+});
+EventBus.on('TUTORIAL_TIP', ({ era }) => {
+  if (era !== EraManager.getCurrentEra()) setHintEra(era);
+});
+EventBus.on('ERA_CHANGED', ({ era }) => {
+  if (era === hintEra) setHintEra(null);
+});
+EventBus.on('GAME_RESTART', () => {
+  knownUnlocked = EraManager.getUnlocked();
+  setHintEra(null);
+});
+
 function TouchEraBar({ accent }: { accent: string }) {
   const config = useEraConfig();
   const unlocked = useUnlockedEras();
   const strip = useRef<HTMLDivElement>(null);
-  // Era sugerida pela dica do obstáculo: o cartão dela pisca até o jogador trocar (ou 15 s).
-  const [hint, setHint] = useState<number | null>(null);
-  useEffect(
-    () =>
-      EventBus.on('TUTORIAL_TIP', ({ era }) => {
-        if (era !== EraManager.getCurrentEra()) setHint(era);
-      }),
-    [],
-  );
+  // Era em destaque (store fora do componente: a barra é desmontada quando o jogo pausa, e o
+  // destaque precisa continuar depois que o pop-up do artefato fecha).
+  const hint = useSyncExternalStore(subscribeHint, getHint);
+  const activeHint = hint !== null && hint !== config.id && unlocked.includes(hint) ? hint : null;
+  // Largura dos cartões: quantos couberem INTEIROS na faixa (mín. 130 px), dividindo o espaço —
+  // assim nenhum cartão fica cortado na borda.
+  const [cardW, setCardW] = useState(150);
   useEffect(() => {
-    if (hint === null) return;
-    if (hint === config.id) {
-      setHint(null);
-      return;
-    }
-    const id = window.setTimeout(() => setHint(null), 15000);
-    return () => window.clearTimeout(id);
-  }, [hint, config.id]);
-  // Mantém visível a era sugerida (ou a atual) na faixa, que rola na horizontal se não couber.
+    const el = strip.current;
+    if (!el) return;
+    const GAP = 6;
+    const fit = () => {
+      const w = el.clientWidth;
+      if (!w) return;
+      const n = Math.max(1, Math.floor((w + GAP) / (130 + GAP)));
+      setCardW((w - GAP * (n - 1)) / n);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Mantém visível a era sugerida (ou a atual). Rola só a faixa (scrollIntoView rolava a página
+  // inteira no iPhone, o que fazia a tela "pular") e só o necessário, alinhado a um cartão inteiro.
   useEffect(() => {
-    const target = strip.current?.querySelector(hint !== null ? '[data-hint]' : '[data-current]');
-    target?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [config.id, hint]);
+    const el = strip.current;
+    const target = el?.querySelector<HTMLElement>(activeHint !== null ? '[data-hint]' : '[data-current]');
+    if (!el || !target) return;
+    const left = target.offsetLeft - el.offsetLeft;
+    const right = left + target.offsetWidth;
+    let next = el.scrollLeft;
+    if (left < el.scrollLeft) next = left;
+    else if (right > el.scrollLeft + el.clientWidth) next = right - el.clientWidth;
+    if (next !== el.scrollLeft) el.scrollTo({ left: next, behavior: 'smooth' });
+  }, [config.id, activeHint, cardW]);
   const go = (id: number) => {
     if (id === config.id) return;
     EventBus.emit('PLAY_SFX', { sound: 'click' });
@@ -244,7 +289,12 @@ function TouchEraBar({ accent }: { accent: string }) {
   return (
     <div className="mx-4 mb-1 flex min-w-0 max-w-[1100px] flex-1 items-center gap-2">
       {arrow(-1)}
-      <div ref={strip} className="pointer-events-auto flex min-w-0 flex-1 gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+      <div
+        ref={strip}
+        // pt-2/-mt-2: folga em cima para o cartão "pular" sem ser cortado (a rolagem horizontal recorta o resto).
+        className="pointer-events-auto relative -mt-2 flex min-w-0 flex-1 snap-x snap-mandatory gap-1.5 overflow-x-auto pt-2"
+        style={{ scrollbarWidth: 'none' }}
+      >
         {EraManager.getAllConfigs().map((c) => {
           const on = c.id === config.id;
           const open = unlocked.includes(c.id);
@@ -254,7 +304,7 @@ function TouchEraBar({ accent }: { accent: string }) {
               key={c.id}
               type="button"
               data-current={on ? '' : undefined}
-              data-hint={c.id === hint ? '' : undefined}
+              data-hint={c.id === activeHint ? '' : undefined}
               disabled={!open}
               aria-label={open ? `Ir para ${c.year}` : `${c.year} bloqueada`}
               onPointerDown={(e) => {
@@ -263,18 +313,20 @@ function TouchEraBar({ accent }: { accent: string }) {
               }}
               // Mesmo "cartucho" da linha do tempo do PC (TimelineSelector), em versão compacta:
               // faixa colorida no topo, ano em pixel, nome da era (ou ??????), cadeado se bloqueada.
-              className={`relative flex h-[72px] w-[150px] shrink-0 flex-col justify-center px-2.5 text-left ${c.id === hint ? 'eras-hint' : ''}`}
+              className={`relative flex h-[72px] shrink-0 snap-start flex-col justify-center px-2.5 text-left ${c.id === activeHint ? 'eras-hint' : ''}`}
               style={{
+                width: cardW,
                 clipPath: CARD_NOTCH,
+                // Base escura opaca por baixo da cor da era: legível mesmo sobre eras claras (1890, 2013).
                 background: on
-                  ? `linear-gradient(180deg, ${a}40, ${a}12)`
+                  ? `linear-gradient(180deg, ${a}40, ${a}12), #0E1019`
                   : open
                     ? 'rgba(14,16,25,.92)'
                     : 'repeating-linear-gradient(135deg, rgba(10,11,17,.92) 0 6px, rgba(13,15,22,.92) 6px 12px)',
                 boxShadow: on
                   ? `inset 0 0 0 3px ${a}, inset 0 -5px 0 ${a}66`
-                  : c.id === hint
-                    ? `inset 0 0 0 3px ${a}, 0 0 18px ${a}`
+                  : c.id === activeHint
+                    ? `inset 0 0 0 3px ${a}, inset 0 0 22px ${a}88`
                     : `inset 0 0 0 1px rgba(255,255,255,${open ? 0.1 : 0.05})`,
               }}
             >
@@ -287,6 +339,11 @@ function TouchEraBar({ accent }: { accent: string }) {
                   {c.year}
                 </span>
                 {on && <span className="ml-auto font-pixel text-[12px]" style={{ color: a }}>◀</span>}
+                {c.id === activeHint && (
+                  <span className="ml-auto px-1 py-[2px] font-pixel text-[8px] leading-none text-[#07080D]" style={{ background: a }}>
+                    NOVA!
+                  </span>
+                )}
                 {!open && <Lock size={15} className="ml-auto text-slate-600" />}
               </span>
               <span
