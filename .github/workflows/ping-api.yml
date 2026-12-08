@@ -1,0 +1,32 @@
+# Mantém a API do Render acordada: o plano gratuito dorme após 15 min sem acesso.
+# Configure a URL em Settings > Secrets and variables > Actions > Variables:
+#   API_URL = https://<sua-api>.onrender.com   (sem barra no final)
+name: Ping da API
+
+on:
+  schedule:
+    - cron: '*/10 * * * *' # a cada 10 min (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch: # permite rodar na mão pela aba Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar /api/ranking
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::Variável API_URL não configurada no repositório."
+            exit 1
+          fi
+          # Tenta até 3 vezes: se a API estava dormindo, a primeira chamada pode demorar ~1 min.
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$API_URL/api/ranking" || echo 000)
+            echo "Tentativa $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::warning::API não respondeu 200."
+          exit 1
