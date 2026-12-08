@@ -73,15 +73,35 @@ function dirsFor(dx: number, dy: number): Set<Dir> {
  * solta o controle se o dedo sair em qualquer lugar da tela, se não houver mais nenhum dedo
  * na tela, se o jogo pausar (cartão/menu) ou se o navegador perder o foco.
  */
-function useReleaseGuard(pointer: { current: number | null }, release: () => void): void {
+function useReleaseGuard(
+  pointer: { current: number | null },
+  release: () => void,
+  /** Área onde o dedo que segura o controle pode estar (com folga). */
+  zone: () => DOMRect | null,
+  margin: () => number,
+): void {
   const rel = useRef(release);
   rel.current = release;
+  const area = useRef({ zone, margin });
+  area.current = { zone, margin };
   useEffect(() => {
     const onPointerEnd = (e: PointerEvent) => {
       if (pointer.current !== null && e.pointerId === pointer.current) rel.current();
     };
+    // iPhone às vezes não entrega o pointerup (ex.: segurando → na parede da chaminé e tocando A):
+    // a cada toque que começa/termina, se nenhum dedo está mais sobre o controle, solta.
+    const fingerOnControl = (list: TouchList): boolean => {
+      const r = area.current.zone();
+      if (!r) return true;
+      const m = area.current.margin();
+      for (let i = 0; i < list.length; i++) {
+        const { clientX: x, clientY: y } = list[i];
+        if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return true;
+      }
+      return false;
+    };
     const onTouchEnd = (e: TouchEvent) => {
-      if (pointer.current !== null && e.touches.length === 0) rel.current();
+      if (pointer.current !== null && (e.touches.length === 0 || !fingerOnControl(e.touches))) rel.current();
     };
     const onLost = () => {
       if (pointer.current !== null) rel.current();
@@ -91,6 +111,7 @@ function useReleaseGuard(pointer: { current: number | null }, release: () => voi
     });
     window.addEventListener('pointerup', onPointerEnd, true);
     window.addEventListener('pointercancel', onPointerEnd, true);
+    window.addEventListener('touchstart', onTouchEnd, true);
     window.addEventListener('touchend', onTouchEnd, true);
     window.addEventListener('touchcancel', onTouchEnd, true);
     window.addEventListener('blur', onLost);
@@ -99,6 +120,7 @@ function useReleaseGuard(pointer: { current: number | null }, release: () => voi
       offState();
       window.removeEventListener('pointerup', onPointerEnd, true);
       window.removeEventListener('pointercancel', onPointerEnd, true);
+      window.removeEventListener('touchstart', onTouchEnd, true);
       window.removeEventListener('touchend', onTouchEnd, true);
       window.removeEventListener('touchcancel', onTouchEnd, true);
       window.removeEventListener('blur', onLost);
@@ -143,7 +165,8 @@ function Stick({ accent }: { accent: string }) {
     if (e.pointerId !== pointer.current) return;
     releaseStick();
   };
-  useReleaseGuard(pointer, releaseStick);
+  // Com a captura o polegar pode escorregar para fora do círculo: folga de um direcional inteiro.
+  useReleaseGuard(pointer, releaseStick, () => base.current?.getBoundingClientRect() ?? null, () => STICK_SIZE);
 
   useEffect(() => () => apply(new Set()), []);
 
@@ -161,7 +184,7 @@ function Stick({ accent }: { accent: string }) {
         touchAction: 'none',
       }}
       onPointerDown={(e) => {
-        if (pointer.current !== null) return;
+        // Já "segurando" com outro id = o fim do toque anterior se perdeu: este dedo assume.
         pointer.current = e.pointerId;
         capture(e);
         move(e);
@@ -388,6 +411,7 @@ function TouchEraBar({ accent }: { accent: string }) {
 
 function ActionButton({ label, action, size, accent }: { label: string; action: VirtualAction; size: number; accent: string }) {
   const pointer = useRef<number | null>(null);
+  const el = useRef<HTMLButtonElement>(null);
   const [down, setDown] = useState(false);
   const release = () => {
     if (pointer.current === null) return;
@@ -396,9 +420,10 @@ function ActionButton({ label, action, size, accent }: { label: string; action: 
     virtualKey(action, false);
   };
   useEffect(() => release, []);
-  useReleaseGuard(pointer, release);
+  useReleaseGuard(pointer, release, () => el.current?.getBoundingClientRect() ?? null, () => size * 0.5);
   return (
     <button
+      ref={el}
       type="button"
       tabIndex={-1}
       aria-label={label}
@@ -414,7 +439,9 @@ function ActionButton({ label, action, size, accent }: { label: string; action: 
       }}
       onPointerDown={(e) => {
         e.preventDefault();
-        if (pointer.current !== null) return;
+        // Botão ainda "apertado" de um toque cujo fim se perdeu: solta e aperta de novo,
+        // senão o A ficava morto até tirar todos os dedos da tela.
+        if (pointer.current !== null) release();
         pointer.current = e.pointerId;
         capture(e);
         setDown(true);
