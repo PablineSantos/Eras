@@ -72,9 +72,12 @@ export default function App() {
 
     // AudioContext só pode iniciar após um gesto do usuário. O GamepadBridge despacha
     // keydown, então controle e teclado passam pelo mesmo desbloqueio.
+    // No celular, pointerdown de TOQUE não conta como gesto (Chrome e Safari): o áudio só
+    // libera no fim do toque (pointerup/touchend/click). Captura = roda antes dos botões
+    // que dão stopPropagation (janelas do Win95, HUD).
     const unlockAudio = () => void SoundSynthesizer.resume();
-    window.addEventListener('pointerdown', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
+    const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+    UNLOCK_EVENTS.forEach((ev) => window.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 
     return () => {
       unbindKeys();
@@ -82,8 +85,7 @@ export default function App() {
       unbindInputMode();
       unbindViewport();
       stopAchievements();
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
+      UNLOCK_EVENTS.forEach((ev) => window.removeEventListener(ev, unlockAudio, { capture: true }));
     };
   }, []);
 

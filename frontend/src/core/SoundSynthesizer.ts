@@ -181,7 +181,8 @@ class SoundSynthesizerImpl {
         this.busFilter = bus;
         this.noiseBuffer = this.makeNoise(ctx);
       }
-      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      // iOS usa 'interrupted' depois de ligação, bloqueio de tela ou troca de app.
+      if (this.ctx.state !== 'running') await this.ctx.resume();
     } catch {
       /* áudio indisponível: segue silencioso */
     }
