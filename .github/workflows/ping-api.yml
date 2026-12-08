@@ -22,8 +22,13 @@ jobs:
             exit 1
           fi
           # Tenta até 3 vezes: se a API estava dormindo, a primeira chamada pode demorar ~1 min.
+          # Remove espaços/quebras de linha que vêm junto ao colar a variável, e a barra final.
+          API_URL=$(printf '%s' "$API_URL" | tr -d '[:space:]')
+          API_URL=${API_URL%/}
+          echo "URL: $API_URL/api/ranking"
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$API_URL/api/ranking" || echo 000)
+            # -S mostra o motivo quando a conexão falha; sem "|| echo", que duplicava o 000.
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 120 "$API_URL/api/ranking") || true
             echo "Tentativa $i: HTTP $code"
             [ "$code" = "200" ] && exit 0
             sleep 10
