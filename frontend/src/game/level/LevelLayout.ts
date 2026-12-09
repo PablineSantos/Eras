@@ -55,6 +55,12 @@ export interface SignDef extends PointDef {
   text: string;
   /** Celular: mesmos dizeres com os botões da tela (sem teclas [N]/Shift/Espaço). Ausente = igual ao `text`. */
   touch?: string;
+  /**
+   * Passo a passo do obstáculo, embaixo da descrição:
+   *   linha da era  ("aperte [2] 1958") pula de leve enquanto o jogador não está nela;
+   *   linha da ação ("[␣] PULO")        pula de leve quando ele já está na era certa.
+   */
+  step?: { era: EraId; act?: string; actTouch?: string; /** Ação já conhecida: acende, mas não pula. */ calm?: boolean };
 }
 
 /**
@@ -297,19 +303,19 @@ export const DEV_WARPS: readonly DevWarpDef[] = [
 /** Placas de dica (origem embaixo/centro). */
 export const SIGNS: readonly SignDef[] = [
   { x: 150, y: 2110, text: '// 1890: SEM PULO\n// Ande pela ponte de cartão' },
-  { x: 560, y: 2110, text: '// [2] 1958: PULO', touch: '// toque ▶ até 1958\n// PULO (A)' },
-  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT\n// Aperte [3] (1977) para atravessar comentários', touch: '// MURO "//" À FRENTE\n// toque ▶ até 1977' },
-  { x: 2080, y: 2140, text: '// ABISMO À FRENTE\n// [4] 1984: arraste a janela\n// para o meio do vão e use-a de ponte', touch: '// ABISMO À FRENTE\n// ▶ 1984: arraste a janela com o dedo\n// para o meio do vão e use-a de ponte' },
+  { x: 560, y: 2110, text: '', step: { era: EraId.VECTOR_1958, act: '[␣] PULO', actTouch: '(A) PULO' } },
+  { x: 1240, y: 2140, text: '// FIREWALL_COMMENT', touch: '// MURO "//" À FRENTE', step: { era: EraId.ASCII_1977, act: '→ atravesse o //', calm: true } },
+  { x: 2280, y: 2140, text: '// ABISMO À FRENTE', step: { era: EraId.MAC_1984, act: 'arraste a janela\naté o meio do vão', actTouch: 'arraste a janela com\no dedo até o meio do vão', calm: true } },
   // Placas do túnel e da chaminé ficam separadas na horizontal E na vertical (a fonte 8/16-bit é larga).
-  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT\n// [5] 1986: toque\n// curto = pulinho', touch: '// TÚNEL 8-BIT\n// ▶ 1986: A curto\n// = pulinho' },
-  { x: 3380, y: 2030, text: '// CHAMINÉ [6] 1991\n// → na parede\n// + Espaço', touch: '// CHAMINÉ ▶ 1991\n// → na parede\n// + A' },
+  { x: 2810, y: 2120, text: '// TÚNEL 8-BIT', step: { era: EraId.NES_1986, act: '[␣] curto = pulinho', actTouch: '(A) curto = pulinho' } },
+  { x: 3380, y: 2030, text: '// CHAMINÉ', step: { era: EraId.SNES_1991, act: '→ na parede + [␣]', actTouch: '→ na parede + (A)' } },
   // O corredor do pop-up (y 800..1000) não tem espaço livre: o próprio pop-up já explica o 1995
   // ("Erro 404" + OK / "visite 1995 [7]"), então a placa dos lasers fica DEPOIS dele, curta, à esquerda do 1º laser.
-  { x: 4030, y: 990, text: '[8] 1999\nSHIFT =\nlento', touch: '▶ 1999\nBT =\nlento' },
+  { x: 4008, y: 990, text: '', step: { era: EraId.Y2K_1999, act: '[SHIFT]\n= lento', actTouch: '(BT)\n= lento' } },
   { x: 5010, y: 900, text: '// TORRE 2005\n// Pule na mola elástica' },
-  { x: 5260, y: 600, text: '// [9] 2005: Pulo Duplo', touch: '// ▶ 2005: Pulo Duplo (A no ar)' },
-  { x: 5470, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel\n// [0] 2013: o flat o apaga. DASH', touch: '// BOTÃO WEB 2.0 tapa o túnel\n// ▶ 2013: o flat o apaga. DASH (B)' },
-  { x: 6080, y: 340, text: '// VIDRO 2026 [-]\n// painéis + DASH', touch: '// VIDRO ▶ 2026\n// painéis + DASH (B)' },
+  { x: 5260, y: 600, text: '', step: { era: EraId.FLASH_2005, act: '[␣] no ar = pulo duplo', actTouch: '(A) no ar = pulo duplo' } },
+  { x: 5420, y: 340, text: '// BOTÃO WEB 2.0 tapa o túnel', step: { era: EraId.FLAT_2013, act: '[X] DASH', actTouch: '(B) DASH' } },
+  { x: 6080, y: 340, text: '// VIDRO', step: { era: EraId.NEON_2026, act: 'painéis + [X] DASH', actTouch: 'painéis + (B) DASH', calm: true } },
   { x: CORE_POS.x, y: 250, text: '// NÚCLEO 2026' },
 ];
 

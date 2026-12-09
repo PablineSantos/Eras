@@ -36,10 +36,20 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
 /** Folga (px de mundo) entre a janela e as bordas da câmera — inclui a sombra da skin e evita encostar na timeline. */
 const EDGE_MARGIN = 24;
 
+/** Janelas em que o jogador já mexeu nesta partida: param de pular. */
+const touchedWindows = new Set<string>();
+EventBus.on('GAME_RESTART', () => touchedWindows.clear());
+
 export function DraggableOSWindow({ def, era, onClose }: DraggableOSWindowProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; offX: number; offY: number } | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Até o 1º toque, a janela pula de leve: "é pra mexer em mim".
+  const [touched, setTouched] = useState(() => touchedWindows.has(def.id));
+  const touch = () => {
+    touchedWindows.add(def.id);
+    setTouched(true);
+  };
 
   /** Aplica translate/scale a partir da câmera + posição de mundo. */
   const applyTransform = useCallback(() => {
@@ -145,7 +155,10 @@ export function DraggableOSWindow({ def, era, onClose }: DraggableOSWindowProps)
       ref={rootRef}
       className="pointer-events-auto absolute left-0 top-0 select-none"
       style={{ width: def.width, height: def.height, transformOrigin: '0 0', visibility: 'hidden', willChange: 'transform' }}
-      onPointerDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        touch();
+      }}
       onContextMenu={(e) => e.preventDefault()}
     >
       <motion.div
@@ -155,7 +168,14 @@ export function DraggableOSWindow({ def, era, onClose }: DraggableOSWindowProps)
         transition={{ duration: 0.16, ease: 'easeOut' }}
         style={{ width: def.width, height: def.height }}
       >
-        {skin}
+        {/* Pulo feito pelo framer-motion (não pelo CSS): aparece mesmo com "efeitos de animação" desligados no sistema. */}
+        <motion.div
+          animate={touched ? { y: 0 } : { y: [0, 5, 0] }}
+          transition={touched ? { duration: 0.15 } : { duration: 1.6, ease: 'easeInOut', repeat: Infinity }}
+          style={{ width: def.width, height: def.height }}
+        >
+          {skin}
+        </motion.div>
       </motion.div>
     </div>
   );
