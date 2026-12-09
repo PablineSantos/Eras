@@ -15,13 +15,14 @@ import {
   InteractiveWindowRect,
   MAIN_SCENE_KEY,
   PlayerStats,
+  TEXTURE_SIZES,
   textureKey,
   WINDOW_DEFS,
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../../core/types';
 import { EraVisualRenderer } from '../pipelines/EraVisualRenderer';
-import { getInputMode, onInputModeChange, type InputMode } from '../../core/InputMode';
+import { getInputMode, onInputModeChange, PAD, type InputMode } from '../../core/InputMode';
 import { Player } from '../entities/Player';
 import { CommentWall } from '../entities/CommentWall';
 import {
@@ -44,6 +45,7 @@ import {
   Rect,
   sectorAt,
   SIGNS,
+  type SignDef,
   SPAWN,
   TOWER,
   TUNNEL_1986,
@@ -175,9 +177,65 @@ function signText(s: { text: string; touch?: string }, mode: InputMode): string 
   return mode === 'touch' && s.touch ? s.touch : s.text;
 }
 
+type SignStep = NonNullable<SignDef['step']>;
+
+/** Linha da era da placa: o que apertar para ir até ela, no aparelho em uso. */
+function signEraText(step: SignStep, mode: InputMode): string {
+  const year = ERA_CONFIGS[step.era].year;
+  if (mode === 'touch') return `// toque ▶ até ${year}`;
+  if (mode === 'gamepad') return `// ${PAD.eras}: ${year}`;
+  return `// aperte [${eraHotkey(step.era) ?? '?'}] ${year}`;
+}
+
+function signActText(step: SignStep, mode: InputMode): string {
+  return asComment((mode === 'touch' && step.actTouch) || step.act || '');
+}
+
+/** Placas falam como comentário de código: "// " no começo de cada linha. */
+function asComment(text: string): string {
+  return text ? text.split('\n').map((l) => `// ${l}`).join('\n') : '';
+}
+
+/** Placa montada: descrição + linha da era + linha da ação, empilhadas de baixo para cima. */
+interface SignParts {
+  def: SignDef;
+  desc: Phaser.GameObjects.Text;
+  era?: Phaser.GameObjects.Text;
+  act?: Phaser.GameObjects.Text;
+}
+
+/** Pulo leve da linha que o jogador precisa ler agora (px e duração de um ciclo). */
+const SIGN_BOB_PX = 5;
+const SIGN_BOB_MS = 700;
+
+/** Tamanho-base das placas na fonte de 1890 (as outras eras são medidas para ficar com a mesma largura). */
+const SIGN_FONT_PC = 16;
+/**
+ * Celular/tablet: a placa mira um tamanho NA TELA (px CSS), não no mundo. A fase é encolhida ou
+ * aumentada conforme o aparelho (celular pequeno ~0,5×, iPhone grande ~0,7×, tablet ~1×), então o
+ * tamanho no mundo = alvo na tela ÷ escala atual. Limites evitam extremos em telas muito pequenas/grandes.
+ */
+const SIGN_SCREEN_PX_TOUCH = 13;
+const SIGN_FONT_TOUCH_MIN = 14;
+const SIGN_FONT_TOUCH_MAX = 26;
+const SIGN_FONT_MIN = 9;
+/** Texto de referência para medir a largura de cada fonte. */
+const SIGN_PROBE = '// aperte [2] 1958';
+
 /** Bloco do pop-up 404 fora de 1995. */
 function popupText(mode: InputMode): string {
   return mode === 'touch' ? 'ERRO 404\n— ▶ até 1995' : 'ERRO 404\n— visite 1995 [7]';
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null;
+
+/** Largura do texto de referência e altura da fonte (ascendente + descendente), em px. */
+function measureFont(family: string, px: number): { w: number; h: number } {
+  measureCtx ??= document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return { w: 1, h: 1 };
+  measureCtx.font = `${px}px ${family}`;
+  const m = measureCtx.measureText(SIGN_PROBE);
+  return { w: m.width || 1, h: m.fontBoundingBoxAscent + m.fontBoundingBoxDescent || px };
 }
 
 function hexToNumber(hex: string): number {
@@ -214,6 +272,9 @@ export class MainLevelScene extends Phaser.Scene {
   private checkpoints: CheckpointObj[] = [];
   private core!: Phaser.GameObjects.Image;
   private signs: Phaser.GameObjects.Text[] = [];
+  private signParts: SignParts[] = [];
+  /** Tamanho da fonte das placas por fonte da era + aparelho (ver signFontSize). */
+  private signSizeCache = new Map<string, number>();
 
   private windows = new Map<string, WindowCollider>();
   private closedPopups = new Set<string>();
@@ -272,6 +333,7 @@ export class MainLevelScene extends Phaser.Scene {
     this.artifacts = [];
     this.checkpoints = [];
     this.signs = [];
+    this.signParts = [];
     this.windows = new Map();
     this.closedPopups = new Set();
     this.bulletTime = false;
@@ -303,7 +365,11 @@ export class MainLevelScene extends Phaser.Scene {
     this.eraRenderer.generateTextures();
     this.eraRenderer.applyEra(this.era);
     // Modo EXPAND (celular deitado): a largura do jogo muda; camadas de fundo usam a largura da câmera.
-    const onResize = () => this.eraRenderer.applyEra(this.era);
+    // Tela mudou (girou, redimensionou, tablet): a escala muda, então as placas são remedidas.
+    const onResize = () => {
+      this.eraRenderer.applyEra(this.era);
+      if (this.signParts.length) this.refreshSigns(getInputMode());
+    };
     this.scale.on('resize', onResize);
     this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
@@ -362,6 +428,7 @@ export class MainLevelScene extends Phaser.Scene {
     for (const r of PLATFORMS) {
       const ts = this.add.tileSprite(r.x, r.y, r.w, r.h, textureKey('platform', this.era));
       ts.setOrigin(0, 0).setDepth(DEPTH_LEVEL);
+      fitWholeTiles(ts, 'platform');
       this.platforms.add(ts);
       (ts.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
       this.platformSprites.push(ts);
@@ -371,6 +438,7 @@ export class MainLevelScene extends Phaser.Scene {
     for (const r of BOUNCY) {
       const ts = this.add.tileSprite(r.x, r.y, r.w, r.h, textureKey('bouncy', this.era));
       ts.setOrigin(0, 0).setDepth(DEPTH_ENTITY);
+      fitWholeTiles(ts, 'bouncy');
       this.bouncyGroup.add(ts);
       (ts.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
       this.bouncySprites.push(ts);
@@ -454,10 +522,102 @@ export class MainLevelScene extends Phaser.Scene {
     this.tweens.add({ targets: this.core, angle: 360, duration: 12000, repeat: -1 });
 
     // Placas
-    for (const s of SIGNS) {
-      const t = this.add.text(s.x, s.y, signText(s, getInputMode()), { fontSize: '16px', align: 'center', lineSpacing: 2 });
-      t.setOrigin(0.5, 1).setDepth(DEPTH_OVERLAY);
+    const mk = () => {
+      const t = this.add.text(0, 0, '', { fontSize: '16px', align: 'center', lineSpacing: 2 }).setOrigin(0.5, 1).setDepth(DEPTH_OVERLAY);
       this.signs.push(t);
+      return t;
+    };
+    for (const def of SIGNS) {
+      const parts: SignParts = { def, desc: mk() };
+      if (def.step) {
+        parts.era = mk();
+        if (def.step.act) parts.act = mk();
+      }
+      this.signParts.push(parts);
+    }
+    this.refreshSigns(getInputMode());
+  }
+
+  /**
+   * Tamanho da fonte das placas na era atual. As fontes das eras têm larguras muito diferentes
+   * (Courier, VT323, Press Start 2P, Poppins...): em vez de um px fixo, mede um texto de referência
+   * e escolhe o tamanho que o deixa com a MESMA largura da placa de 1890 na base (PC fixa; toque pela tela).
+   */
+  /** Base das placas no toque: o que dá ~SIGN_SCREEN_PX_TOUCH px na tela deste aparelho. */
+  private touchSignBase(): number {
+    // iPhone/iPad: o Safari reduz a página inteira (IosViewport), então 1px CSS vale menos de 1 ponto
+    // na tela. Mesma correção dos controles de toque (controlScale): pontos físicos ÷ largura da página.
+    const landscape = window.matchMedia('(orientation: landscape)').matches;
+    const physW = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    const pageScale = Math.min(1, physW / window.innerWidth);
+    const screenScale = (this.scale.displaySize.height / this.scale.gameSize.height) * this.cameras.main.zoom * pageScale;
+    const px = SIGN_SCREEN_PX_TOUCH / (screenScale || 1);
+    return Phaser.Math.Clamp(Math.round(px), SIGN_FONT_TOUCH_MIN, SIGN_FONT_TOUCH_MAX);
+  }
+
+  private signFontSize(touch: boolean): number {
+    const family = ERA_CONFIGS[this.era].fontFamily;
+    const base = touch ? this.touchSignBase() : SIGN_FONT_PC;
+    const key = `${family}|${base}`;
+    const cached = this.signSizeCache.get(key);
+    if (cached) return cached;
+    // Mede no canvas 2D do navegador: a altura do Phaser inclui sobras da fonte (VT323 sai bem
+    // maior do que a letra), e encolhia as placas dessas eras.
+    const ref = measureFont(ERA_CONFIGS[EraId.PUNCH_1890].fontFamily, base);
+    const cur = measureFont(family, base);
+    // Menor dos dois: fontes estreitas (Poppins, Trebuchet) não crescem até ficarem altas demais.
+    const fit = Math.min(ref.w / cur.w, ref.h / cur.h);
+    const size = Phaser.Math.Clamp(Math.round(base * fit), SIGN_FONT_MIN, base + 2);
+    // Fonte da era ainda carregando: a medida sai com a fonte reserva, então não guarda (mede de novo depois).
+    if (document.fonts?.check(`${base}px ${family}`) !== false) this.signSizeCache.set(key, size);
+    return size;
+  }
+
+  /** Textos das placas no aparelho em uso, empilhados de baixo para cima a partir do ponto da placa. */
+  private refreshSigns(mode: InputMode): void {
+    for (const p of this.signParts) {
+      const touch = mode === 'touch';
+      const size = this.signFontSize(touch);
+      for (const t of [p.desc, p.era, p.act]) {
+        t?.setFontSize(size);
+        t?.setStroke(ERA_CONFIGS[this.era].palette.background, touch ? 6 : 4);
+      }
+      p.desc.setText(signText(p.def, mode));
+      if (p.def.step) {
+        p.era?.setText(signEraText(p.def.step, mode));
+        p.act?.setText(signActText(p.def.step, mode));
+      }
+      let y = p.def.y;
+      for (const t of [p.act, p.era, p.desc]) {
+        if (!t || !t.text) continue;
+        t.setPosition(p.def.x, y).setData('baseY', y);
+        y -= t.height + SIGN_BOB_PX + 4; // folga do pulo: a linha que pula não cobre a de cima
+      }
+    }
+  }
+
+  /**
+   * A linha que o jogador precisa agora pula de leve: fora da era da placa, "aperte [N] ano";
+   * já na era certa, a ação ("[␣] PULO", "[SHIFT] = lento"...). A outra linha fica parada e mais apagada.
+   */
+  private bobSigns(time: number): void {
+    const dy = Math.abs(Math.sin((time / SIGN_BOB_MS) * Math.PI)) * SIGN_BOB_PX;
+    for (const p of this.signParts) {
+      if (!p.def.step) continue;
+      const inEra = this.era === p.def.step.era;
+      // Era ainda bloqueada (artefato não pego): a placa só informa, sem chamar atenção.
+      const unlocked = EraManager.isUnlocked(p.def.step.era);
+      // [linha, acesa, pulando]: a ação só pula quando ensina algo novo (sem `calm`).
+      const lines = [
+        [p.era, !inEra && unlocked, !inEra && unlocked],
+        [p.act, inEra, inEra && !p.def.step.calm],
+      ] as const;
+      for (const [t, lit, bob] of lines) {
+        if (!t) continue;
+        const base = (t.getData('baseY') as number | undefined) ?? t.y;
+        t.y = bob ? base - dy : base;
+        t.setAlpha(lit ? 1 : 0.75);
+      }
     }
   }
 
@@ -507,10 +667,16 @@ export class MainLevelScene extends Phaser.Scene {
   }
 
   private subscribe(): void {
+    // Fontes das eras chegam depois do 1º desenho: remede e reempilha as placas quando carregarem.
+    void document.fonts?.ready.then(() => {
+      if (!this.sys.isActive() || !this.signParts.length) return;
+      this.signSizeCache.clear();
+      this.refreshSigns(getInputMode());
+    });
     // Placas com os comandos do aparelho em uso (celular: botões da tela; PC: teclas).
     this.unsubs.push(
       onInputModeChange((mode) => {
-        SIGNS.forEach((s, i) => this.signs[i]?.setText(signText(s, mode)));
+        this.refreshSigns(mode);
         this.popupBlockText?.setText(popupText(mode));
       }),
     );
@@ -593,8 +759,17 @@ export class MainLevelScene extends Phaser.Scene {
     for (const t of this.signs) {
       t.setFontFamily(config.fontFamily);
       t.setColor(pal.text);
-      t.setStroke(pal.background, 4);
+      // Contorno grosso na cor de fundo da era: legível sobre padrões (pontilhado do Mac, grade etc.).
+      t.setStroke(pal.background, getInputMode() === 'touch' ? 6 : 4);
+      // Sombra suave embaixo do texto: destaca a placa do cenário sem caixa em volta.
+      // Só em fundo claro: em fundo escuro (1977, 1958...) a sombra preta só borra a letra.
+      const bg = Phaser.Display.Color.HexStringToColor(pal.background);
+      const lightBg = (bg.red * 299 + bg.green * 587 + bg.blue * 114) / 1000 > 128;
+      if (lightBg) t.setShadow(1, 2, 'rgba(0,0,0,0.55)', 2, false, true);
+      else t.setShadow(0, 0, 'transparent', 0, false, false);
     }
+    // A fonte da era muda a altura das linhas: reempilha para uma não cobrir a outra.
+    this.refreshSigns(getInputMode());
 
     // Bloco 404 estilizado na paleta da era
     this.popupBlockBg.setFillStyle(hexToNumber(pal.hazard), 0.92);
@@ -752,6 +927,7 @@ export class MainLevelScene extends Phaser.Scene {
     // Relógio dos obstáculos (desacelera no Bullet Time; o jogador não).
     this.obstacleClock += delta * (this.bulletTime ? BULLET_TIME_SCALE : 1);
     this.updateLasers();
+    this.bobSigns(time);
 
     if (this.state !== 'playing') return;
 
@@ -1155,4 +1331,12 @@ export class MainLevelScene extends Phaser.Scene {
     };
     EventBus.emit('PLAYER_STATS_UPDATED', stats);
   }
+}
+
+/** Estica o ladrilho de leve para a peça caber um número inteiro de blocos (sem bloco cortado na borda). */
+function fitWholeTiles(ts: Phaser.GameObjects.TileSprite, kind: 'platform' | 'bouncy'): void {
+  const { width: tw, height: th } = TEXTURE_SIZES[kind];
+  const nx = Math.max(1, Math.round(ts.width / tw));
+  const ny = Math.max(1, Math.round(ts.height / th));
+  ts.setTileScale(ts.width / (nx * tw), ts.height / (ny * th));
 }

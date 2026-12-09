@@ -12,7 +12,8 @@ import { EraManager } from '../core/EraManager';
 import { EventBus } from '../core/EventBus';
 import { cycleEra, virtualKey, type VirtualAction } from '../core/GamepadBridge';
 import { isTouchDevice } from '../core/InputMode';
-import { useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
+import { IS_IOS } from '../core/IosViewport';
+import { useCompactHud, useEraConfig, useGameState, useInputMode, useUnlockedEras } from './eras-hud/hooks';
 import { ERA_ACCENTS } from './eras-hud/shared';
 import { pauseGame } from './eras-hud/PauseScreen';
 
@@ -252,6 +253,11 @@ EventBus.on('GAME_RESTART', () => {
 });
 
 function TouchEraBar({ accent }: { accent: string }) {
+  // Mesma proporção nos dois sistemas: no iPhone o Safari já reduz a página inteira (altura virtual 720,
+  // IosViewport), então a barra fica em 1. No Android não há essa redução: aplicamos a mesma conta
+  // (altura visível ÷ 720) só na barra, para ela ocupar na tela o mesmo espaço que no iPhone.
+  const z = IS_IOS ? 1 : Math.max(0.4, Math.min(1, (window.visualViewport?.height ?? window.innerHeight) / 720));
+  const cardH = Math.round(72 * z);
   const config = useEraConfig();
   const unlocked = useUnlockedEras();
   const strip = useRef<HTMLDivElement>(null);
@@ -262,6 +268,7 @@ function TouchEraBar({ accent }: { accent: string }) {
   // Largura dos cartões: quantos couberem INTEIROS na faixa (mín. 130 px), dividindo o espaço —
   // assim nenhum cartão fica cortado na borda.
   const [cardW, setCardW] = useState(150);
+  const minCard = Math.round(130 * z);
   /** Muda a cada medida da faixa: ao aparecer (início/volta da pausa) ela só tem tamanho depois. */
   const [sized, setSized] = useState(0);
   useEffect(() => {
@@ -271,7 +278,7 @@ function TouchEraBar({ accent }: { accent: string }) {
     const fit = () => {
       const w = el.clientWidth;
       if (!w) return;
-      const n = Math.max(1, Math.floor((w + GAP) / (130 + GAP)));
+      const n = Math.max(1, Math.floor((w + GAP) / (minCard + GAP)));
       setCardW((w - GAP * (n - 1)) / n);
       setSized((v) => v + 1);
     };
@@ -279,7 +286,7 @@ function TouchEraBar({ accent }: { accent: string }) {
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [minCard]);
   // Sempre mostra a era mais nova já liberada (a barra "anda" conforme o jogador libera eras) e,
   // se couber junto, a era em foco (sugerida ou atual). Rola só a faixa (scrollIntoView rolava a página
   // inteira no iPhone, o que fazia a tela "pular") e só o necessário.
@@ -327,10 +334,10 @@ function TouchEraBar({ accent }: { accent: string }) {
         e.preventDefault();
         cycleEra(dir);
       }}
-      className="pointer-events-auto flex h-[72px] w-[64px] shrink-0 items-center justify-center"
-      style={{ clipPath: CARD_NOTCH, background: 'rgba(14,16,25,.92)', boxShadow: `inset 0 0 0 3px ${accent}` }}
+      className="pointer-events-auto flex shrink-0 items-center justify-center"
+      style={{ height: cardH, width: Math.round(64 * z), clipPath: CARD_NOTCH, background: 'rgba(14,16,25,.92)', boxShadow: `inset 0 0 0 3px ${accent}` }}
     >
-      {dir < 0 ? <ChevronLeft size={40} color={accent} /> : <ChevronRight size={40} color={accent} />}
+      {dir < 0 ? <ChevronLeft size={Math.round(40 * z)} color={accent} /> : <ChevronRight size={Math.round(40 * z)} color={accent} />}
     </button>
   );
   return (
@@ -361,9 +368,11 @@ function TouchEraBar({ accent }: { accent: string }) {
               }}
               // Mesmo "cartucho" da linha do tempo do PC (TimelineSelector), em versão compacta:
               // faixa colorida no topo, ano em pixel, nome da era (ou ??????), cadeado se bloqueada.
-              className={`relative flex h-[72px] shrink-0 snap-start flex-col justify-center px-2.5 text-left ${c.id === activeHint ? 'eras-hint' : ''}`}
+              // Era nova: só o contorno e a etiqueta "NOVA!" — sem pular (a tela do celular já tem placas e janelas se mexendo).
+              className="relative flex shrink-0 snap-start flex-col justify-center px-2.5 text-left"
               style={{
                 width: cardW,
+                height: cardH,
                 clipPath: CARD_NOTCH,
                 // Base escura opaca por baixo da cor da era: legível mesmo sobre eras claras (1890, 2013).
                 background: on
@@ -381,8 +390,8 @@ function TouchEraBar({ accent }: { accent: string }) {
               <span className="absolute inset-x-0 top-0 h-[4px]" style={{ background: a, opacity: open ? 0.95 : 0.2 }} />
               <span className="flex items-center gap-1.5">
                 <span
-                  className="font-pixel text-[20px] leading-none"
-                  style={{ color: on ? a : open ? '#E2E8F0' : '#475569', textShadow: on ? `0 0 10px ${a}AA, 2px 2px 0 #000` : '2px 2px 0 #000' }}
+                  className="font-pixel leading-none"
+                  style={{ fontSize: Math.round(20 * z), color: on ? a : open ? '#E2E8F0' : '#475569', textShadow: on ? `0 0 10px ${a}AA, 2px 2px 0 #000` : '2px 2px 0 #000' }}
                 >
                   {c.year}
                 </span>
@@ -395,8 +404,8 @@ function TouchEraBar({ accent }: { accent: string }) {
                 {!open && <Lock size={15} className="ml-auto text-slate-600" />}
               </span>
               <span
-                className="mt-1.5 truncate font-terminal text-[20px] leading-none"
-                style={{ color: on ? '#F8FAFC' : open ? '#CBD5E1' : '#475569' }}
+                className="mt-1.5 truncate font-terminal leading-none"
+                style={{ fontSize: Math.round(20 * z), color: on ? '#F8FAFC' : open ? '#CBD5E1' : '#475569' }}
               >
                 {open ? c.name : '??????'}
               </span>
@@ -420,7 +429,9 @@ function ActionButton({ label, action, size, accent }: { label: string; action: 
     virtualKey(action, false);
   };
   useEffect(() => release, []);
-  useReleaseGuard(pointer, release, () => el.current?.getBoundingClientRect() ?? null, () => size * 0.5);
+  // Folga generosa (no mínimo 60 px): o dedão escorrega para fora do botão enquanto segura, e soltar
+  // o A ali cortava o pulo variável (chaminé de 1991). Com botões menores no Android, size*0,5 ficou curto.
+  useReleaseGuard(pointer, release, () => el.current?.getBoundingClientRect() ?? null, () => Math.max(60, size));
   return (
     <button
       ref={el}
@@ -473,6 +484,19 @@ function useFullscreenOnFirstTouch(enabled: boolean): void {
     window.addEventListener('pointerup', onTouch, true);
     return () => window.removeEventListener('pointerup', onTouch, true);
   }, [enabled]);
+}
+
+type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void> };
+
+/** Navegador consegue girar a tela sozinho (Android/Chrome: tela cheia + trava). iPhone (Safari) não. */
+const canAutoRotate = (): boolean =>
+  !!document.documentElement.requestFullscreen && typeof (screen.orientation as LockableOrientation | undefined)?.lock === 'function';
+
+/** Botão "girar": entra em tela cheia e trava na horizontal (precisa ser chamado num toque). */
+function rotateToLandscape(): Promise<void> {
+  const el = document.documentElement;
+  const full = document.fullscreenElement ? Promise.resolve() : el.requestFullscreen({ navigationUI: 'hide' });
+  return full.then(() => (screen.orientation as LockableOrientation).lock?.('landscape'));
 }
 
 function usePortrait(): boolean {
@@ -533,6 +557,7 @@ export default function TouchControls() {
   const config = useEraConfig();
   const gameState = useGameState();
   const portrait = usePortrait();
+  const compact = useCompactHud();
   const touch = mode === 'touch' || (mode !== 'gamepad' && isTouchDevice());
   useFullscreenOnFirstTouch(isTouchDevice());
   const blockedByPortrait = touch && portrait && isTouchDevice();
@@ -549,6 +574,20 @@ export default function TouchControls() {
         <RotateCw size={48} className="animate-spin text-emerald-400" style={{ animationDuration: '2.5s' }} />
         <div className="font-pixel text-[12px] leading-relaxed text-slate-100">GIRE O CELULAR</div>
         <div className="font-terminal text-[20px] leading-tight text-slate-400">Eras é jogado na horizontal.</div>
+        {canAutoRotate() ? (
+          <button
+            type="button"
+            onClick={() => void rotateToLandscape().catch(() => {})}
+            className="mt-2 flex items-center gap-2 bg-emerald-400 px-5 py-3 font-pixel text-[12px] text-black active:brightness-90"
+          >
+            <RotateCw size={16} /> GIRAR TELA
+          </button>
+        ) : (
+          // iPhone: o Safari não deixa o site girar a tela; só o próprio aparelho.
+          <div className="font-terminal text-[18px] leading-tight text-slate-500">
+            Não girou? Desligue o bloqueio de rotação na Central de Controle e vire o aparelho.
+          </div>
+        )}
       </div>
     );
   }
@@ -568,7 +607,9 @@ export default function TouchControls() {
       }}
     >
       <Stick accent={accent} />
-      <TouchEraBar accent={accent} />
+      {/* Tablet (tela alta): a linha do tempo do PC já aparece embaixo, com pausa/reiniciar e cartões
+          grandes o bastante para o dedo; a barra do toque só duplicaria. Ela fica para o celular. */}
+      {compact ? <TouchEraBar accent={accent} /> : <div className="flex-1" />}
       <div className="flex items-end gap-3">
         {config.allowBulletTime && <ActionButton label="BT" action="shift" size={Math.round(52 * k)} accent={accent} />}
         {config.allowDash && <ActionButton label="B" action="dash" size={Math.round(62 * k)} accent={accent} />}
